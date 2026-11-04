@@ -34,6 +34,9 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class UserPositionOperations {
 
+    /** 0 表示无部门的全局职位关联，兼容原表 department_id 非空约束。 */
+    private static final long GLOBAL_DEPARTMENT_ID = 0L;
+
     private final SysUserPositionMapper sysUserPositionMapper;
     private final SysPositionService sysPositionService;
     private final DepartmentOperations departmentOperations;
@@ -55,7 +58,7 @@ public class UserPositionOperations {
         for (UserPositionBindingRequest binding : normalized) {
             sysUserPositionMapper.insert(SysUserPosition.builder()
                     .userId(userId)
-                    .departmentId(binding.departmentId())
+                    .departmentId(binding.departmentId() == null ? GLOBAL_DEPARTMENT_ID : binding.departmentId())
                     .positionId(binding.positionId())
                     .build());
         }
@@ -126,14 +129,18 @@ public class UserPositionOperations {
         Set<Long> userDeptIds = new HashSet<>(departmentOperations.findDepartmentIdsByUser(userId));
         Set<String> uniquePairs = new HashSet<>();
         for (UserPositionBindingRequest binding : bindings) {
-            if (!userDeptIds.contains(binding.departmentId())) {
+            if (binding.departmentId() != null && !userDeptIds.contains(binding.departmentId())) {
                 throw new BusinessException(ResultCode.BAD_REQUEST, "用户未绑定部门: " + binding.departmentId());
             }
             String pairKey = binding.departmentId() + ":" + binding.positionId();
             if (!uniquePairs.add(pairKey)) {
                 throw new BusinessException(ResultCode.BAD_REQUEST, "职位绑定重复");
             }
-            departmentValidator.requirePositionForDepartment(binding.departmentId(), binding.positionId());
+            var position = departmentValidator.requirePositionForDepartment(binding.departmentId(), binding.positionId());
+            // 没有部门时只接受全局职位，不能绕过部门归属约束。
+            if (binding.departmentId() == null && position.getDepartmentId() != null) {
+                throw new BusinessException(ResultCode.BAD_REQUEST, "未绑定部门时只能选择全局职位");
+            }
         }
     }
 
@@ -144,7 +151,7 @@ public class UserPositionOperations {
         List<UserPositionBindingRequest> result = new ArrayList<>();
         Set<String> seen = new HashSet<>();
         for (UserPositionBindingRequest binding : bindings) {
-            if (binding == null || binding.departmentId() == null || binding.positionId() == null) {
+            if (binding == null || binding.positionId() == null) {
                 continue;
             }
             String key = binding.departmentId() + ":" + binding.positionId();
@@ -167,7 +174,7 @@ public class UserPositionOperations {
         return bindings.stream()
                 .map(binding -> new UserPositionBindingVO(
                         deptRefs.get(binding.getDepartmentId()), positionRefs.get(binding.getPositionId())))
-                .filter(vo -> vo.department() != null && vo.position() != null)
+                .filter(vo -> vo.position() != null)
                 .toList();
     }
 

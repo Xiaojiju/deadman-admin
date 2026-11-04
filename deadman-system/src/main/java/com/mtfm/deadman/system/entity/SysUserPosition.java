@@ -29,7 +29,7 @@ public class SysUserPosition {
     /** 用户主键 {@link UserBase#id} */
     private Long userId;
 
-    /** 部门主键 {@link SysDepartment#id} */
+    /** 部门主键 {@link SysDepartment#id}；0 表示不绑定部门的全局职位。 */
     private Long departmentId;
 
     /** 职位主键 {@link SysPosition#id} */

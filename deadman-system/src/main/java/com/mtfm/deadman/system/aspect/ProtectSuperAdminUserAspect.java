@@ -9,6 +9,8 @@ import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Before;
 import org.aspectj.lang.reflect.MethodSignature;
+import org.springframework.beans.factory.BeanFactory;
+import org.springframework.context.expression.BeanFactoryResolver;
 import org.springframework.context.expression.MethodBasedEvaluationContext;
 import org.springframework.core.DefaultParameterNameDiscoverer;
 import org.springframework.core.ParameterNameDiscoverer;
@@ -28,6 +30,7 @@ import org.springframework.util.StringUtils;
 public class ProtectSuperAdminUserAspect {
 
     private final SysUserRoleMapper sysUserRoleMapper;
+    private final BeanFactory beanFactory;
     private final ParameterNameDiscoverer parameterNameDiscoverer = new DefaultParameterNameDiscoverer();
     private final ExpressionParser expressionParser = new SpelExpressionParser();
 
@@ -55,6 +58,7 @@ public class ProtectSuperAdminUserAspect {
         MethodSignature signature = (MethodSignature) joinPoint.getSignature();
         MethodBasedEvaluationContext context = new MethodBasedEvaluationContext(
                 null, signature.getMethod(), joinPoint.getArgs(), parameterNameDiscoverer);
+        context.setBeanResolver(new BeanFactoryResolver(beanFactory));
         Boolean matched = expressionParser.parseExpression(condition).getValue(context, Boolean.class);
         return Boolean.TRUE.equals(matched);
     }

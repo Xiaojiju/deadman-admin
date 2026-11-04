@@ -109,16 +109,16 @@ components:
           items: {}
           description: 当前页数据列表
         total:
-          type: integer
-          format: int64
+          type: string
+          pattern: '^\d+$'
           description: 符合条件的总记录数
         current:
-          type: integer
-          format: int64
+          type: string
+          pattern: '^\d+$'
           description: 当前页码
         size:
-          type: integer
-          format: int64
+          type: string
+          pattern: '^\d+$'
           description: 每页条数
 
     ResultBase:
@@ -134,8 +134,8 @@ components:
           description: 响应消息，随 Accept-Language 变化。简体中文成功时为「成功」
           example: 成功
         timestamp:
-          type: integer
-          format: int64
+          type: string
+          pattern: '^\d+$'
           description: 响应时间戳（毫秒）
 
     ResultVoid:

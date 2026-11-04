@@ -1,6 +1,5 @@
 package com.mtfm.deadman.core.config;
 
-import com.mtfm.deadman.common.constants.CacheNames;
 import org.springframework.cache.CacheManager;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.cache.concurrent.ConcurrentMapCacheManager;
@@ -18,12 +17,7 @@ public class TestCacheConfig {
 
     @Bean
     public CacheManager cacheManager() {
-        return new ConcurrentMapCacheManager(
-                CacheNames.USER_PROFILE,
-                CacheNames.USER_AUTHORITIES,
-                "logisticsTrackQuery",
-                "logisticsCarrierDetect",
-                "engineeringMerchantShopQrCode",
-                "engineeringPromoQrCode");
+        // Plugins contribute additional named caches; create them lazily just as Redis does.
+        return new ConcurrentMapCacheManager();
     }
 }
