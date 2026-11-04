@@ -6,7 +6,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.1.1</version>
+        <version>4.1.2</version>
         <relativePath/>
     </parent>
 
@@ -41,6 +41,7 @@
         <module>plugins/deadman-plugin-identity</module>
         <module>plugins/deadman-plugin-sms</module>
         <module>plugins/deadman-plugin-sms-login</module>
+        <module>plugins/deadman-plugin-asr</module>
         <module>components/deadman-component-client</module>
         <module>components/deadman-component-open-auth</module>
         <module>support/deadman-support-wechat</module>
