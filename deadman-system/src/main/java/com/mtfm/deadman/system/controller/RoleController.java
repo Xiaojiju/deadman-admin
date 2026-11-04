@@ -3,6 +3,7 @@ package com.mtfm.deadman.system.controller;
 import com.mtfm.deadman.common.result.Result;
 import com.mtfm.deadman.system.dto.role.AssignRolePermissionsRequest;
 import com.mtfm.deadman.system.dto.role.CreateRoleRequest;
+import com.mtfm.deadman.system.dto.role.SaveRoleConfigurationRequest;
 import com.mtfm.deadman.system.dto.role.UpdateRoleRequest;
 import com.mtfm.deadman.system.service.RoleAdminService;
 import com.mtfm.deadman.system.vo.role.RoleDetailVO;
@@ -77,6 +78,19 @@ public class RoleController {
     @PreAuthorize("hasAuthority('role:update')")
     public Result<RoleDetailVO> update(@PathVariable Long roleId, @Valid @RequestBody UpdateRoleRequest request) {
         return Result.ok(roleAdminService.updateRole(roleId, request));
+    }
+
+    /**
+     * 同时保存角色资料和权限，避免分两次请求造成部分成功。
+     * @param roleId 角色 ID
+     * @param request 角色配置
+     * @return 保存后的配置
+     */
+    @PutMapping("/{roleId}/configuration")
+    @PreAuthorize("hasAuthority('role:update') and hasAuthority('role:permission:assign')")
+    public Result<RoleDetailVO> saveConfiguration(
+            @PathVariable Long roleId, @Valid @RequestBody SaveRoleConfigurationRequest request) {
+        return Result.ok(roleAdminService.saveConfiguration(roleId, request));
     }
 
     /**

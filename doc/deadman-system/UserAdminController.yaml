@@ -291,12 +291,13 @@ components:
 
     UserPositionBindingRequest:
       type: object
-      required: [departmentId, positionId]
+      required: [positionId]
       properties:
         departmentId:
           type: integer
           format: int64
-          description: 部门 ID，用户须已绑定该部门
+          nullable: true
+          description: 部门 ID，用户须已绑定该部门；为空时只能绑定全局职位
         positionId:
           type: integer
           format: int64

@@ -26,6 +26,9 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+import com.mtfm.deadman.system.dto.role.SaveRoleConfigurationRequest;
 import java.util.Set;
 import com.mtfm.deadman.system.support.SystemErrorCodes;
 import com.mtfm.deadman.system.support.SystemMessages;
@@ -70,8 +73,16 @@ public class RoleAdminService implements UserRoleAssignment {
      * @return 全部角色
      */
     public List<RoleSummaryVO> listRoles() {
+        Map<Long, Long> userCounts = sysUserRoleMapper.countUsersByRoles().stream()
+                .collect(Collectors.toMap(SysUserRoleMapper.RoleUserCountRow::roleId,
+                        SysUserRoleMapper.RoleUserCountRow::userCount));
+        Map<Long, Long> permissionCounts = sysRolePermissionMapper.selectList(new LambdaQueryWrapper<>()).stream()
+                .collect(Collectors.groupingBy(SysRolePermission::getRoleId, Collectors.counting()));
+        long catalogCount = permissionCatalog.allPermissionCodes().size();
         return sysRoleService.list(new LambdaQueryWrapper<SysRole>().orderByAsc(SysRole::getRoleCode)).stream()
-                .map(this::toSummary)
+                .map(role -> toSummary(role, userCounts.getOrDefault(role.getId(), 0L),
+                        SysRoleCodes.SUPER_ADMIN.equals(role.getRoleCode())
+                                ? catalogCount : permissionCounts.getOrDefault(role.getId(), 0L)))
                 .toList();
     }
 
@@ -181,6 +192,18 @@ public class RoleAdminService implements UserRoleAssignment {
     }
 
     /**
+     * 在同一事务中保存角色资料及权限，任一步失败时整体回滚。
+     * @param roleId 角色 ID
+     * @param request 配置请求
+     * @return 保存后的角色详情
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public RoleDetailVO saveConfiguration(Long roleId, SaveRoleConfigurationRequest request) {
+        updateRole(roleId, new UpdateRoleRequest(request.roleName(), request.description(), request.status()));
+        return assignRolePermissions(roleId, new AssignRolePermissionsRequest(request.permissionCodes()));
+    }
+
+    /**
      * 分配用户角色
      *
      * @param userId  用户ID
@@ -278,13 +301,13 @@ public class RoleAdminService implements UserRoleAssignment {
         return sysRolePermissionMapper.selectPermissionCodesByRoleId(role.getId());
     }
 
-    private RoleSummaryVO toSummary(SysRole role) {
+    private RoleSummaryVO toSummary(SysRole role, long userCount, long permissionCount) {
         return new RoleSummaryVO(
                 role.getId(),
                 role.getRoleCode(),
                 role.getRoleName(),
                 role.getDescription(),
                 role.getStatus(),
-                role.getSystemBuiltin() != null && role.getSystemBuiltin() == 1);
+                role.getSystemBuiltin() != null && role.getSystemBuiltin() == 1, userCount, permissionCount);
     }
 }

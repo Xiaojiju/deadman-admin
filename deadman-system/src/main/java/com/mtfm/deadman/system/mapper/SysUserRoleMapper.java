@@ -63,6 +63,26 @@ public interface SysUserRoleMapper extends BaseMapper<SysUserRole> {
     long countUsersByRoleCode(@Param("roleCode") String roleCode);
 
     /**
+     * 一次查询各角色的有效账号数量，避免角色列表逐行查库。
+     * @return 角色账号数量行
+     */
+    @Select("""
+            SELECT ur.role_id AS roleId, COUNT(DISTINCT ur.user_id) AS userCount
+            FROM sys_user_role ur
+            INNER JOIN user_base u ON u.id = ur.user_id AND u.is_deleted = 0
+            GROUP BY ur.role_id
+            """)
+    List<RoleUserCountRow> countUsersByRoles();
+
+    /**
+     * 角色账号数量。
+     * @param roleId 角色 ID
+     * @param userCount 未删除的关联账号数
+     */
+    record RoleUserCountRow(Long roleId, long userCount) {
+    }
+
+    /**
      * 用户角色编码查询行。
      *
      * @param userId   用户 ID

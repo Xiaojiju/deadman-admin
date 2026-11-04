@@ -146,6 +146,34 @@ paths:
         '403':
           $ref: '../_shared/components.yaml#/components/responses/Forbidden'
 
+  /api/roles/{roleId}/configuration:
+    parameters:
+      - $ref: '../_shared/components.yaml#/components/parameters/RoleId'
+    put:
+      summary: 一次保存角色资料与权限
+      description: 同时需要 role:update 和 role:permission:assign；在同一事务中保存，校验失败整体回滚。SUPER_ADMIN 不允许修改权限点。
+      operationId: saveRoleConfiguration
+      tags: [角色]
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SaveRoleConfigurationRequest'
+      responses:
+        '200':
+          description: 统一 Result，成功 code=0，业务校验失败 code 非 0
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultRoleDetailVO'
+        '401':
+          $ref: '../_shared/components.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../_shared/components.yaml#/components/responses/Forbidden'
+
 components:
   securitySchemes:
     BearerAuth:
@@ -156,8 +184,9 @@ components:
       type: object
       properties:
         id:
-          type: integer
-          format: int64
+          type: string
+          pattern: '^\d+$'
+          description: Long ID 在 HTTP 响应中序列化为十进制字符串
         roleCode:
           type: string
         roleName:
@@ -169,6 +198,14 @@ components:
           type: integer
         systemBuiltin:
           type: boolean
+        userCount:
+          type: string
+          pattern: '^\d+$'
+          description: 关联的未删除账号数（仅列表摘要）
+        permissionCount:
+          type: string
+          pattern: '^\d+$'
+          description: 权限点数量；SUPER_ADMIN 为全部目录数量（仅列表摘要）
 
     RoleDetailVO:
       allOf:
@@ -218,6 +255,27 @@ components:
           type: array
           items:
             type: string
+
+    SaveRoleConfigurationRequest:
+      type: object
+      required: [roleName, permissionCodes]
+      properties:
+        roleName:
+          type: string
+          minLength: 1
+          maxLength: 64
+        description:
+          type: string
+          maxLength: 256
+        status:
+          type: integer
+          enum: [0, 1]
+        permissionCodes:
+          type: array
+          description: 完整权限列表；空数组清空权限
+          items:
+            type: string
+            minLength: 1
 
     ResultRoleDetailVO:
       allOf:
