@@ -1,27 +1,28 @@
 package com.mtfm.deadman.notification.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mtfm.deadman.common.exception.BusinessException;
 import com.mtfm.deadman.common.page.PageVO;
 import com.mtfm.deadman.common.result.ResultCode;
+import com.mtfm.deadman.common.spi.UserDisplayBridge;
+import com.mtfm.deadman.common.spi.UserDisplaySummary;
 import com.mtfm.deadman.notification.dto.NotificationInboxPageQuery;
-import com.mtfm.deadman.notification.entity.SysNotification;
 import com.mtfm.deadman.notification.entity.SysNotificationRecipient;
 import com.mtfm.deadman.notification.enums.NotificationReadStatus;
-import com.mtfm.deadman.notification.mapper.SysNotificationMapper;
+import com.mtfm.deadman.notification.mapper.SysNotificationRecipientMapper;
+import com.mtfm.deadman.notification.vo.NotificationInboxRow;
 import com.mtfm.deadman.notification.vo.NotificationInboxVO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import org.springframework.util.StringUtils;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
-import java.util.stream.Collectors;
+import java.util.Objects;
 
 /**
  * 用户收件箱查询与已读标记。
@@ -31,73 +32,29 @@ import java.util.stream.Collectors;
 public class NotificationInboxService {
 
     private final SysNotificationRecipientService recipientService;
-    private final SysNotificationMapper sysNotificationMapper;
+    private final SysNotificationRecipientMapper recipientMapper;
+    private final UserDisplayBridge userDisplayBridge;
 
     /**
-     * 分页查询本人收件箱。
+     * 分页查询本人收件箱；通知域分页后批量经 SPI 补全发件人摘要。
      *
      * @param userId 当前用户
      * @param query  查询条件
      * @return 分页列表
      */
     public PageVO<NotificationInboxVO> pageInbox(Long userId, NotificationInboxPageQuery query) {
-        LambdaQueryWrapper<SysNotificationRecipient> wrapper = new LambdaQueryWrapper<SysNotificationRecipient>()
-                .eq(SysNotificationRecipient::getUserId, userId)
-                .orderByDesc(SysNotificationRecipient::getCreateTime);
-        if (query.getReadStatus() != null) {
-            wrapper.eq(SysNotificationRecipient::getReadStatus, query.getReadStatus());
-        }
+        String category = null;
         if (StringUtils.hasText(query.getCategory())) {
-            String category = query.getCategory().trim();
+            category = query.getCategory().trim();
             if (!"notice".equals(category) && !"todo".equals(category)) {
                 throw new BusinessException(ResultCode.BAD_REQUEST, "消息类别须为 notice 或 todo");
             }
-            List<Long> notificationIds = sysNotificationMapper.selectList(
-                            new LambdaQueryWrapper<SysNotification>()
-                                    .eq(SysNotification::getCategory, category)
-                                    .select(SysNotification::getId))
-                    .stream()
-                    .map(SysNotification::getId)
-                    .toList();
-            if (notificationIds.isEmpty()) {
-                return PageVO.of(List.of(), 0, query);
-            }
-            wrapper.in(SysNotificationRecipient::getNotificationId, notificationIds);
         }
-        Page<SysNotificationRecipient> page = recipientService.page(
-                new Page<>(query.resolvedCurrent(), query.resolvedSize()), wrapper);
-        if (page.getRecords().isEmpty()) {
-            return PageVO.of(List.of(), page.getTotal(), query);
-        }
-
-        List<Long> notificationIds = page.getRecords().stream()
-                .map(SysNotificationRecipient::getNotificationId)
-                .distinct()
-                .toList();
-        Map<Long, SysNotification> notificationMap = sysNotificationMapper.selectByIds(notificationIds).stream()
-                .collect(Collectors.toMap(SysNotification::getId, Function.identity()));
-
-        List<NotificationInboxVO> records = new ArrayList<>(page.getRecords().size());
-        for (SysNotificationRecipient recipient : page.getRecords()) {
-            SysNotification notification = notificationMap.get(recipient.getNotificationId());
-            if (notification == null) {
-                continue;
-            }
-            records.add(new NotificationInboxVO(
-                    recipient.getId(),
-                    notification.getId(),
-                    notification.getTitle(),
-                    notification.getContent(),
-                    recipient.getReadStatus(),
-                    recipient.getReadTime(),
-                    recipient.getCreateTime(),
-                    notification.getStructuredContent(),
-                    notification.getSenderUserId(),
-                    notification.getCategory(),
-                    notification.getPriority(),
-                    notification.getTargetType()));
-        }
-        return PageVO.of(records, page.getTotal(), query);
+        Page<NotificationInboxRow> page = new Page<>(query.resolvedCurrent(), query.resolvedSize());
+        IPage<NotificationInboxRow> result = recipientMapper.selectInboxPage(
+                page, userId, query.getReadStatus(), category);
+        List<NotificationInboxVO> records = assembleWithSenders(result.getRecords());
+        return PageVO.of(records, result.getTotal(), query);
     }
 
     /**
@@ -150,6 +107,12 @@ public class NotificationInboxService {
         recipientService.updateBatchById(unread);
     }
 
+    /**
+     * 标记单条未读。
+     *
+     * @param userId      当前用户
+     * @param recipientId 收件记录主键
+     */
     @Transactional(rollbackFor = Exception.class)
     public void markUnread(Long userId, Long recipientId) {
         requireOwnedRecipient(userId, recipientId);
@@ -160,11 +123,58 @@ public class NotificationInboxService {
                 .set(SysNotificationRecipient::getReadTime, null));
     }
 
+    /**
+     * 删除本人收件记录。
+     *
+     * @param userId       当前用户
+     * @param recipientIds 收件记录主键列表
+     */
     @Transactional(rollbackFor = Exception.class)
     public void removeRecipients(Long userId, List<Long> recipientIds) {
         recipientService.remove(new LambdaQueryWrapper<SysNotificationRecipient>()
                 .eq(SysNotificationRecipient::getUserId, userId)
                 .in(SysNotificationRecipient::getId, recipientIds));
+    }
+
+    /**
+     * 将通知域行与发件人摘要合并为对外 VO。
+     *
+     * @param rows 通知域分页行
+     * @return 含发件人摘要的列表项
+     */
+    private List<NotificationInboxVO> assembleWithSenders(List<NotificationInboxRow> rows) {
+        if (rows == null || rows.isEmpty()) {
+            return List.of();
+        }
+        List<Long> senderIds = rows.stream()
+                .map(NotificationInboxRow::senderUserId)
+                .filter(Objects::nonNull)
+                .distinct()
+                .toList();
+        Map<Long, UserDisplaySummary> senders = userDisplayBridge.findSummariesByIds(senderIds);
+        return rows.stream().map(row -> toVo(row, senders.get(row.senderUserId()))).toList();
+    }
+
+    private NotificationInboxVO toVo(NotificationInboxRow row, UserDisplaySummary sender) {
+        return new NotificationInboxVO(
+                row.recipientId(),
+                row.notificationId(),
+                row.title(),
+                row.content(),
+                row.readStatus(),
+                row.readTime(),
+                row.createTime(),
+                row.structuredContent(),
+                row.senderUserId(),
+                sender == null ? null : sender.userCode(),
+                sender == null ? null : sender.nickname(),
+                sender == null ? null : sender.username(),
+                sender == null ? null : sender.avatarFileId(),
+                sender == null ? null : sender.primaryDepartmentName(),
+                sender == null ? null : sender.primaryPositionName(),
+                row.category(),
+                row.priority(),
+                row.targetType());
     }
 
     private SysNotificationRecipient requireOwnedRecipient(Long userId, Long recipientId) {

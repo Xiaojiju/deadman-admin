@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 站内信收件人复杂查询；仅访问通知域表，发件人展示由 Service 经 SPI 补全。 -->
+<mapper namespace="com.mtfm.deadman.notification.mapper.SysNotificationRecipientMapper">
+
+    <select id="selectInboxPage" resultType="com.mtfm.deadman.notification.vo.NotificationInboxRow">
+        SELECT
+            r.id AS recipientId,
+            n.id AS notificationId,
+            n.title AS title,
+            n.content AS content,
+            r.read_status AS readStatus,
+            r.read_time AS readTime,
+            r.create_time AS createTime,
+            n.structured_content AS structuredContent,
+            n.sender_user_id AS senderUserId,
+            n.category AS category,
+            n.priority AS priority,
+            n.target_type AS targetType
+        FROM sys_notification_recipient r
+        INNER JOIN sys_notification n ON n.id = r.notification_id
+        WHERE r.user_id = #{userId}
+        <if test="readStatus != null">
+            AND r.read_status = #{readStatus}
+        </if>
+        <if test="category != null and category != ''">
+            AND n.category = #{category}
+        </if>
+        ORDER BY r.create_time DESC, r.id DESC
+    </select>
+
+</mapper>
