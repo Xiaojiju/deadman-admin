@@ -11,10 +11,10 @@ package com.mtfm.deadman.plugin.pay.spi.profitsharing;
  * @param rawPayload     原始响应（可空）
  */
 public record ProfitSharingQueryResult(
-        String subMchid,
-        String transactionId,
-        String outOrderNo,
-        String channelOrderId,
-        String status,
-        String rawPayload) {
+    String subMchid,
+    String transactionId,
+    String outOrderNo,
+    String channelOrderId,
+    String status,
+    String rawPayload) {
 }

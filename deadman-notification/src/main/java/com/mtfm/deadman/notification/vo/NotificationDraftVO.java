@@ -19,16 +19,16 @@ import java.time.LocalDateTime;
  * @param updateTime          更新时间
  */
 public record NotificationDraftVO(
-        Long id,
-        String title,
-        String content,
-        Integer targetType,
-        String targetPayloadJson,
-        Long senderUserId,
-        String structuredContent,
-        String category,
-        String priority,
-        String status,
-        LocalDateTime createTime,
-        LocalDateTime updateTime) {
+    Long id,
+    String title,
+    String content,
+    Integer targetType,
+    String targetPayloadJson,
+    Long senderUserId,
+    String structuredContent,
+    String category,
+    String priority,
+    String status,
+    LocalDateTime createTime,
+    LocalDateTime updateTime) {
 }

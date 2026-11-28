@@ -9,5 +9,5 @@ package com.mtfm.deadman.plugin.pay.wechat.vo;
  * @param description   完结描述
  */
 public record WechatProfitSharingFinishCommand(
-        String subMchid, String transactionId, String outOrderNo, String description) {
+    String subMchid, String transactionId, String outOrderNo, String description) {
 }

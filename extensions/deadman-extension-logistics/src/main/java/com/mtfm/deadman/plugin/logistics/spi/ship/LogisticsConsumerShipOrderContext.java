@@ -19,16 +19,16 @@ import com.mtfm.deadman.plugin.logistics.spi.common.LogisticsContactInfo;
  * @param expType         快递类型
  */
 public record LogisticsConsumerShipOrderContext(
-        String carrierCode,
-        LogisticsContactInfo receiver,
-        LogisticsContactInfo sender,
-        String cargo,
-        String weight,
-        String remark,
-        String dayType,
-        String pickupStartTime,
-        String pickupEndTime,
-        String callbackUrl,
-        String payment,
-        String expType) {
+    String carrierCode,
+    LogisticsContactInfo receiver,
+    LogisticsContactInfo sender,
+    String cargo,
+    String weight,
+    String remark,
+    String dayType,
+    String pickupStartTime,
+    String pickupEndTime,
+    String callbackUrl,
+    String payment,
+    String expType) {
 }

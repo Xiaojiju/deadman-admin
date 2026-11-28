@@ -18,12 +18,12 @@ import jakarta.validation.constraints.Size;
  * @param phone         部门电话；空字符串表示清空
  */
 public record DepartmentDetails(
-        @Pattern(regexp = "department|group") String kind,
-        @Size(max = 64) String category,
-        @Size(max = 128) String alias,
-        @Size(max = 128) String englishName,
-        @Size(max = 500) String description,
-        @Min(0) @Max(10000) Integer capacity,
-        Long managerUserId,
-        @Size(max = 32) String phone) {
+    @Pattern(regexp = "department|group") String kind,
+    @Size(max = 64) String category,
+    @Size(max = 128) String alias,
+    @Size(max = 128) String englishName,
+    @Size(max = 500) String description,
+    @Min(0) @Max(10000) Integer capacity,
+    Long managerUserId,
+    @Size(max = 32) String phone) {
 }

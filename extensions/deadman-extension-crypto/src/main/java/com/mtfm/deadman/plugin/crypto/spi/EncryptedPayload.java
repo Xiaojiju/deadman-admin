@@ -13,10 +13,10 @@ package com.mtfm.deadman.plugin.crypto.spi;
  * @param ciphertext 数据密文（含认证标签，如 GCM tag）
  */
 public record EncryptedPayload(
-        int version,
-        String algorithm,
-        String keyId,
-        byte[] wrappedDek,
-        byte[] iv,
-        byte[] ciphertext) {
+    int version,
+    String algorithm,
+    String keyId,
+    byte[] wrappedDek,
+    byte[] iv,
+    byte[] ciphertext) {
 }

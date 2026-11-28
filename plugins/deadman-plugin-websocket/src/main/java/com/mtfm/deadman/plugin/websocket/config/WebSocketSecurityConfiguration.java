@@ -17,7 +17,7 @@ import org.springframework.security.web.SecurityFilterChain;
 @ConditionalOnProperty(prefix = "deadman.plugin.websocket", name = "enabled", havingValue = "true", matchIfMissing = true)
 public class WebSocketSecurityConfiguration {
 
-  @Bean
+    @Bean
     @Order(0)
     SecurityFilterChain webSocketSecurityFilterChain(HttpSecurity http, WebSocketPluginProperties properties) throws Exception {
         String pattern = properties.getEndpointPath() + "/**";

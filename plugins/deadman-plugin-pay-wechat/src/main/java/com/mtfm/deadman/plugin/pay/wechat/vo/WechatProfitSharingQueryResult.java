@@ -11,10 +11,10 @@ package com.mtfm.deadman.plugin.pay.wechat.vo;
  * @param receiversRaw  接收方原始 JSON（渠道返回原文，便于排查）
  */
 public record WechatProfitSharingQueryResult(
-        String subMchid,
-        String transactionId,
-        String outOrderNo,
-        String orderId,
-        String status,
-        String receiversRaw) {
+    String subMchid,
+    String transactionId,
+    String outOrderNo,
+    String orderId,
+    String status,
+    String receiversRaw) {
 }

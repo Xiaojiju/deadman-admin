@@ -23,16 +23,16 @@ import jakarta.validation.constraints.Size;
  * @param details       兼容嵌套扩展资料，可空
  */
 public record CreateDepartmentRequest(
-        Long parentId,
-        @NotBlank(message = "部门编码不能为空")
-                @Pattern(regexp = "^[A-Z][A-Z0-9_]{1,63}$", message = "部门编码须为大写字母、数字或下划线，且以字母开头")
-                String deptCode,
-        @NotBlank(message = "部门名称不能为空") @Size(max = 128) String deptName,
-        Integer sortOrder,
-        @UserStatusValue Integer status,
-        Long managerUserId,
-        @Size(max = 32) String phone,
-        @Size(max = 500) String description,
-        @Min(0) @Max(10000) Integer capacity,
-        @Valid DepartmentDetails details) {
+    Long parentId,
+    @NotBlank(message = "部门编码不能为空")
+        @Pattern(regexp = "^[A-Z][A-Z0-9_]{1,63}$", message = "部门编码须为大写字母、数字或下划线，且以字母开头")
+        String deptCode,
+    @NotBlank(message = "部门名称不能为空") @Size(max = 128) String deptName,
+    Integer sortOrder,
+    @UserStatusValue Integer status,
+    Long managerUserId,
+    @Size(max = 32) String phone,
+    @Size(max = 500) String description,
+    @Min(0) @Max(10000) Integer capacity,
+    @Valid DepartmentDetails details) {
 }

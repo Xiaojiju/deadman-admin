@@ -12,11 +12,11 @@ package com.mtfm.deadman.plugin.logistics.spi.waybill;
  * @param kdComOrderNum 快递公司订单号
  */
 public record LogisticsWaybillOrderResult(
-        boolean success,
-        String message,
-        String trackingNo,
-        String taskId,
-        String labelData,
-        String printData,
-        String kdComOrderNum) {
+    boolean success,
+    String message,
+    String trackingNo,
+    String taskId,
+    String labelData,
+    String printData,
+    String kdComOrderNum) {
 }

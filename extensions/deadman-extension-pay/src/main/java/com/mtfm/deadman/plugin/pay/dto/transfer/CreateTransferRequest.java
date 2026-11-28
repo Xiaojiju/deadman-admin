@@ -17,11 +17,11 @@ import jakarta.validation.constraints.Size;
  * @param providerId      Transfer Provider，空则使用默认支付 Provider
  */
 public record CreateTransferRequest(
-        @NotBlank @Size(max = 64) String bizOrderNo,
-        @NotBlank @Size(max = 128) String openid,
-        @NotNull @Min(1) Long amountCents,
-        @NotBlank @Size(max = 36) String transferSceneId,
-        @NotBlank @Size(max = 32) String transferRemark,
-        @Size(max = 64) String userName,
-        @Size(max = 64) String providerId) {
+    @NotBlank @Size(max = 64) String bizOrderNo,
+    @NotBlank @Size(max = 128) String openid,
+    @NotNull @Min(1) Long amountCents,
+    @NotBlank @Size(max = 36) String transferSceneId,
+    @NotBlank @Size(max = 32) String transferRemark,
+    @Size(max = 64) String userName,
+    @Size(max = 64) String providerId) {
 }

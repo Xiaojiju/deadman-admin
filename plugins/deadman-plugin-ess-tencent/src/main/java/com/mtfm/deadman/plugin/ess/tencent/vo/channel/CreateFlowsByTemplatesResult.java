@@ -8,7 +8,7 @@ package com.mtfm.deadman.plugin.ess.tencent.vo.channel;
  * @param errorMessage 发起过程中的错误信息；成功时为 null
  */
 public record CreateFlowsByTemplatesResult(
-        String flowId,
-        String schemeUrl,
-        String errorMessage) {
+    String flowId,
+    String schemeUrl,
+    String errorMessage) {
 }

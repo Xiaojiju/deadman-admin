@@ -12,9 +12,9 @@ import com.mtfm.deadman.plugin.logistics.spi.common.LogisticsContactInfo;
  * @param serviceType     服务类型
  */
 public record LogisticsConsumerShipPriceContext(
-        String carrierCode,
-        LogisticsContactInfo sender,
-        LogisticsContactInfo receiver,
-        String weight,
-        String serviceType) {
+    String carrierCode,
+    LogisticsContactInfo sender,
+    LogisticsContactInfo receiver,
+    String weight,
+    String serviceType) {
 }

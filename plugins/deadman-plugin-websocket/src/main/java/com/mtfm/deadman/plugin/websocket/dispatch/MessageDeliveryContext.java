@@ -10,9 +10,9 @@ import lombok.Builder;
  */
 @Builder
 public record MessageDeliveryContext(
-        WsMessageRecord record,
-        WsMessage message,
-        MessageSendStatus finalStatus,
-        boolean success,
-        String errorMessage) {
+    WsMessageRecord record,
+    WsMessage message,
+    MessageSendStatus finalStatus,
+    boolean success,
+    String errorMessage) {
 }

@@ -11,10 +11,10 @@ package com.mtfm.deadman.plugin.pay.wechat.vo;
  * @param realName 收款人姓名明文（退至用户时必填）
  */
 public record WechatAbnormalRefundCommand(
-        String channelRefundId,
-        String outRefundNo,
-        String receiveType,
-        String bankType,
-        String bankAccount,
-        String realName) {
+    String channelRefundId,
+    String outRefundNo,
+    String receiveType,
+    String bankType,
+    String bankAccount,
+    String realName) {
 }

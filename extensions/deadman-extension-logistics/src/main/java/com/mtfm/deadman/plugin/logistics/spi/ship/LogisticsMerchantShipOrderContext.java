@@ -21,18 +21,18 @@ import com.mtfm.deadman.plugin.logistics.spi.common.LogisticsContactInfo;
  * @param payment          支付方式（默认 SHIPPER 寄付）
  */
 public record LogisticsMerchantShipOrderContext(
-        String carrierCode,
-        String bizOrderId,
-        LogisticsContactInfo receiver,
-        LogisticsContactInfo sender,
-        String cargo,
-        String weight,
-        String remark,
-        String serviceType,
-        String dayType,
-        String pickupStartTime,
-        String pickupEndTime,
-        String callbackUrl,
-        String pollCallbackUrl,
-        String payment) {
+    String carrierCode,
+    String bizOrderId,
+    LogisticsContactInfo receiver,
+    LogisticsContactInfo sender,
+    String cargo,
+    String weight,
+    String remark,
+    String serviceType,
+    String dayType,
+    String pickupStartTime,
+    String pickupEndTime,
+    String callbackUrl,
+    String pollCallbackUrl,
+    String payment) {
 }

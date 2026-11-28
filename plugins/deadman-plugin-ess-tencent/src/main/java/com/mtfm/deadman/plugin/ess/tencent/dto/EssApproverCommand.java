@@ -13,10 +13,10 @@ import java.util.List;
  * @param signComponents 签署控件列表
  */
 public record EssApproverCommand(
-        Long approverType,
-        String approverName,
-        String approverMobile,
-        String organizationName,
-        String notifyType,
-        List<EssSignComponentCommand> signComponents) {
+    Long approverType,
+    String approverName,
+    String approverMobile,
+    String organizationName,
+    String notifyType,
+    List<EssSignComponentCommand> signComponents) {
 }

@@ -10,5 +10,5 @@ import com.mtfm.deadman.plugin.pay.entity.PaymentRefundOrder;
  * @param currentStatus  变更后状态
  */
 public record PaymentRefundStatusChangedEvent(
-        PaymentRefundOrder refundOrder, String previousStatus, String currentStatus) {
+    PaymentRefundOrder refundOrder, String previousStatus, String currentStatus) {
 }

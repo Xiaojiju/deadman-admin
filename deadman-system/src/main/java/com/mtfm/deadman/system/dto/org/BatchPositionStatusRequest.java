@@ -13,6 +13,6 @@ import java.util.List;
  * @param enabled true 启用，false 停用
  */
 public record BatchPositionStatusRequest(
-        @NotEmpty(message = "请选择职位") @Size(max = 200, message = "单次最多更新 200 个职位") List<Long> ids,
-        @NotNull(message = "启用状态不能为空") Boolean enabled) {
+    @NotEmpty(message = "请选择职位") @Size(max = 200, message = "单次最多更新 200 个职位") List<Long> ids,
+    @NotNull(message = "启用状态不能为空") Boolean enabled) {
 }

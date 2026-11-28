@@ -12,9 +12,9 @@ import java.util.List;
  * @param finish        是否同时完结（通常 false，完结单独调用）
  */
 public record ProfitSharingCreateRequest(
-        String subMchid,
-        String transactionId,
-        String outOrderNo,
-        List<ProfitSharingReceiver> receivers,
-        boolean finish) {
+    String subMchid,
+    String transactionId,
+    String outOrderNo,
+    List<ProfitSharingReceiver> receivers,
+    boolean finish) {
 }

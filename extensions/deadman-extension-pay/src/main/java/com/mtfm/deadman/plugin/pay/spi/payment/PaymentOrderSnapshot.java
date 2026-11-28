@@ -20,17 +20,17 @@ import java.time.LocalDateTime;
  * @param updateTime             更新时间
  */
 public record PaymentOrderSnapshot(
-        String outTradeNo,
-        String bizOrderNo,
-        String providerId,
-        String payPlatform,
-        String payMethod,
-        String description,
-        Integer amountTotal,
-        Integer amountRefunded,
-        String status,
-        String channelPrepayId,
-        String channelTransactionId,
-        LocalDateTime createTime,
-        LocalDateTime updateTime) {
+    String outTradeNo,
+    String bizOrderNo,
+    String providerId,
+    String payPlatform,
+    String payMethod,
+    String description,
+    Integer amountTotal,
+    Integer amountRefunded,
+    String status,
+    String channelPrepayId,
+    String channelTransactionId,
+    LocalDateTime createTime,
+    LocalDateTime updateTime) {
 }

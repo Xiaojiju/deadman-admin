@@ -17,11 +17,11 @@ import java.util.List;
  * @param tokenTtlSec    access_token 有效期（秒）
  */
 public record UpdateOpenAppRequest(
-        @NotBlank @Size(max = 64) String appName,
-        @Size(max = 256) String description,
-        Integer status,
-        List<@NotBlank String> allowedRealms,
-        List<@NotBlank String> defaultScopes,
-        Integer codeTtlSec,
-        Integer tokenTtlSec) {
+    @NotBlank @Size(max = 64) String appName,
+    @Size(max = 256) String description,
+    Integer status,
+    List<@NotBlank String> allowedRealms,
+    List<@NotBlank String> defaultScopes,
+    Integer codeTtlSec,
+    Integer tokenTtlSec) {
 }

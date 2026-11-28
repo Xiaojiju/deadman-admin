@@ -12,11 +12,11 @@ package com.mtfm.deadman.plugin.pay.wechat.vo;
  * @param userReceivedAccount  退款入账账户
  */
 public record WechatRefundParseResult(
-        String outRefundNo,
-        String outTradeNo,
-        String channelRefundId,
-        String channelTransactionId,
-        Integer amountRefund,
-        String refundStatus,
-        String userReceivedAccount) {
+    String outRefundNo,
+    String outTradeNo,
+    String channelRefundId,
+    String channelTransactionId,
+    Integer amountRefund,
+    String refundStatus,
+    String userReceivedAccount) {
 }

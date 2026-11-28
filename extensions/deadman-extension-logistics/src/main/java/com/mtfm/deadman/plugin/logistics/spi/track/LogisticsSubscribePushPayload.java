@@ -15,12 +15,12 @@ import java.util.List;
  * @param rawParam    原始推送 JSON
  */
 public record LogisticsSubscribePushPayload(
-        String providerId,
-        String carrierCode,
-        String trackingNo,
-        String state,
-        boolean signed,
-        String message,
-        List<LogisticsTrackNode> nodes,
-        String rawParam) {
+    String providerId,
+    String carrierCode,
+    String trackingNo,
+    String state,
+    boolean signed,
+    String message,
+    List<LogisticsTrackNode> nodes,
+    String rawParam) {
 }

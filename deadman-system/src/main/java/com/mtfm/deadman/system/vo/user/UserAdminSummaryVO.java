@@ -25,18 +25,18 @@ import java.util.List;
  * @param lastLoginIp       最后登录节点 IP，从未登录时为 null
  */
 public record UserAdminSummaryVO(
-        Long id,
-        String userCode,
-        String username,
-        String nickname,
-        Long avatarFileId,
-        String phone,
-        OrgRefVO primaryDepartment,
-        List<OrgRefVO> departments,
-        List<UserPositionBindingVO> positionBindings,
-        Integer status,
-        List<String> roleCodes,
-        LocalDateTime createTime,
-        LocalDateTime lastLoginTime,
-        String lastLoginIp) {
+    Long id,
+    String userCode,
+    String username,
+    String nickname,
+    Long avatarFileId,
+    String phone,
+    OrgRefVO primaryDepartment,
+    List<OrgRefVO> departments,
+    List<UserPositionBindingVO> positionBindings,
+    Integer status,
+    List<String> roleCodes,
+    LocalDateTime createTime,
+    LocalDateTime lastLoginTime,
+    String lastLoginIp) {
 }

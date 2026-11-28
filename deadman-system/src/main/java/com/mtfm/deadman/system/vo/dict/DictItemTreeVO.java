@@ -16,13 +16,13 @@ import java.util.List;
  * @param children 下级字典项
  */
 public record DictItemTreeVO(
-        Long id,
-        Long parentId,
-        String itemCode,
-        String itemLabel,
-        String itemValue,
-        Integer itemLevel,
-        Integer sortOrder,
-        Integer status,
-        List<DictItemTreeVO> children) {
+    Long id,
+    Long parentId,
+    String itemCode,
+    String itemLabel,
+    String itemValue,
+    Integer itemLevel,
+    Integer sortOrder,
+    Integer status,
+    List<DictItemTreeVO> children) {
 }

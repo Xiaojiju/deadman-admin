@@ -17,12 +17,12 @@ import com.mtfm.deadman.plugin.pay.spi.payscore.PayScorePostPayment;
  * @param completeTime      完结时间（可选）
  */
 public record WechatPayScoreCompleteCommand(
-        String appId,
-        String serviceId,
-        String outOrderNo,
-        List<PayScorePostPayment> postPayments,
-        long totalAmountCents,
-        List<PayScorePostPayment> postDiscounts,
-        String timeRangeEndTime,
-        String completeTime) {
+    String appId,
+    String serviceId,
+    String outOrderNo,
+    List<PayScorePostPayment> postPayments,
+    long totalAmountCents,
+    List<PayScorePostPayment> postDiscounts,
+    String timeRangeEndTime,
+    String completeTime) {
 }

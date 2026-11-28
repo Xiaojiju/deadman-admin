@@ -23,13 +23,13 @@ import java.util.List;
  * @param priority          紧急程度：normal-普通，urgent-紧急；缺省为 normal
  */
 public record SendNotificationRequest(
-        @NotBlank(message = "标题不能为空") @Size(max = 200, message = "标题最长 200 字符") String title,
-        @NotBlank(message = "内容不能为空") String content,
-        @NotNull(message = "目标类型不能为空") @Min(1) @Max(4) Integer targetType,
-        List<Long> userIds,
-        List<Long> departmentIds,
-        List<Long> positionIds,
-        @Size(max = 4_000_000) String structuredContent,
-        @Pattern(regexp = "notice|todo", message = "消息类别须为 notice 或 todo") String category,
-        @Pattern(regexp = "normal|urgent", message = "紧急程度须为 normal 或 urgent") String priority) {
+    @NotBlank(message = "标题不能为空") @Size(max = 200, message = "标题最长 200 字符") String title,
+    @NotBlank(message = "内容不能为空") String content,
+    @NotNull(message = "目标类型不能为空") @Min(1) @Max(4) Integer targetType,
+    List<Long> userIds,
+    List<Long> departmentIds,
+    List<Long> positionIds,
+    @Size(max = 4_000_000) String structuredContent,
+    @Pattern(regexp = "notice|todo", message = "消息类别须为 notice 或 todo") String category,
+    @Pattern(regexp = "normal|urgent", message = "紧急程度须为 normal 或 urgent") String priority) {
 }

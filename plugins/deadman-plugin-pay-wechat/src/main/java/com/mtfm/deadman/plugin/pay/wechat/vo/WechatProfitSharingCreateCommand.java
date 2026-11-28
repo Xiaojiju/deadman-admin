@@ -12,9 +12,9 @@ import java.util.List;
  * @param finish        是否完结分账
  */
 public record WechatProfitSharingCreateCommand(
-        String subMchid,
-        String transactionId,
-        String outOrderNo,
-        List<WechatProfitSharingReceiverCommand> receivers,
-        boolean finish) {
+    String subMchid,
+    String transactionId,
+    String outOrderNo,
+    List<WechatProfitSharingReceiverCommand> receivers,
+    boolean finish) {
 }

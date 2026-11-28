@@ -7,5 +7,5 @@ package com.mtfm.deadman.plugin.pay.wechat.vo;
  * @param requestPayment 小程序调起支付参数
  */
 public record WechatEcommerceCombinePrepayResult(
-        String prepayId, WechatPayRequestPaymentParams requestPayment) {
+    String prepayId, WechatPayRequestPaymentParams requestPayment) {
 }

@@ -18,17 +18,17 @@ package com.mtfm.deadman.plugin.pay.wechat.vo;
  * @param needUserConfirm      是否需要用户确认
  */
 public record WechatPayScoreCreateCommand(
-        String appId,
-        String serviceId,
-        String outOrderNo,
-        String openid,
-        String serviceIntroduction,
-        String riskFundName,
-        long riskFundAmountCents,
-        String timeRangeStartTime,
-        String timeRangeEndTime,
-        String locationName,
-        String notifyUrl,
-        String attach,
-        boolean needUserConfirm) {
+    String appId,
+    String serviceId,
+    String outOrderNo,
+    String openid,
+    String serviceIntroduction,
+    String riskFundName,
+    long riskFundAmountCents,
+    String timeRangeStartTime,
+    String timeRangeEndTime,
+    String locationName,
+    String notifyUrl,
+    String attach,
+    boolean needUserConfirm) {
 }

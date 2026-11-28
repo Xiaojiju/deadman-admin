@@ -14,7 +14,7 @@ import java.util.List;
  * @param writeAudit  是否写入操作审计
  */
 public record BatchRoleUsersRequest(
-        @NotEmpty(message = "请选择用户") @Size(max = 200, message = "单次最多操作 200 个用户") List<Long> userIds,
-        @JsonProperty("notify") Boolean notifyUsers,
-        Boolean writeAudit) {
+    @NotEmpty(message = "请选择用户") @Size(max = 200, message = "单次最多操作 200 个用户") List<Long> userIds,
+    @JsonProperty("notify") Boolean notifyUsers,
+    Boolean writeAudit) {
 }

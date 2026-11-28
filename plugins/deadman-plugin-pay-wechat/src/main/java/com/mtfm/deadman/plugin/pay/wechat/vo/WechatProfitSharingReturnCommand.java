@@ -12,11 +12,11 @@ package com.mtfm.deadman.plugin.pay.wechat.vo;
  * @param description 回退描述
  */
 public record WechatProfitSharingReturnCommand(
-        String subMchid,
-        String orderId,
-        String outOrderNo,
-        String outReturnNo,
-        String returnMchid,
-        int amount,
-        String description) {
+    String subMchid,
+    String orderId,
+    String outOrderNo,
+    String outReturnNo,
+    String returnMchid,
+    int amount,
+    String description) {
 }

@@ -14,11 +14,11 @@ import java.util.List;
  * @param nodes       轨迹节点列表，按时间倒序（最新在前）
  */
 public record LogisticsTrackQueryResult(
-        String providerId,
-        String carrierCode,
-        String trackingNo,
-        String state,
-        boolean signed,
-        String message,
-        List<LogisticsTrackNode> nodes) {
+    String providerId,
+    String carrierCode,
+    String trackingNo,
+    String state,
+    boolean signed,
+    String message,
+    List<LogisticsTrackNode> nodes) {
 }

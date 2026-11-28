@@ -10,9 +10,9 @@ package com.mtfm.deadman.plugin.pay.spi.payment;
  * @param rawPayload            渠道查单原始响应（可选）
  */
 public record PaymentQueryResult(
-        String outTradeNo,
-        String channelTransactionId,
-        String targetStatus,
-        Integer amountTotal,
-        String rawPayload) {
+    String outTradeNo,
+    String channelTransactionId,
+    String targetStatus,
+    Integer amountTotal,
+    String rawPayload) {
 }

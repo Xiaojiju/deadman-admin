@@ -14,11 +14,11 @@ import java.util.List;
  * @param payerClientIp     付款人客户端 IP（可选）
  */
 public record WechatEcommerceCombineJsapiPrepayCommand(
-        String combineAppid,
-        String combineMchid,
-        String combineOutTradeNo,
-        String openid,
-        String notifyUrl,
-        List<WechatEcommerceCombineSubOrderCommand> subOrders,
-        String payerClientIp) {
+    String combineAppid,
+    String combineMchid,
+    String combineOutTradeNo,
+    String openid,
+    String notifyUrl,
+    List<WechatEcommerceCombineSubOrderCommand> subOrders,
+    String payerClientIp) {
 }

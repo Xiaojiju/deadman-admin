@@ -16,12 +16,12 @@ import java.util.Map;
  * @param ttlSeconds    有效期（秒）
  */
 public record OpenTokenIssueContext(
-        String appId,
-        String realm,
-        String subjectType,
-        Long subjectId,
-        String subjectCode,
-        List<String> permissions,
-        Map<String, Object> extensions,
-        long ttlSeconds) {
+    String appId,
+    String realm,
+    String subjectType,
+    Long subjectId,
+    String subjectCode,
+    List<String> permissions,
+    Map<String, Object> extensions,
+    long ttlSeconds) {
 }

@@ -15,9 +15,9 @@ import jakarta.validation.constraints.Size;
  * @param status 状态：0-禁用，1-启用
  */
 public record UpdateDictGroupRequest(
-        @Size(max = 128) String groupName,
-        @Min(1) @Max(3) Integer maxLevel,
-        @Size(max = 255) String remark,
-        Integer sortOrder,
-        @UserStatusValue Integer status) {
+    @Size(max = 128) String groupName,
+    @Min(1) @Max(3) Integer maxLevel,
+    @Size(max = 255) String remark,
+    Integer sortOrder,
+    @UserStatusValue Integer status) {
 }

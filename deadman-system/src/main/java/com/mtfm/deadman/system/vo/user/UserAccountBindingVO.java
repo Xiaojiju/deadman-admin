@@ -10,9 +10,9 @@ package com.mtfm.deadman.system.vo.user;
  * @param status            账号状态：0-禁用 1-正常
  */
 public record UserAccountBindingVO(
-        String accountType,
-        String accountIdentifier,
-        String oauthProvider,
-        Integer verified,
-        Integer status) {
+    String accountType,
+    String accountIdentifier,
+    String oauthProvider,
+    Integer verified,
+    Integer status) {
 }

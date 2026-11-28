@@ -19,15 +19,15 @@ import java.util.List;
  * @param updateTime     更新时间
  */
 public record OpenAppSummaryVO(
-        Long id,
-        String appId,
-        String appName,
-        Integer status,
-        String description,
-        List<String> allowedRealms,
-        List<String> defaultScopes,
-        Integer codeTtlSec,
-        Integer tokenTtlSec,
-        LocalDateTime createTime,
-        LocalDateTime updateTime) {
+    Long id,
+    String appId,
+    String appName,
+    Integer status,
+    String description,
+    List<String> allowedRealms,
+    List<String> defaultScopes,
+    Integer codeTtlSec,
+    Integer tokenTtlSec,
+    LocalDateTime createTime,
+    LocalDateTime updateTime) {
 }

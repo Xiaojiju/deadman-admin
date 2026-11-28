@@ -13,12 +13,12 @@ package com.mtfm.deadman.system.vo.role;
  * @param systemBuiltin   是否系统内置{@link SysRole#systemBuiltin}
  */
 public record RoleSummaryVO(
-        Long id,
-        String roleCode,
-        String roleName,
-        String description,
-        Integer status,
-        boolean systemBuiltin,
-        long userCount,
-        long permissionCount) {
+    Long id,
+    String roleCode,
+    String roleName,
+    String description,
+    Integer status,
+    boolean systemBuiltin,
+    long userCount,
+    long permissionCount) {
 }

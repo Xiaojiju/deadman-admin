@@ -7,6 +7,6 @@ package com.mtfm.deadman.plugin.ess.tencent.dto.channel;
  * @param proxyOperatorOpenId 代理经办人 OpenId（子客员工标识）
  */
 public record EssChannelAgentCommand(
-        String proxyOrganizationOpenId,
-        String proxyOperatorOpenId) {
+    String proxyOrganizationOpenId,
+    String proxyOperatorOpenId) {
 }

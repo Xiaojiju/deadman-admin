@@ -9,5 +9,5 @@ package com.mtfm.deadman.plugin.pay.wechat.vo;
  * @param reason     取消原因
  */
 public record WechatPayScoreCancelCommand(
-        String appId, String serviceId, String outOrderNo, String reason) {
+    String appId, String serviceId, String outOrderNo, String reason) {
 }

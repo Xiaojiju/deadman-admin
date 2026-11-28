@@ -13,12 +13,12 @@ package com.mtfm.deadman.plugin.pay.wechat.vo;
  * @param eventType         事件类型（可选）
  */
 public record WechatPayScoreParseResult(
-        String outOrderNo,
-        String channelOrderId,
-        String state,
-        String stateDescription,
-        Long totalAmountCents,
-        String openid,
-        String packageInfo,
-        String eventType) {
+    String outOrderNo,
+    String channelOrderId,
+    String state,
+    String stateDescription,
+    Long totalAmountCents,
+    String openid,
+    String packageInfo,
+    String eventType) {
 }

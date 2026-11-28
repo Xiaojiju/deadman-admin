@@ -11,7 +11,7 @@ import jakarta.validation.constraints.Size;
  * @param fileIds 文件主键列表
  */
 public record ResolveFileUrlsRequest(
-        @NotEmpty(message = "文件 ID 列表不能为空")
-        @Size(max = 200, message = "单次最多查询 200 个文件")
-        List<Long> fileIds) {
+    @NotEmpty(message = "文件 ID 列表不能为空")
+    @Size(max = 200, message = "单次最多查询 200 个文件")
+    List<Long> fileIds) {
 }

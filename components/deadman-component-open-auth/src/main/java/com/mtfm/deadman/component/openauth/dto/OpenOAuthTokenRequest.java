@@ -12,8 +12,8 @@ import jakarta.validation.constraints.NotBlank;
  * @param code         授权码
  */
 public record OpenOAuthTokenRequest(
-        @NotBlank @JsonProperty("grant_type") String grantType,
-        @NotBlank @JsonProperty("client_id") String clientId,
-        @NotBlank @JsonProperty("client_secret") String clientSecret,
-        @NotBlank String code) {
+    @NotBlank @JsonProperty("grant_type") String grantType,
+    @NotBlank @JsonProperty("client_id") String clientId,
+    @NotBlank @JsonProperty("client_secret") String clientSecret,
+    @NotBlank String code) {
 }

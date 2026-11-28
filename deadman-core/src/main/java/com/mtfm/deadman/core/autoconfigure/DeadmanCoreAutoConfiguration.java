@@ -12,9 +12,9 @@ import org.springframework.context.annotation.FilterType;
  */
 @AutoConfiguration
 @ComponentScan(
-        basePackages = "com.mtfm.deadman.core",
-        excludeFilters = @ComponentScan.Filter(
-                type = FilterType.ASSIGNABLE_TYPE,
-                classes = DeadmanLocaleResolverAutoConfiguration.class))
+    basePackages = "com.mtfm.deadman.core",
+    excludeFilters = @ComponentScan.Filter(
+        type = FilterType.ASSIGNABLE_TYPE,
+        classes = DeadmanLocaleResolverAutoConfiguration.class))
 public class DeadmanCoreAutoConfiguration {
 }

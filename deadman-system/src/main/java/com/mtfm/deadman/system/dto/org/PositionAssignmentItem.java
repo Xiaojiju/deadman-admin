@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
  * @param effectiveAt 生效时间，空表示即刻
  */
 public record PositionAssignmentItem(
-        @NotNull(message = "用户 ID 不能为空") Long userId,
-        PositionDutyType dutyType,
-        LocalDateTime effectiveAt) {
+    @NotNull(message = "用户 ID 不能为空") Long userId,
+    PositionDutyType dutyType,
+    LocalDateTime effectiveAt) {
 }

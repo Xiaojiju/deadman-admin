@@ -10,9 +10,9 @@ package com.mtfm.deadman.plugin.pay.spi.merchant;
  * @param rawPayload      渠道原文（可空）
  */
 public record SubMerchantApplyResult(
-        String outRequestNo,
-        String channelApplyId,
-        String subMchid,
-        String applymentState,
-        String rawPayload) {
+    String outRequestNo,
+    String channelApplyId,
+    String subMchid,
+    String applymentState,
+    String rawPayload) {
 }

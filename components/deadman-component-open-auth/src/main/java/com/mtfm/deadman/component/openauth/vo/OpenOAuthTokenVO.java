@@ -12,9 +12,9 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  * @param subject     授权主体信息
  */
 public record OpenOAuthTokenVO(
-        @JsonProperty("access_token") String accessToken,
-        @JsonProperty("token_type") String tokenType,
-        @JsonProperty("expires_in") long expiresIn,
-        String scope,
-        OpenAuthSubjectVO subject) {
+    @JsonProperty("access_token") String accessToken,
+    @JsonProperty("token_type") String tokenType,
+    @JsonProperty("expires_in") long expiresIn,
+    String scope,
+    OpenAuthSubjectVO subject) {
 }

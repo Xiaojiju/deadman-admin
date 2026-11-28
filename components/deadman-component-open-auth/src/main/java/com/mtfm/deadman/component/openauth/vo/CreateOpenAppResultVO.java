@@ -12,5 +12,5 @@ import java.util.List;
  * @param defaultScopes 默认 scope
  */
 public record CreateOpenAppResultVO(
-        String appId, String appName, String clientSecret, List<String> allowedRealms, List<String> defaultScopes) {
+    String appId, String appName, String clientSecret, List<String> allowedRealms, List<String> defaultScopes) {
 }

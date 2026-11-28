@@ -9,5 +9,5 @@ package com.mtfm.deadman.notification.vo;
  * @param readRate24h          24 小时已读率，0–1；尚无投递时为 null
  */
 public record NotificationSentStatsVO(
-        long sentCount, long coverageCount, Double averageDeliveryRate, Double readRate24h) {
+    long sentCount, long coverageCount, Double averageDeliveryRate, Double readRate24h) {
 }

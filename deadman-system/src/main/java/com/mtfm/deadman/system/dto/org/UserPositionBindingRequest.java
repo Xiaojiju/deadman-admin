@@ -9,5 +9,5 @@ import jakarta.validation.constraints.NotNull;
  * @param positionId   职位 ID，须归属该部门或为全局职位
  */
 public record UserPositionBindingRequest(Long departmentId,
-        @NotNull(message = "职位 ID 不能为空") Long positionId) {
+    @NotNull(message = "职位 ID 不能为空") Long positionId) {
 }

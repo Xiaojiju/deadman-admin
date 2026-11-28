@@ -110,7 +110,7 @@ public class DefaultDeadExcelService implements DeadExcelService {
         }
     }
 
-  private void exportSheet(OutputStream output, DeadExcelSheetDefinition sheet, boolean includeHeader) {
+    private void exportSheet(OutputStream output, DeadExcelSheetDefinition sheet, boolean includeHeader) {
         validateSheet(sheet);
         List<DeadExcelColumnDefinition> columns = sortedColumns(sheet.getColumns());
         List<List<String>> head = includeHeader ? buildHead(columns) : List.of();

@@ -7,6 +7,6 @@ package com.mtfm.deadman.plugin.ess.tencent.dto.channel;
  * @param componentValue 控件填充值
  */
 public record EssFormFieldCommand(
-        String componentName,
-        String componentValue) {
+    String componentName,
+    String componentValue) {
 }

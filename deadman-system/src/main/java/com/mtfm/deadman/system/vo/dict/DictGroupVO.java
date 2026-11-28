@@ -18,15 +18,15 @@ import java.time.LocalDateTime;
  * @param updateTime 更新时间
  */
 public record DictGroupVO(
-        Long id,
-        String groupCode,
-        String groupName,
-        Integer maxLevel,
-        String remark,
-        Integer sortOrder,
-        Integer status,
-        boolean systemBuiltin,
-        int itemCount,
-        LocalDateTime createTime,
-        LocalDateTime updateTime) {
+    Long id,
+    String groupCode,
+    String groupName,
+    Integer maxLevel,
+    String remark,
+    Integer sortOrder,
+    Integer status,
+    boolean systemBuiltin,
+    int itemCount,
+    LocalDateTime createTime,
+    LocalDateTime updateTime) {
 }

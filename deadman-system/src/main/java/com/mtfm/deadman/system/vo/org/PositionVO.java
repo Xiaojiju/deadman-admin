@@ -19,16 +19,16 @@ import java.time.LocalDateTime;
  * @param description  职责说明
  */
 public record PositionVO(
-        Long id,
-        Long departmentId,
-        String positionCode,
-        String positionName,
-        Integer sortOrder,
-        Integer status,
-        LocalDateTime createTime,
-        LocalDateTime updateTime,
-        long memberCount,
-        String grade,
-        Integer capacity,
-        String description) {
+    Long id,
+    Long departmentId,
+    String positionCode,
+    String positionName,
+    Integer sortOrder,
+    Integer status,
+    LocalDateTime createTime,
+    LocalDateTime updateTime,
+    long memberCount,
+    String grade,
+    Integer capacity,
+    String description) {
 }

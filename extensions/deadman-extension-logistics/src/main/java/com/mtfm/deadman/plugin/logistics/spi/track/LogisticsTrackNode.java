@@ -11,5 +11,5 @@ package com.mtfm.deadman.plugin.logistics.spi.track;
  * @param areaName      行政区域
  */
 public record LogisticsTrackNode(
-        String time, String formattedTime, String context, String status, String location, String areaName) {
+    String time, String formattedTime, String context, String status, String location, String areaName) {
 }

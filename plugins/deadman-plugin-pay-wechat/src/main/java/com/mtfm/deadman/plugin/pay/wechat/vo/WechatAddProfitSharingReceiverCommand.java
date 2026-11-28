@@ -9,5 +9,5 @@ package com.mtfm.deadman.plugin.pay.wechat.vo;
  * @param relationType 与分账方的关系类型
  */
 public record WechatAddProfitSharingReceiverCommand(
-        String appid, String type, String account, String relationType) {
+    String appid, String type, String account, String relationType) {
 }

@@ -19,12 +19,12 @@ import jakarta.validation.constraints.Size;
  * @param globalScope  为 true 时改为全局职位
  */
 public record UpdatePositionRequest(
-        Long departmentId,
-        @Size(max = 128) String positionName,
-        Integer sortOrder,
-        @UserStatusValue Integer status,
-        @Pattern(regexp = "^$|^[PMOS][1-9]$", message = "职级须为 P/M/O/S 加 1 到 9，例如 P3；留空表示清除") String grade,
-        @Min(0) @Max(10000) Integer capacity,
-        @Size(max = 300) String description,
-        Boolean globalScope) {
+    Long departmentId,
+    @Size(max = 128) String positionName,
+    Integer sortOrder,
+    @UserStatusValue Integer status,
+    @Pattern(regexp = "^$|^[PMOS][1-9]$", message = "职级须为 P/M/O/S 加 1 到 9，例如 P3；留空表示清除") String grade,
+    @Min(0) @Max(10000) Integer capacity,
+    @Size(max = 300) String description,
+    Boolean globalScope) {
 }

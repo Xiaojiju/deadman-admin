@@ -11,10 +11,10 @@ package com.mtfm.deadman.plugin.pay.wechat.vo;
  * @param profitSharing 是否分账
  */
 public record WechatEcommerceCombineSubOrderCommand(
-        String subMchid,
-        String outTradeNo,
-        String description,
-        int amountTotal,
-        String attach,
-        boolean profitSharing) {
+    String subMchid,
+    String outTradeNo,
+    String description,
+    int amountTotal,
+    String attach,
+    boolean profitSharing) {
 }

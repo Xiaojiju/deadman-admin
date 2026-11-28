@@ -10,5 +10,5 @@ package com.mtfm.deadman.plugin.pay.wechat.vo;
  * @param signUrl        签约链接（需签约时返回）
  */
 public record WechatEcommerceApplymentResult(
-        String applymentId, String outRequestNo, String subMchid, String applymentState, String signUrl) {
+    String applymentId, String outRequestNo, String subMchid, String applymentState, String signUrl) {
 }

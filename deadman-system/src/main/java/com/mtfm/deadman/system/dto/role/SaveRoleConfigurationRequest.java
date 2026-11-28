@@ -14,8 +14,8 @@ import java.util.List;
  * @param permissionCodes 完整权限码列表，空列表表示清空
  */
 public record SaveRoleConfigurationRequest(
-        @NotBlank @Size(max = 64) String roleName,
-        @Size(max = 256) String description,
-        @UserStatusValue Integer status,
-        @NotNull List<@NotBlank String> permissionCodes) {
+    @NotBlank @Size(max = 64) String roleName,
+    @Size(max = 256) String description,
+    @UserStatusValue Integer status,
+    @NotNull List<@NotBlank String> permissionCodes) {
 }

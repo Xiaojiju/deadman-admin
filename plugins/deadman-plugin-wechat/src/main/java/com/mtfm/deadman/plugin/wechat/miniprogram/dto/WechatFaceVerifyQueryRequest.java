@@ -12,9 +12,9 @@ import jakarta.validation.constraints.NotBlank;
  * @param code      可选，wx.login 临时凭证；未绑定微信账号时用于换取 openid
  */
 public record WechatFaceVerifyQueryRequest(
-        @NotBlank String verifyId,
-        @NotBlank String outSeqNo,
-        @NotBlank String certName,
-        @NotBlank String certNo,
-        String code) {
+    @NotBlank String verifyId,
+    @NotBlank String outSeqNo,
+    @NotBlank String certName,
+    @NotBlank String certNo,
+    String code) {
 }

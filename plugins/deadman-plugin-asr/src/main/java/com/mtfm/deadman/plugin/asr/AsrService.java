@@ -1,7 +1,6 @@
 package com.mtfm.deadman.plugin.asr;
 
 import java.util.Base64;
-import java.util.UUID;
 import com.tencentcloudapi.common.Credential;
 import com.tencentcloudapi.common.profile.ClientProfile;
 import com.tencentcloudapi.common.profile.HttpProfile;

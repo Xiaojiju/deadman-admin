@@ -12,11 +12,11 @@ package com.mtfm.deadman.plugin.pay.spi.profitsharing;
  * @param description    回退描述
  */
 public record ProfitSharingReturnRequest(
-        String subMchid,
-        String outOrderNo,
-        String channelOrderId,
-        String outReturnNo,
-        String returnMchid,
-        int amountCents,
-        String description) {
+    String subMchid,
+    String outOrderNo,
+    String channelOrderId,
+    String outReturnNo,
+    String returnMchid,
+    int amountCents,
+    String description) {
 }

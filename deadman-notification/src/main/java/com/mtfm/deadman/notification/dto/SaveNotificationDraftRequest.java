@@ -21,13 +21,13 @@ import java.util.List;
  * @param priority          normal / urgent
  */
 public record SaveNotificationDraftRequest(
-        @Size(max = 200, message = "标题最长 200 字符") String title,
-        String content,
-        @Min(1) @Max(4) Integer targetType,
-        List<Long> userIds,
-        List<Long> departmentIds,
-        List<Long> positionIds,
-        @Size(max = 4_000_000) String structuredContent,
-        @Pattern(regexp = "notice|todo", message = "消息类别须为 notice 或 todo") String category,
-        @Pattern(regexp = "normal|urgent", message = "紧急程度须为 normal 或 urgent") String priority) {
+    @Size(max = 200, message = "标题最长 200 字符") String title,
+    String content,
+    @Min(1) @Max(4) Integer targetType,
+    List<Long> userIds,
+    List<Long> departmentIds,
+    List<Long> positionIds,
+    @Size(max = 4_000_000) String structuredContent,
+    @Pattern(regexp = "notice|todo", message = "消息类别须为 notice 或 todo") String category,
+    @Pattern(regexp = "normal|urgent", message = "紧急程度须为 normal 或 urgent") String priority) {
 }

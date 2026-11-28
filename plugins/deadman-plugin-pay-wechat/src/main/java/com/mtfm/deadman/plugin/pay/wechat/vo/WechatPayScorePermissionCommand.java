@@ -10,5 +10,5 @@ package com.mtfm.deadman.plugin.pay.wechat.vo;
  * @param notifyUrl         授权回调 URL（可选）
  */
 public record WechatPayScorePermissionCommand(
-        String appId, String serviceId, String authorizationCode, String openid, String notifyUrl) {
+    String appId, String serviceId, String authorizationCode, String openid, String notifyUrl) {
 }

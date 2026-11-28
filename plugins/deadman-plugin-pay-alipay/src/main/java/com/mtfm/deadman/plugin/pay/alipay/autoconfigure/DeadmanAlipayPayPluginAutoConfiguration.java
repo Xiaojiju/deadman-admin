@@ -15,10 +15,10 @@ import com.mtfm.deadman.plugin.pay.alipay.config.AlipayPayPluginProperties;
 @EnableConfigurationProperties(AlipayPayPluginProperties.class)
 @ConditionalOnProperty(prefix = "deadman.plugin.pay-alipay", name = "enabled", havingValue = "true")
 @ComponentScan(
-        basePackages = "com.mtfm.deadman.plugin.pay.alipay",
-        excludeFilters =
-                @ComponentScan.Filter(
-                        type = FilterType.REGEX,
-                        pattern = "com\\.mtfm\\.deadman\\.plugin\\.pay\\.alipay\\.autoconfigure\\..*"))
+    basePackages = "com.mtfm.deadman.plugin.pay.alipay",
+    excludeFilters =
+        @ComponentScan.Filter(
+            type = FilterType.REGEX,
+            pattern = "com\\.mtfm\\.deadman\\.plugin\\.pay\\.alipay\\.autoconfigure\\..*"))
 public class DeadmanAlipayPayPluginAutoConfiguration {
 }

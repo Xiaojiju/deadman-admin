@@ -15,10 +15,10 @@ import com.mtfm.deadman.plugin.pay.mock.config.MockPayPluginProperties;
 @EnableConfigurationProperties(MockPayPluginProperties.class)
 @ConditionalOnProperty(prefix = "deadman.plugin.pay-mock", name = "enabled", havingValue = "true")
 @ComponentScan(
-        basePackages = "com.mtfm.deadman.plugin.pay.mock",
-        excludeFilters =
-                @ComponentScan.Filter(
-                        type = FilterType.REGEX,
-                        pattern = "com\\.mtfm\\.deadman\\.plugin\\.pay\\.mock\\.autoconfigure\\..*"))
+    basePackages = "com.mtfm.deadman.plugin.pay.mock",
+    excludeFilters =
+        @ComponentScan.Filter(
+            type = FilterType.REGEX,
+            pattern = "com\\.mtfm\\.deadman\\.plugin\\.pay\\.mock\\.autoconfigure\\..*"))
 public class DeadmanMockPayPluginAutoConfiguration {
 }

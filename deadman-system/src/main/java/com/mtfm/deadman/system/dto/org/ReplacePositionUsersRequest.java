@@ -16,8 +16,8 @@ import java.util.List;
  * @param writeAudit   是否写入操作审计
  */
 public record ReplacePositionUsersRequest(
-        @Valid List<PositionAssignmentItem> assignments,
-        List<Long> userIds,
-        @JsonProperty("notify") Boolean notifyUsers,
-        Boolean writeAudit) {
+    @Valid List<PositionAssignmentItem> assignments,
+    List<Long> userIds,
+    @JsonProperty("notify") Boolean notifyUsers,
+    Boolean writeAudit) {
 }

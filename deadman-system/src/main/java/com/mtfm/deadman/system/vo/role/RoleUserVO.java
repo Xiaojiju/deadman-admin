@@ -16,13 +16,13 @@ import java.time.LocalDateTime;
  * @param assignedAt     角色绑定时间（sys_user_role.create_time）
  */
 public record RoleUserVO(
-        Long userId,
-        String userCode,
-        String username,
-        String nickname,
-        Long avatarFileId,
-        String departmentName,
-        String positionName,
-        Integer status,
-        LocalDateTime assignedAt) {
+    Long userId,
+    String userCode,
+    String username,
+    String nickname,
+    Long avatarFileId,
+    String departmentName,
+    String positionName,
+    Integer status,
+    LocalDateTime assignedAt) {
 }

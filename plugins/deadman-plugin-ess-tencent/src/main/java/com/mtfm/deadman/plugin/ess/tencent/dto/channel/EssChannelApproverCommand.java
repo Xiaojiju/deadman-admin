@@ -14,13 +14,13 @@ package com.mtfm.deadman.plugin.ess.tencent.dto.channel;
  * @param signComponents 文件发起时的签署控件（企业章/个人签名）
  */
 public record EssChannelApproverCommand(
-        String recipientId,
-        String approverType,
-        String name,
-        String mobile,
-        String organizationOpenId,
-        String openId,
-        String organizationName,
-        Long[] approverSignTypes,
-        java.util.List<com.mtfm.deadman.plugin.ess.tencent.dto.EssSignComponentCommand> signComponents) {
+    String recipientId,
+    String approverType,
+    String name,
+    String mobile,
+    String organizationOpenId,
+    String openId,
+    String organizationName,
+    Long[] approverSignTypes,
+    java.util.List<com.mtfm.deadman.plugin.ess.tencent.dto.EssSignComponentCommand> signComponents) {
 }

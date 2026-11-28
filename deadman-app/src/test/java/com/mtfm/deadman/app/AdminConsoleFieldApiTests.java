@@ -49,22 +49,22 @@ class AdminConsoleFieldApiTests {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(
                                 """
-                                {"deptCode":"GAP_DEPT_%s","deptName":"Gap Department","sortOrder":3,"status":1,\
-                                "managerUserId":"%s","phone":"010-88886666","description":"负责组织协同","capacity":12}
-                                """
+                                        {"deptCode":"GAP_DEPT_%s","deptName":"Gap Department","sortOrder":3,"status":1,\
+                                        "managerUserId":"%s","phone":"010-88886666","description":"负责组织协同","capacity":12}
+                                        """
                                         .formatted(suffix, adminId)));
-        String parentId = created.path("id").asText();
-        assertEquals("010-88886666", created.path("phone").asText());
-        assertEquals("负责组织协同", created.path("description").asText());
+        String parentId = created.path("id").asString();
+        assertEquals("010-88886666", created.path("phone").asString());
+        assertEquals("负责组织协同", created.path("description").asString());
         assertEquals(12, created.path("capacity").asInt());
-        assertEquals(adminId, created.path("managerUserId").asText());
-        assertEquals(adminId, created.path("manager").path("id").asText());
-        assertFalse(created.path("manager").path("code").asText("").isBlank());
-        assertFalse(created.path("manager").path("name").asText("").isBlank());
+        assertEquals(adminId, created.path("managerUserId").asString());
+        assertEquals(adminId, created.path("manager").path("id").asString());
+        assertFalse(created.path("manager").path("code").asString("").isBlank());
+        assertFalse(created.path("manager").path("name").asString("").isBlank());
 
         JsonNode listed = findById(call(mvc, get("/api/departments").header("Authorization", bearer)), parentId);
-        assertEquals("010-88886666", listed.path("phone").asText());
-        assertEquals(adminId, listed.path("managerUserId").asText());
+        assertEquals("010-88886666", listed.path("phone").asString());
+        assertEquals(adminId, listed.path("managerUserId").asString());
 
         String childId = call(
                 mvc,
@@ -73,11 +73,11 @@ class AdminConsoleFieldApiTests {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(
                                 """
-                                {"parentId":"%s","deptCode":"GAP_CHILD_%s","deptName":"Gap Child"}
-                                """
+                                        {"parentId":"%s","deptCode":"GAP_CHILD_%s","deptName":"Gap Child"}
+                                        """
                                         .formatted(parentId, suffix)))
                 .path("id")
-                .asText();
+                .asString();
 
         String cycleMsg = fail(
                 mvc,
@@ -105,7 +105,7 @@ class AdminConsoleFieldApiTests {
         assertTrue(cleared.path("manager").isNull() || cleared.path("manager").isMissingNode());
         assertTrue(cleared.path("phone").isNull()
                 || cleared.path("phone").isMissingNode()
-                || cleared.path("phone").asText().isBlank());
+                || cleared.path("phone").asString().isBlank());
 
         JsonNode position = call(
                 mvc,
@@ -114,19 +114,19 @@ class AdminConsoleFieldApiTests {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(
                                 """
-                                {"positionCode":"GAP_POS_%s","positionName":"Gap Position","grade":"M2",\
-                                "description":"负责职级序列验证","capacity":4,"globalScope":true}
-                                """
+                                        {"positionCode":"GAP_POS_%s","positionName":"Gap Position","grade":"M2",\
+                                        "description":"负责职级序列验证","capacity":4,"globalScope":true}
+                                        """
                                         .formatted(suffix)));
         assertTrue(position.path("departmentId").isNull() || position.path("departmentId").isMissingNode());
-        assertEquals("M2", position.path("grade").asText());
-        assertEquals("负责职级序列验证", position.path("description").asText());
+        assertEquals("M2", position.path("grade").asString());
+        assertEquals("负责职级序列验证", position.path("description").asString());
         assertEquals(4, position.path("capacity").asInt());
         assertEquals(
                 "M2",
-                call(mvc, get("/api/positions/{id}", position.path("id").asText()).header("Authorization", bearer))
+                call(mvc, get("/api/positions/{id}", position.path("id").asString()).header("Authorization", bearer))
                         .path("grade")
-                        .asText());
+                        .asString());
     }
 
     @Test
@@ -142,11 +142,11 @@ class AdminConsoleFieldApiTests {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(
                                 """
-                                {"roleCode":"GAP_LOGIN_%s","roleName":"Gap Login","permissionCodes":["user:profile:read"]}
-                                """
+                                        {"roleCode":"GAP_LOGIN_%s","roleName":"Gap Login","permissionCodes":["user:profile:read"]}
+                                        """
                                         .formatted(suffix)))
                 .path("id")
-                .asText();
+                .asString();
         String userId = call(
                 mvc,
                 post("/api/users")
@@ -154,11 +154,11 @@ class AdminConsoleFieldApiTests {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(
                                 """
-                                {"username":"%s","password":"GapLogin!1234","nickname":"Gap Login User","roleIds":["%s"]}
-                                """
+                                        {"username":"%s","password":"GapLogin!1234","nickname":"Gap Login User","roleIds":["%s"]}
+                                        """
                                         .formatted(username, roleId)))
                 .path("id")
-                .asText();
+                .asString();
 
         JsonNode before = call(mvc, get("/api/users/{id}", userId).header("Authorization", admin));
         assertTrue(isBlank(before.path("lastLoginTime")), before.toString());
@@ -169,18 +169,18 @@ class AdminConsoleFieldApiTests {
 
         JsonNode token = loginRaw(mvc, username, "GapLogin!1234", "10.20.30.40");
         assertFalse(isBlank(token.path("lastLoginTime")), token.toString());
-        assertEquals("10.20.30.40", token.path("lastLoginIp").asText());
+        assertEquals("10.20.30.40", token.path("lastLoginIp").asString());
 
-        String bearer = "Bearer " + token.path("accessToken").asText();
+        String bearer = "Bearer " + token.path("accessToken").asString();
         JsonNode me = call(mvc, get("/api/users/me").header("Authorization", bearer));
-        assertEquals("10.20.30.40", me.path("lastLoginIp").asText());
+        assertEquals("10.20.30.40", me.path("lastLoginIp").asString());
         assertFalse(isBlank(me.path("lastLoginTime")), me.toString());
 
         JsonNode after = call(mvc, get("/api/users/{id}", userId).header("Authorization", admin));
-        assertEquals("10.20.30.40", after.path("lastLoginIp").asText());
+        assertEquals("10.20.30.40", after.path("lastLoginIp").asString());
         assertEquals(asJson(me.path("lastLoginTime")), asJson(after.path("lastLoginTime")));
         JsonNode listedAfter = findUserRecord(mvc, admin, userId);
-        assertEquals("10.20.30.40", listedAfter.path("lastLoginIp").asText());
+        assertEquals("10.20.30.40", listedAfter.path("lastLoginIp").asString());
         assertEquals(asJson(after.path("lastLoginTime")), asJson(listedAfter.path("lastLoginTime")));
     }
 
@@ -198,11 +198,11 @@ class AdminConsoleFieldApiTests {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(
                                 """
-                                {"deptCode":"GAP_MSG_DEPT_%s","deptName":"Gap Message Dept"}
-                                """
+                                        {"deptCode":"GAP_MSG_DEPT_%s","deptName":"Gap Message Dept"}
+                                        """
                                         .formatted(suffix)))
                 .path("id")
-                .asText();
+                .asString();
         call(
                 mvc,
                 put("/api/departments/{id}/users", departmentId)
@@ -217,11 +217,11 @@ class AdminConsoleFieldApiTests {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(
                                 """
-                                {"positionCode":"GAP_MSG_POS_%s","positionName":"Gap Message Position","globalScope":true}
-                                """
+                                        {"positionCode":"GAP_MSG_POS_%s","positionName":"Gap Message Position","globalScope":true}
+                                        """
                                         .formatted(suffix)))
                 .path("id")
-                .asText();
+                .asString();
         call(
                 mvc,
                 put("/api/positions/{id}/users", positionId)
@@ -237,9 +237,9 @@ class AdminConsoleFieldApiTests {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(
                                 """
-                                {"title":"%s","content":"Department audience","targetType":2,"departmentIds":["%s"],\
-                                "category":"notice","priority":"normal"}
-                                """
+                                        {"title":"%s","content":"Department audience","targetType":2,"departmentIds":["%s"],\
+                                        "category":"notice","priority":"normal"}
+                                        """
                                         .formatted(deptTitle, departmentId)));
 
         String todoTitle = "Gap position todo " + suffix;
@@ -250,16 +250,16 @@ class AdminConsoleFieldApiTests {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(
                                 """
-                                {"title":"%s","content":"Position audience","targetType":3,"positionIds":["%s"],\
-                                "category":"todo","priority":"urgent"}
-                                """
+                                        {"title":"%s","content":"Position audience","targetType":3,"positionIds":["%s"],\
+                                        "category":"todo","priority":"urgent"}
+                                        """
                                         .formatted(todoTitle, positionId)));
         assertTrue(sent.path("recipientCount").asInt() >= 1);
 
         JsonNode noticeInbox = findInboxByTitle(
                 call(mvc, get("/api/notifications/inbox").param("category", "notice").header("Authorization", bearer)),
                 deptTitle);
-        assertEquals("notice", noticeInbox.path("category").asText());
+        assertEquals("notice", noticeInbox.path("category").asString());
         assertNullOrMissing(findInboxByTitleOrNull(
                 call(mvc, get("/api/notifications/inbox").param("category", "notice").header("Authorization", bearer)),
                 todoTitle));
@@ -267,8 +267,8 @@ class AdminConsoleFieldApiTests {
         JsonNode todoInbox = findInboxByTitle(
                 call(mvc, get("/api/notifications/inbox").param("category", "todo").header("Authorization", bearer)),
                 todoTitle);
-        assertEquals("todo", todoInbox.path("category").asText());
-        assertEquals("urgent", todoInbox.path("priority").asText());
+        assertEquals("todo", todoInbox.path("category").asString());
+        assertEquals("urgent", todoInbox.path("priority").asString());
         assertEquals(3, todoInbox.path("targetType").asInt());
 
         JsonNode sentTodo = findSentByTitle(
@@ -281,7 +281,7 @@ class AdminConsoleFieldApiTests {
 
         call(
                 mvc,
-                post("/api/notifications/inbox/{id}/read", todoInbox.path("recipientId").asText())
+                post("/api/notifications/inbox/{id}/read", todoInbox.path("recipientId").asString())
                         .header("Authorization", bearer));
         JsonNode sentAfter = findSentByTitle(
                 call(mvc, get("/api/notifications/sent").param("category", "todo").header("Authorization", bearer)),
@@ -314,17 +314,17 @@ class AdminConsoleFieldApiTests {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(
                                 """
-                                {"groupCode":"%s","groupName":"Gap Dictionary %s","maxLevel":2,"remark":"console gap",\
-                                "sortOrder":8,"status":1}
-                                """
+                                        {"groupCode":"%s","groupName":"Gap Dictionary %s","maxLevel":2,"remark":"console gap",\
+                                        "sortOrder":8,"status":1}
+                                        """
                                         .formatted(groupCode, suffix)));
-        String groupId = group.path("id").asText();
+        String groupId = group.path("id").asString();
         assertEquals(2, group.path("maxLevel").asInt());
         assertEquals(0, group.path("itemCount").asInt());
 
         JsonNode searched = findById(call(mvc, get("/api/dict-groups").param("keyword", "Gap Dictionary " + suffix)
                 .header("Authorization", bearer)), groupId);
-        assertEquals(groupCode, searched.path("groupCode").asText());
+        assertEquals(groupCode, searched.path("groupCode").asString());
 
         JsonNode rootItem = call(
                 mvc,
@@ -333,10 +333,10 @@ class AdminConsoleFieldApiTests {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(
                                 """
-                                {"itemCode":"GAP_ROOT_%s","itemLabel":"Root Item","itemValue":"root","sortOrder":1,"remark":"root"}
-                                """
+                                        {"itemCode":"GAP_ROOT_%s","itemLabel":"Root Item","itemValue":"root","sortOrder":1,"remark":"root"}
+                                        """
                                         .formatted(suffix)));
-        String rootItemId = rootItem.path("id").asText();
+        String rootItemId = rootItem.path("id").asString();
         assertEquals(1, rootItem.path("itemLevel").asInt());
 
         JsonNode child = call(
@@ -346,10 +346,10 @@ class AdminConsoleFieldApiTests {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(
                                 """
-                                {"parentId":"%s","itemCode":"GAP_CHILD_%s","itemLabel":"Child Item","itemValue":"child"}
-                                """
+                                        {"parentId":"%s","itemCode":"GAP_CHILD_%s","itemLabel":"Child Item","itemValue":"child"}
+                                        """
                                         .formatted(rootItemId, suffix)));
-        String childId = child.path("id").asText();
+        String childId = child.path("id").asString();
         assertEquals(2, child.path("itemLevel").asInt());
 
         assertEquals(
@@ -365,8 +365,8 @@ class AdminConsoleFieldApiTests {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(
                                 """
-                                {"parentId":"%s","itemCode":"GAP_LEVEL3_%s","itemLabel":"Too Deep","itemValue":"deep"}
-                                """
+                                        {"parentId":"%s","itemCode":"GAP_LEVEL3_%s","itemLabel":"Too Deep","itemValue":"deep"}
+                                        """
                                         .formatted(childId, suffix)));
         fail(
                 mvc,
@@ -388,9 +388,9 @@ class AdminConsoleFieldApiTests {
 
     private String login(MockMvc mvc, String username, String password) throws Exception {
         JsonNode auth = loginRaw(mvc, username, password, null);
-        assertFalse(auth.path("accessToken").asText("").isBlank());
+        assertFalse(auth.path("accessToken").asString("").isBlank());
         assertTrue(auth.path("expiresIn").asLong() > 0);
-        return "Bearer " + auth.path("accessToken").asText();
+        return "Bearer " + auth.path("accessToken").asString();
     }
 
     private JsonNode loginRaw(MockMvc mvc, String username, String password, String remoteAddr) throws Exception {
@@ -411,22 +411,22 @@ class AdminConsoleFieldApiTests {
         JsonNode result = json.readTree(response.getContentAsString());
         int code = result.path("code").asInt(0);
         assertTrue(code != 0, "expected business error, got: " + response.getContentAsString());
-        return result.path("msg").asText("");
+        return result.path("msg").asString("");
     }
 
     private JsonNode call(MockMvc mvc, RequestBuilder request) throws Exception {
         var response = mvc.perform(request).andReturn().getResponse();
         assertEquals(200, response.getStatus(), response.getContentAsString());
         JsonNode result = json.readTree(response.getContentAsString());
-        assertEquals(0, result.path("code").asInt(-1), result.path("msg").asText());
+        assertEquals(0, result.path("code").asInt(-1), result.path("msg").asString());
         return result.path("data");
     }
 
     private String findUserId(MockMvc mvc, String bearer, String username) throws Exception {
         JsonNode page = call(mvc, get("/api/users").param("size", "100").header("Authorization", bearer));
         for (JsonNode record : page.path("records")) {
-            if (username.equals(record.path("username").asText())) {
-                return record.path("id").asText();
+            if (username.equals(record.path("username").asString())) {
+                return record.path("id").asString();
             }
         }
         throw new AssertionError("user not found: " + username);
@@ -440,7 +440,7 @@ class AdminConsoleFieldApiTests {
     private JsonNode findById(JsonNode arrayOrPage, String id) {
         JsonNode array = arrayOrPage.isArray() ? arrayOrPage : arrayOrPage.path("records");
         for (JsonNode record : array) {
-            if (id.equals(record.path("id").asText())) {
+            if (id.equals(record.path("id").asString())) {
                 return record;
             }
         }
@@ -455,7 +455,7 @@ class AdminConsoleFieldApiTests {
 
     private JsonNode findInboxByTitleOrNull(JsonNode page, String title) {
         for (JsonNode record : page.path("records")) {
-            if (title.equals(record.path("title").asText())) {
+            if (title.equals(record.path("title").asString())) {
                 return record;
             }
         }
@@ -468,7 +468,7 @@ class AdminConsoleFieldApiTests {
 
     private JsonNode findSentByTitle(JsonNode page, String title) {
         for (JsonNode record : page.path("records")) {
-            if (title.equals(record.path("title").asText())) {
+            if (title.equals(record.path("title").asString())) {
                 return record;
             }
         }
@@ -476,7 +476,7 @@ class AdminConsoleFieldApiTests {
     }
 
     private static boolean isBlank(JsonNode node) {
-        return node == null || node.isNull() || node.isMissingNode() || node.asText("").isBlank();
+        return node == null || node.isNull() || node.isMissingNode() || node.asString("").isBlank();
     }
 
     private static String asJson(JsonNode node) {

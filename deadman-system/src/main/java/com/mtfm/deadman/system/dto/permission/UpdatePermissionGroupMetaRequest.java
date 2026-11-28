@@ -12,8 +12,8 @@ import jakarta.validation.constraints.Size;
  * @param visible   是否在目录中展示
  */
 public record UpdatePermissionGroupMetaRequest(
-        @Size(max = 128) String label,
-        @Size(max = 64) String icon,
-        Integer sortOrder,
-        @NotNull(message = "是否展示不能为空") Boolean visible) {
+    @Size(max = 128) String label,
+    @Size(max = 64) String icon,
+    Integer sortOrder,
+    @NotNull(message = "是否展示不能为空") Boolean visible) {
 }

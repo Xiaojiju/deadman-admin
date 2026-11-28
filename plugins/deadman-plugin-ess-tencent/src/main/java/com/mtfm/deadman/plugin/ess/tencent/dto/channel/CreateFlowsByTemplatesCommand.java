@@ -13,10 +13,10 @@ import java.util.List;
  * @param customerData 业务透传数据（对应 SDK FlowInfo.customerData，用于回调关联）
  */
 public record CreateFlowsByTemplatesCommand(
-        EssChannelAgentCommand agent,
-        String flowName,
-        String templateId,
-        List<EssFormFieldCommand> formFields,
-        List<EssChannelApproverCommand> approvers,
-        String customerData) {
+    EssChannelAgentCommand agent,
+    String flowName,
+    String templateId,
+    List<EssFormFieldCommand> formFields,
+    List<EssChannelApproverCommand> approvers,
+    String customerData) {
 }

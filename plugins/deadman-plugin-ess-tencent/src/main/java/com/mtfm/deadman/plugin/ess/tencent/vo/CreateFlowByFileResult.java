@@ -8,7 +8,7 @@ package com.mtfm.deadman.plugin.ess.tencent.vo;
  * @param fileId 上传后的电子签文件资源 Id
  */
 public record CreateFlowByFileResult(
-        String flowId,
-        String schemeUrl,
-        String fileId) {
+    String flowId,
+    String schemeUrl,
+    String fileId) {
 }

@@ -11,10 +11,10 @@ package com.mtfm.deadman.core.component.vo;
  * @param uiHints     前端扩展提示
  */
 public record DeadmanComponentVO(
-        String code,
-        String name,
-        String description,
-        String apiPrefix,
-        int order,
-        DeadmanComponentUiHints uiHints) {
+    String code,
+    String name,
+    String description,
+    String apiPrefix,
+    int order,
+    DeadmanComponentUiHints uiHints) {
 }

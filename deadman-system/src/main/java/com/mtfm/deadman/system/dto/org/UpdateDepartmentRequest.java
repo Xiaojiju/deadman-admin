@@ -20,13 +20,13 @@ import jakarta.validation.constraints.Size;
  * @param details       兼容嵌套扩展资料，可空；与顶层字段同时传入时以顶层为准
  */
 public record UpdateDepartmentRequest(
-        Long parentId,
-        @Size(max = 128) String deptName,
-        Integer sortOrder,
-        @UserStatusValue Integer status,
-        Long managerUserId,
-        @Size(max = 32) String phone,
-        @Size(max = 500) String description,
-        @Min(0) @Max(10000) Integer capacity,
-        @Valid DepartmentDetails details) {
+    Long parentId,
+    @Size(max = 128) String deptName,
+    Integer sortOrder,
+    @UserStatusValue Integer status,
+    Long managerUserId,
+    @Size(max = 32) String phone,
+    @Size(max = 500) String description,
+    @Min(0) @Max(10000) Integer capacity,
+    @Valid DepartmentDetails details) {
 }

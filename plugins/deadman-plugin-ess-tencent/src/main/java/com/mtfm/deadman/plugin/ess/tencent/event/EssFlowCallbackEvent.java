@@ -15,11 +15,11 @@ package com.mtfm.deadman.plugin.ess.tencent.event;
  * @param plainPayload 解密后的完整明文 JSON
  */
 public record EssFlowCallbackEvent(
-        String msgType,
-        String flowId,
-        String flowStatus,
-        String userData,
-        String bizType,
-        String bizRef,
-        String plainPayload) {
+    String msgType,
+    String flowId,
+    String flowStatus,
+    String userData,
+    String bizType,
+    String bizRef,
+    String plainPayload) {
 }

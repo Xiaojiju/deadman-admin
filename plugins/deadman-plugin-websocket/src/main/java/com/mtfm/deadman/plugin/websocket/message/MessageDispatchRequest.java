@@ -12,9 +12,9 @@ import java.util.Map;
  * @param maxRetry       最大重试次数，null 时使用全局配置
  */
 public record MessageDispatchRequest(
-        String channelCode,
-        String messageType,
-        String targetUserKey,
-        Map<String, Object> payload,
-        Integer maxRetry) {
+    String channelCode,
+    String messageType,
+    String targetUserKey,
+    Map<String, Object> payload,
+    Integer maxRetry) {
 }

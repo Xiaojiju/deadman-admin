@@ -10,5 +10,5 @@ package com.mtfm.deadman.plugin.pay.spi.payment;
  * @param paySign      签名
  */
 public record PaymentClientInvokeParams(
-        String timeStamp, String nonceStr, String packageValue, String signType, String paySign) {
+    String timeStamp, String nonceStr, String packageValue, String signType, String paySign) {
 }

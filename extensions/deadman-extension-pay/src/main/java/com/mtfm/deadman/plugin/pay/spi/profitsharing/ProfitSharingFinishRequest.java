@@ -9,5 +9,5 @@ package com.mtfm.deadman.plugin.pay.spi.profitsharing;
  * @param description   完结描述
  */
 public record ProfitSharingFinishRequest(
-        String subMchid, String transactionId, String outOrderNo, String description) {
+    String subMchid, String transactionId, String outOrderNo, String description) {
 }

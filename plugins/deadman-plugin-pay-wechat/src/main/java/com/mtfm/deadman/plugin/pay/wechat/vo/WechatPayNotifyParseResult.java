@@ -9,5 +9,5 @@ package com.mtfm.deadman.plugin.pay.wechat.vo;
  * @param amountTotal    订单金额（分），渠道未返回时可为 null
  */
 public record WechatPayNotifyParseResult(
-        String outTradeNo, String transactionId, String tradeState, Integer amountTotal) {
+    String outTradeNo, String transactionId, String tradeState, Integer amountTotal) {
 }

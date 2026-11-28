@@ -8,7 +8,7 @@ package com.mtfm.deadman.plugin.ess.tencent.event;
  * @param plainPayload 解密后的完整明文 JSON
  */
 public record EssOrgAuthCallbackEvent(
-        String proxyOrganizationOpenId,
-        boolean openSuccess,
-        String plainPayload) {
+    String proxyOrganizationOpenId,
+    boolean openSuccess,
+    String plainPayload) {
 }

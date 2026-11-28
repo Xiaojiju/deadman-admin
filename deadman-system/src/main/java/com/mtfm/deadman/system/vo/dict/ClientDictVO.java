@@ -11,8 +11,8 @@ import java.util.List;
  * @param items 启用字典项树
  */
 public record ClientDictVO(
-        String groupCode,
-        String groupName,
-        Integer maxLevel,
-        List<DictItemTreeVO> items) {
+    String groupCode,
+    String groupName,
+    Integer maxLevel,
+    List<DictItemTreeVO> items) {
 }

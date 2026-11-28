@@ -11,10 +11,10 @@ package com.mtfm.deadman.plugin.logistics.spi.track;
  * @param callbackUrl 推送回调地址，为空时使用插件默认
  */
 public record LogisticsSubscribeContext(
-        String carrierCode,
-        String trackingNo,
-        String phone,
-        String fromAddress,
-        String toAddress,
-        String callbackUrl) {
+    String carrierCode,
+    String trackingNo,
+    String phone,
+    String fromAddress,
+    String toAddress,
+    String callbackUrl) {
 }

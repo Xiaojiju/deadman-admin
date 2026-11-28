@@ -17,16 +17,16 @@ package com.mtfm.deadman.plugin.ess.tencent.dto;
  * @param offsetY 关键字偏移 Y
  */
 public record EssSignComponentCommand(
-        String componentType,
-        String componentValue,
-        Float componentPosX,
-        Float componentPosY,
-        Float componentWidth,
-        Float componentHeight,
-        Long fileIndex,
-        Long componentPage,
-        String generateMode,
-        String componentId,
-        Float offsetX,
-        Float offsetY) {
+    String componentType,
+    String componentValue,
+    Float componentPosX,
+    Float componentPosY,
+    Float componentWidth,
+    Float componentHeight,
+    Long fileIndex,
+    Long componentPage,
+    String generateMode,
+    String componentId,
+    Float offsetX,
+    Float offsetY) {
 }

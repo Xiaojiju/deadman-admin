@@ -11,5 +11,5 @@ package com.mtfm.deadman.plugin.wechat.web.client;
  * @param unionid      开放平台统一标识，未绑定时为 null
  */
 public record WechatOAuth2TokenResult(
-                String accessToken, int expiresIn, String refreshToken, String openid, String scope, String unionid) {
+    String accessToken, int expiresIn, String refreshToken, String openid, String scope, String unionid) {
 }

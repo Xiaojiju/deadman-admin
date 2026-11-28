@@ -11,5 +11,5 @@ package com.mtfm.deadman.plugin.pay.wechat.vo;
  * @param notifyUrl   支付结果回调 URL
  */
 public record WechatJsapiPrepayCommand(
-        String outTradeNo, String description, int amountTotal, String openid, String appId, String notifyUrl) {
+    String outTradeNo, String description, int amountTotal, String openid, String appId, String notifyUrl) {
 }

@@ -15,12 +15,12 @@ import jakarta.validation.constraints.Size;
  * @param sortOrder 排序号，null 时为 0
  */
 public record CreateDictItemRequest(
-        Long parentId,
-        @NotBlank(message = "字典项编码不能为空")
-                @Pattern(regexp = "^[A-Z][A-Z0-9_]{1,63}$", message = "字典项编码须为大写字母、数字或下划线，且以字母开头")
-                String itemCode,
-        @NotBlank(message = "字典项名称不能为空") @Size(max = 128) String itemLabel,
-        @Size(max = 256) String itemValue,
-        @Size(max = 255) String remark,
-        Integer sortOrder) {
+    Long parentId,
+    @NotBlank(message = "字典项编码不能为空")
+        @Pattern(regexp = "^[A-Z][A-Z0-9_]{1,63}$", message = "字典项编码须为大写字母、数字或下划线，且以字母开头")
+        String itemCode,
+    @NotBlank(message = "字典项名称不能为空") @Size(max = 128) String itemLabel,
+    @Size(max = 256) String itemValue,
+    @Size(max = 255) String remark,
+    Integer sortOrder) {
 }

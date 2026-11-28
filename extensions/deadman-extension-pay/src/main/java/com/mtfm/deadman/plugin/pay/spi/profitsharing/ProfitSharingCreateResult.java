@@ -10,9 +10,9 @@ package com.mtfm.deadman.plugin.pay.spi.profitsharing;
  * @param status         渠道状态
  */
 public record ProfitSharingCreateResult(
-        String subMchid,
-        String transactionId,
-        String outOrderNo,
-        String channelOrderId,
-        String status) {
+    String subMchid,
+    String transactionId,
+    String outOrderNo,
+    String channelOrderId,
+    String status) {
 }

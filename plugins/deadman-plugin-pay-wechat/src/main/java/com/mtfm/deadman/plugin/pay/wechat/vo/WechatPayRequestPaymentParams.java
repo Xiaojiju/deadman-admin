@@ -10,5 +10,5 @@ package com.mtfm.deadman.plugin.pay.wechat.vo;
  * @param paySign   签名
  */
 public record WechatPayRequestPaymentParams(
-        String timeStamp, String nonceStr, String packageValue, String signType, String paySign) {
+    String timeStamp, String nonceStr, String packageValue, String signType, String paySign) {
 }

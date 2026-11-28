@@ -11,10 +11,10 @@ package com.mtfm.deadman.plugin.pay.spi.transfer;
  * @param rawPayload    原文
  */
 public record TransferNotifyResult(
-        String outBillNo,
-        String channelBillNo,
-        Long amountCents,
-        String targetStatus,
-        String failReason,
-        String rawPayload) {
+    String outBillNo,
+    String channelBillNo,
+    Long amountCents,
+    String targetStatus,
+    String failReason,
+    String rawPayload) {
 }

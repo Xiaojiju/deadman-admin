@@ -10,10 +10,10 @@ import org.apache.ibatis.annotations.Mapper;
  */
 @Mapper
 @DataColumn(
-        user = "id",
-        deptJoinTable = "sys_user_department",
-        deptJoinUserColumn = "user_id",
-        deptJoinDeptColumn = "dept_id",
-        deptJoinPrimaryOnly = true)
+    user = "id",
+    deptJoinTable = "sys_user_department",
+    deptJoinUserColumn = "user_id",
+    deptJoinDeptColumn = "dept_id",
+    deptJoinPrimaryOnly = true)
 public interface UserBaseMapper extends BaseMapper<UserBase> {
 }

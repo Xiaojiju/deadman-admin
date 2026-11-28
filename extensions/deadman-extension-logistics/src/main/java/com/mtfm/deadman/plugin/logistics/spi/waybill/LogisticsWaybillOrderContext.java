@@ -21,18 +21,18 @@ import com.mtfm.deadman.plugin.logistics.spi.common.LogisticsContactInfo;
  * @param pollCallbackUrl 轨迹推送回调（needSubscribe 为 true 时生效）
  */
 public record LogisticsWaybillOrderContext(
-        String carrierCode,
-        String bizOrderId,
-        LogisticsContactInfo receiver,
-        LogisticsContactInfo sender,
-        String cargo,
-        double weight,
-        int count,
-        String remark,
-        String payType,
-        String expType,
-        String tempId,
-        String siid,
-        boolean needSubscribe,
-        String pollCallbackUrl) {
+    String carrierCode,
+    String bizOrderId,
+    LogisticsContactInfo receiver,
+    LogisticsContactInfo sender,
+    String cargo,
+    double weight,
+    int count,
+    String remark,
+    String payType,
+    String expType,
+    String tempId,
+    String siid,
+    boolean needSubscribe,
+    String pollCallbackUrl) {
 }

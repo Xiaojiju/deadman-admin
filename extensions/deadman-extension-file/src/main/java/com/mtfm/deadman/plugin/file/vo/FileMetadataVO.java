@@ -17,14 +17,14 @@ import java.time.LocalDateTime;
  * @param createTime       创建时间
  */
 public record FileMetadataVO(
-        Long id,
-        String fileCode,
-        String originalFilename,
-        String contentType,
-        Long sizeBytes,
-        String providerId,
-        String accessUrl,
-        String bizType,
-        Long uploaderUserId,
-        LocalDateTime createTime) {
+    Long id,
+    String fileCode,
+    String originalFilename,
+    String contentType,
+    Long sizeBytes,
+    String providerId,
+    String accessUrl,
+    String bizType,
+    Long uploaderUserId,
+    LocalDateTime createTime) {
 }

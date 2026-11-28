@@ -25,21 +25,21 @@ import java.util.List;
  * @param updateTime         更新时间
  */
 public record TransferBatchVO(
-        String batchNo,
-        String bizOrderNo,
-        String providerId,
-        String openid,
-        Long amountTotalCents,
-        Long amountSuccessCents,
-        String status,
-        Integer billCount,
-        Integer successCount,
-        Integer failCount,
-        Integer pendingCount,
-        String transferSceneId,
-        String transferRemark,
-        String stopReason,
-        List<TransferBillVO> bills,
-        LocalDateTime createTime,
-        LocalDateTime updateTime) {
+    String batchNo,
+    String bizOrderNo,
+    String providerId,
+    String openid,
+    Long amountTotalCents,
+    Long amountSuccessCents,
+    String status,
+    Integer billCount,
+    Integer successCount,
+    Integer failCount,
+    Integer pendingCount,
+    String transferSceneId,
+    String transferRemark,
+    String stopReason,
+    List<TransferBillVO> bills,
+    LocalDateTime createTime,
+    LocalDateTime updateTime) {
 }

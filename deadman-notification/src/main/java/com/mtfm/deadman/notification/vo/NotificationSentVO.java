@@ -22,19 +22,19 @@ import java.time.LocalDateTime;
  * @param readRate24h         24 小时已读率，0–1；无收件人时为 null
  */
 public record NotificationSentVO(
-        Long id,
-        String title,
-        String content,
-        Integer targetType,
-        Integer recipientCount,
-        Long senderUserId,
-        LocalDateTime createTime,
-        String structuredContent,
-        String category,
-        String priority,
-        int readCount,
-        int readWithin24hCount,
-        Double deliveryRate,
-        Double readRate,
-        Double readRate24h) {
+    Long id,
+    String title,
+    String content,
+    Integer targetType,
+    Integer recipientCount,
+    Long senderUserId,
+    LocalDateTime createTime,
+    String structuredContent,
+    String category,
+    String priority,
+    int readCount,
+    int readWithin24hCount,
+    Double deliveryRate,
+    Double readRate,
+    Double readRate24h) {
 }

@@ -14,11 +14,11 @@ import java.util.List;
  * @param children 下级部门列表
  */
 public record DepartmentTreeVO(
-        Long id,
-        Long parentId,
-        String deptCode,
-        String deptName,
-        Integer sortOrder,
-        Integer status,
-        List<DepartmentTreeVO> children) {
+    Long id,
+    Long parentId,
+    String deptCode,
+    String deptName,
+    Integer sortOrder,
+    Integer status,
+    List<DepartmentTreeVO> children) {
 }

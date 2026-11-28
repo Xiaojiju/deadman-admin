@@ -13,10 +13,10 @@ import java.util.List;
  * @param permissions 权限项列表
  */
 public record PermissionGroupVO(
-        String code,
-        String label,
-        String icon,
-        Integer sortOrder,
-        Boolean visible,
-        List<PermissionItemVO> permissions) {
+    String code,
+    String label,
+    String icon,
+    Integer sortOrder,
+    Boolean visible,
+    List<PermissionItemVO> permissions) {
 }

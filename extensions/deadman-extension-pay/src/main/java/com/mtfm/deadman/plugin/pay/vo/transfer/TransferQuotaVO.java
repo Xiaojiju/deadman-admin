@@ -17,16 +17,16 @@ package com.mtfm.deadman.plugin.pay.vo.transfer;
  * @param dailyMaxCents           单日可调上限
  */
 public record TransferQuotaVO(
-        String merchantEntityType,
-        Long singleLimitCents,
-        Long userDailyLimitCents,
-        Long dailyLimitCents,
-        Long monthlyLimitCents,
-        Boolean dispatchEnabled,
-        Long usedDailyCents,
-        Long usedMonthlyCents,
-        Long singleMinCents,
-        Long singleMaxCents,
-        Long userDailyMaxCents,
-        Long dailyMaxCents) {
+    String merchantEntityType,
+    Long singleLimitCents,
+    Long userDailyLimitCents,
+    Long dailyLimitCents,
+    Long monthlyLimitCents,
+    Boolean dispatchEnabled,
+    Long usedDailyCents,
+    Long usedMonthlyCents,
+    Long singleMinCents,
+    Long singleMaxCents,
+    Long userDailyMaxCents,
+    Long dailyMaxCents) {
 }

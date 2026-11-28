@@ -18,15 +18,15 @@ import java.time.LocalDateTime;
  * @param createTime    创建时间
  */
 public record TransferBillVO(
-        String outBillNo,
-        String batchNo,
-        Integer seqNo,
-        Long amountCents,
-        String status,
-        String channelBillNo,
-        String packageInfo,
-        String failReason,
-        LocalDateTime dispatchedTime,
-        LocalDateTime finishedTime,
-        LocalDateTime createTime) {
+    String outBillNo,
+    String batchNo,
+    Integer seqNo,
+    Long amountCents,
+    String status,
+    String channelBillNo,
+    String packageInfo,
+    String failReason,
+    LocalDateTime dispatchedTime,
+    LocalDateTime finishedTime,
+    LocalDateTime createTime) {
 }

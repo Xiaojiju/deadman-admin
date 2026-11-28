@@ -9,5 +9,5 @@ import jakarta.validation.constraints.Size;
  * @param newPassword 新密码
  */
 public record ResetUserPasswordRequest(
-        @NotBlank(message = "新密码不能为空") @Size(min = 8, max = 128, message = "新密码长度为 8-128") String newPassword) {
+    @NotBlank(message = "新密码不能为空") @Size(min = 8, max = 128, message = "新密码长度为 8-128") String newPassword) {
 }

@@ -15,12 +15,12 @@ import java.util.List;
  * @param userData 透传业务数据，可空
  */
 public record CreateFlowByFileCommand(
-        String flowName,
-        String fileName,
-        byte[] fileBytes,
-        List<EssApproverCommand> approvers,
-        String operatorUserId,
-        Long deadlineUnix,
-        Boolean unordered,
-        String userData) {
+    String flowName,
+    String fileName,
+    byte[] fileBytes,
+    List<EssApproverCommand> approvers,
+    String operatorUserId,
+    Long deadlineUnix,
+    Boolean unordered,
+    String userData) {
 }

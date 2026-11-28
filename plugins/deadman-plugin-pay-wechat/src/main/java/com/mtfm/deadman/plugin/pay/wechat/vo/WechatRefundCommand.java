@@ -13,12 +13,12 @@ package com.mtfm.deadman.plugin.pay.wechat.vo;
  * @param notifyUrl            退款结果回调 URL
  */
 public record WechatRefundCommand(
-        String outTradeNo,
-        String channelTransactionId,
-        String outRefundNo,
-        int amountRefund,
-        int amountTotal,
-        String currency,
-        String reason,
-        String notifyUrl) {
+    String outTradeNo,
+    String channelTransactionId,
+    String outRefundNo,
+    int amountRefund,
+    int amountTotal,
+    String currency,
+    String reason,
+    String notifyUrl) {
 }

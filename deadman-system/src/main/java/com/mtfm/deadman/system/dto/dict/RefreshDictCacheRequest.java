@@ -11,7 +11,7 @@ import jakarta.validation.constraints.Size;
  * @param publishMq 是否同时发布 MQ 广播；null 视为 true
  */
 public record RefreshDictCacheRequest(
-        @Pattern(regexp = "^(single|all)$", message = "刷新作用域仅支持 single 或 all") String scope,
-        @Size(max = 64) String groupCode,
-        Boolean publishMq) {
+    @Pattern(regexp = "^(single|all)$", message = "刷新作用域仅支持 single 或 all") String scope,
+    @Size(max = 64) String groupCode,
+    Boolean publishMq) {
 }

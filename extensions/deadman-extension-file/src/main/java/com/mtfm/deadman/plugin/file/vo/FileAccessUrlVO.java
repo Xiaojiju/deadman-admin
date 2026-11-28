@@ -8,7 +8,7 @@ package com.mtfm.deadman.plugin.file.vo;
  * @param providerId 存储 Provider 标识
  */
 public record FileAccessUrlVO(
-        Long fileId,
-        String accessUrl,
-        String providerId) {
+    Long fileId,
+    String accessUrl,
+    String providerId) {
 }

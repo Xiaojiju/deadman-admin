@@ -17,16 +17,16 @@ package com.mtfm.deadman.security.token;
  * @param refreshTokenCookiePath    Refresh Cookie Path
  */
 public record RealmJwtSettings(
-        String realm,
-        String secret,
-        long accessExpirationMs,
-        long refreshExpirationMs,
-        boolean multiSessionEnabled,
-        String sessionKeyPrefix,
-        String refreshKeyPrefix,
-        String refreshUserIndexPrefix,
-        boolean refreshCookieSecure,
-        String refreshTokenPath,
-        String refreshTokenCookieName,
-        String refreshTokenCookiePath) {
+    String realm,
+    String secret,
+    long accessExpirationMs,
+    long refreshExpirationMs,
+    boolean multiSessionEnabled,
+    String sessionKeyPrefix,
+    String refreshKeyPrefix,
+    String refreshUserIndexPrefix,
+    boolean refreshCookieSecure,
+    String refreshTokenPath,
+    String refreshTokenCookieName,
+    String refreshTokenCookiePath) {
 }

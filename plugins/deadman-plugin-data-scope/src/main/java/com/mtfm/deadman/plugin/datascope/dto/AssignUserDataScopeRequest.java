@@ -12,5 +12,5 @@ import java.util.List;
  * @param customDeptIds CUSTOM 范围下的可见部门 ID 列表
  */
 public record AssignUserDataScopeRequest(
-        @NotNull(message = "数据范围类型不能为空") DataScopeType scopeType, List<Long> customDeptIds) {
+    @NotNull(message = "数据范围类型不能为空") DataScopeType scopeType, List<Long> customDeptIds) {
 }

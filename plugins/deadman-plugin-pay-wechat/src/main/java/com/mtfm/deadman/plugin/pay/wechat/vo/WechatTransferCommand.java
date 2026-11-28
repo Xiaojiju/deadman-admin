@@ -13,12 +13,12 @@ package com.mtfm.deadman.plugin.pay.wechat.vo;
  * @param notifyUrl       转账结果回调 URL
  */
 public record WechatTransferCommand(
-        String appId,
-        String outBillNo,
-        String transferSceneId,
-        String openid,
-        String userName,
-        long transferAmount,
-        String transferRemark,
-        String notifyUrl) {
+    String appId,
+    String outBillNo,
+    String transferSceneId,
+    String openid,
+    String userName,
+    long transferAmount,
+    String transferRemark,
+    String notifyUrl) {
 }

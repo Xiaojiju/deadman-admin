@@ -10,5 +10,5 @@ package com.mtfm.deadman.plugin.pay.wechat.vo;
  * @param status        分账单状态
  */
 public record WechatProfitSharingCreateResult(
-        String subMchid, String transactionId, String outOrderNo, String orderId, String status) {
+    String subMchid, String transactionId, String outOrderNo, String orderId, String status) {
 }

@@ -19,14 +19,14 @@ import jakarta.validation.constraints.Size;
  * @param status 状态：0-禁用，1-启用；null 时默认启用
  */
 public record CreateDictGroupRequest(
-        @NotBlank(message = "字典组编码不能为空")
-                @Pattern(
-                        regexp = "^[a-z][a-z0-9_]{1,63}$",
-                        message = "字典组编码须为小写字母、数字或下划线，且以字母开头")
-                String groupCode,
-        @NotBlank(message = "字典组名称不能为空") @Size(max = 128) String groupName,
-        @NotNull(message = "字典层数不能为空") @Min(1) @Max(3) Integer maxLevel,
-        @Size(max = 255) String remark,
-        Integer sortOrder,
-        @UserStatusValue Integer status) {
+    @NotBlank(message = "字典组编码不能为空")
+        @Pattern(
+            regexp = "^[a-z][a-z0-9_]{1,63}$",
+            message = "字典组编码须为小写字母、数字或下划线，且以字母开头")
+        String groupCode,
+    @NotBlank(message = "字典组名称不能为空") @Size(max = 128) String groupName,
+    @NotNull(message = "字典层数不能为空") @Min(1) @Max(3) Integer maxLevel,
+    @Size(max = 255) String remark,
+    Integer sortOrder,
+    @UserStatusValue Integer status) {
 }

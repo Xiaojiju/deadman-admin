@@ -19,16 +19,16 @@ import java.time.LocalDateTime;
  * @param targetType         目标类型
  */
 public record NotificationInboxVO(
-        Long recipientId,
-        Long notificationId,
-        String title,
-        String content,
-        Integer readStatus,
-        LocalDateTime readTime,
-        LocalDateTime createTime,
-        String structuredContent,
-        Long senderUserId,
-        String category,
-        String priority,
-        Integer targetType) {
+    Long recipientId,
+    Long notificationId,
+    String title,
+    String content,
+    Integer readStatus,
+    LocalDateTime readTime,
+    LocalDateTime createTime,
+    String structuredContent,
+    Long senderUserId,
+    String category,
+    String priority,
+    Integer targetType) {
 }

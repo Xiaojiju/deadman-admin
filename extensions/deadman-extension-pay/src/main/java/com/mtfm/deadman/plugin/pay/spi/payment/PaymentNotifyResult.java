@@ -10,9 +10,9 @@ package com.mtfm.deadman.plugin.pay.spi.payment;
  * @param rawPayload            回调原文
  */
 public record PaymentNotifyResult(
-        String outTradeNo,
-        String channelTransactionId,
-        String targetStatus,
-        Integer amountTotal,
-        String rawPayload) {
+    String outTradeNo,
+    String channelTransactionId,
+    String targetStatus,
+    Integer amountTotal,
+    String rawPayload) {
 }

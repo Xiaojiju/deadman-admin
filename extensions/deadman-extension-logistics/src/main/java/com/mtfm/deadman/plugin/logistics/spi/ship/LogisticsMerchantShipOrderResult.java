@@ -10,5 +10,5 @@ package com.mtfm.deadman.plugin.logistics.spi.ship;
  * @param taskId     任务 ID
  */
 public record LogisticsMerchantShipOrderResult(
-        boolean success, String message, String orderId, String trackingNo, String taskId) {
+    boolean success, String message, String orderId, String trackingNo, String taskId) {
 }

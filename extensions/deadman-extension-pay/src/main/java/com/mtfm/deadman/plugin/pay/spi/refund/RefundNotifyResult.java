@@ -13,12 +13,12 @@ package com.mtfm.deadman.plugin.pay.spi.refund;
  * @param rawPayload           回调原文
  */
 public record RefundNotifyResult(
-        String outRefundNo,
-        String outTradeNo,
-        String channelRefundId,
-        String channelTransactionId,
-        Integer amountRefund,
-        String targetStatus,
-        String userReceivedAccount,
-        String rawPayload) {
+    String outRefundNo,
+    String outTradeNo,
+    String channelRefundId,
+    String channelTransactionId,
+    Integer amountRefund,
+    String targetStatus,
+    String userReceivedAccount,
+    String rawPayload) {
 }

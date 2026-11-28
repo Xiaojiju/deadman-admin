@@ -13,8 +13,8 @@ import jakarta.validation.constraints.NotNull;
  * @param dailyLimitCents      单日总额度（分）
  */
 public record UpdateTransferQuotaRequest(
-        @NotBlank String merchantEntityType,
-        @NotNull @Min(10) Long singleLimitCents,
-        @NotNull @Min(10) Long userDailyLimitCents,
-        @NotNull @Min(10) Long dailyLimitCents) {
+    @NotBlank String merchantEntityType,
+    @NotNull @Min(10) Long singleLimitCents,
+    @NotNull @Min(10) Long userDailyLimitCents,
+    @NotNull @Min(10) Long dailyLimitCents) {
 }

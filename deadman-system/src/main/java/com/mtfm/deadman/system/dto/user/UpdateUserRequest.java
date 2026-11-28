@@ -21,11 +21,11 @@ import java.util.List;
  * @param positionBindings     职位绑定列表（仅管理端生效，非 null 时覆盖式更新）
  */
 public record UpdateUserRequest(
-        @Size(max = 64, message = "昵称最长 64 字符") String nickname,
-        Long avatarFileId,
-        @UserStatusValue Integer status,
-        @Pattern(regexp = PhoneNumber.PATTERN, message = PhoneNumber.MESSAGE) String phone,
-        List<Long> departmentIds,
-        Long primaryDepartmentId,
-        List<@Valid UserPositionBindingRequest> positionBindings) {
+    @Size(max = 64, message = "昵称最长 64 字符") String nickname,
+    Long avatarFileId,
+    @UserStatusValue Integer status,
+    @Pattern(regexp = PhoneNumber.PATTERN, message = PhoneNumber.MESSAGE) String phone,
+    List<Long> departmentIds,
+    Long primaryDepartmentId,
+    List<@Valid UserPositionBindingRequest> positionBindings) {
 }

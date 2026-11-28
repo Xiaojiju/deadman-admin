@@ -21,15 +21,15 @@ import jakarta.validation.constraints.Size;
  * @param globalScope  为 true 时强制作为全局职位（departmentId 记为 null）
  */
 public record CreatePositionRequest(
-        Long departmentId,
-        @NotBlank(message = "职位编码不能为空")
-                @Pattern(regexp = "^[A-Z][A-Z0-9_]{1,63}$", message = "职位编码须为大写字母、数字或下划线，且以字母开头")
-                String positionCode,
-        @NotBlank(message = "职位名称不能为空") @Size(max = 128) String positionName,
-        Integer sortOrder,
-        @UserStatusValue Integer status,
-        @Pattern(regexp = "^$|^[PMOS][1-9]$", message = "职级须为 P/M/O/S 加 1 到 9，例如 P3") String grade,
-        @Min(0) @Max(10000) Integer capacity,
-        @Size(max = 300) String description,
-        Boolean globalScope) {
+    Long departmentId,
+    @NotBlank(message = "职位编码不能为空")
+        @Pattern(regexp = "^[A-Z][A-Z0-9_]{1,63}$", message = "职位编码须为大写字母、数字或下划线，且以字母开头")
+        String positionCode,
+    @NotBlank(message = "职位名称不能为空") @Size(max = 128) String positionName,
+    Integer sortOrder,
+    @UserStatusValue Integer status,
+    @Pattern(regexp = "^$|^[PMOS][1-9]$", message = "职级须为 P/M/O/S 加 1 到 9，例如 P3") String grade,
+    @Min(0) @Max(10000) Integer capacity,
+    @Size(max = 300) String description,
+    Boolean globalScope) {
 }

@@ -19,16 +19,16 @@ import java.time.LocalDateTime;
  * @param updateTime 更新时间
  */
 public record DictItemVO(
-        Long id,
-        Long groupId,
-        Long parentId,
-        String itemCode,
-        String itemLabel,
-        String itemValue,
-        Integer itemLevel,
-        String remark,
-        Integer sortOrder,
-        Integer status,
-        LocalDateTime createTime,
-        LocalDateTime updateTime) {
+    Long id,
+    Long groupId,
+    Long parentId,
+    String itemCode,
+    String itemLabel,
+    String itemValue,
+    Integer itemLevel,
+    String remark,
+    Integer sortOrder,
+    Integer status,
+    LocalDateTime createTime,
+    LocalDateTime updateTime) {
 }

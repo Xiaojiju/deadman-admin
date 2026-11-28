@@ -17,12 +17,12 @@ import java.time.LocalDateTime;
  * @param assignedAt     分配时间（关联创建时间）
  */
 public record PositionAssignmentVO(
-        Long userId,
-        String userCode,
-        String nickname,
-        Long avatarFileId,
-        String departmentName,
-        PositionDutyType dutyType,
-        LocalDateTime effectiveAt,
-        LocalDateTime assignedAt) {
+    Long userId,
+    String userCode,
+    String nickname,
+    Long avatarFileId,
+    String departmentName,
+    PositionDutyType dutyType,
+    LocalDateTime effectiveAt,
+    LocalDateTime assignedAt) {
 }

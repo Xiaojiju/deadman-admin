@@ -14,11 +14,11 @@ import java.util.List;
  * @param permissionCodes 权限码列表
  */
 public record RoleDetailVO(
-                Long id,
-                String roleCode,
-                String roleName,
-                String description,
-                Integer status,
-                boolean systemBuiltin,
-                List<String> permissionCodes) {
+    Long id,
+    String roleCode,
+    String roleName,
+    String description,
+    Integer status,
+    boolean systemBuiltin,
+    List<String> permissionCodes) {
 }

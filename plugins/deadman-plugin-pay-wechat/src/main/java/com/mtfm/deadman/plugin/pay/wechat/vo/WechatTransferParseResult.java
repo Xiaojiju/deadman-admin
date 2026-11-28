@@ -11,10 +11,10 @@ package com.mtfm.deadman.plugin.pay.wechat.vo;
  * @param failReason    失败原因
  */
 public record WechatTransferParseResult(
-        String outBillNo,
-        String channelBillNo,
-        Long amountCents,
-        String state,
-        String packageInfo,
-        String failReason) {
+    String outBillNo,
+    String channelBillNo,
+    Long amountCents,
+    String state,
+    String packageInfo,
+    String failReason) {
 }

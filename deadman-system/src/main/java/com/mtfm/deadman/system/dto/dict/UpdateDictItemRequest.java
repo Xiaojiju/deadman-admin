@@ -15,11 +15,11 @@ import jakarta.validation.constraints.Size;
  * @param status 状态：0-禁用，1-启用
  */
 public record UpdateDictItemRequest(
-        Boolean moveToRoot,
-        Long parentId,
-        @Size(max = 128) String itemLabel,
-        @Size(max = 256) String itemValue,
-        @Size(max = 255) String remark,
-        Integer sortOrder,
-        @UserStatusValue Integer status) {
+    Boolean moveToRoot,
+    Long parentId,
+    @Size(max = 128) String itemLabel,
+    @Size(max = 256) String itemValue,
+    @Size(max = 255) String remark,
+    Integer sortOrder,
+    @UserStatusValue Integer status) {
 }
