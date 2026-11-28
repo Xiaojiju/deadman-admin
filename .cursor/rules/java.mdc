@@ -193,8 +193,15 @@ public class UserProfileVO {
 
 - Controller 写业务逻辑；模块间环依赖
 - 在 `system` 中直接引用 `security` 的类（除测试外）；在 `common` 中放业务 Entity/Mapper
+- 单一实现再套 `IXxxService` + `XxxServiceImpl`。接口只用于跨模块 SPI，或多实现插件
+- 业务服务 `extends ServiceImpl`。注入 Mapper，只公开具名读写方法
+- 用 `@Lazy` 掩盖依赖环。回头的缓存刷新放到写操作的调用方
+- 用 `deadman-extension-flow-logic` 串固定事务顺序。`system` 不依赖该扩展
+- 按仓库外的三端脚手架模板重写本仓库
 - Druid 连接池；无 TTL 的 Redis 缓存；吞掉不处理的 `Exception`
 - 循环内查库；`System.exit()`
+
+架构取舍的完整约定见 `doc/代码规范.md`。
 
 ## 本地与测试
 

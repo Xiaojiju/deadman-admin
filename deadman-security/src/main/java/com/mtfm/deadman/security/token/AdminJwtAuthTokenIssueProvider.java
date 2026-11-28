@@ -6,7 +6,7 @@ import com.mtfm.deadman.core.config.properties.DeadmanProperties;
 import com.mtfm.deadman.security.constants.AdminAuthConstants;
 import com.mtfm.deadman.security.jwt.RealmJwtSupport;
 import com.mtfm.deadman.system.entity.UserBase;
-import com.mtfm.deadman.system.service.UserService;
+import com.mtfm.deadman.system.service.UserBaseService;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
@@ -17,24 +17,24 @@ import org.springframework.stereotype.Component;
 @Component
 public class AdminJwtAuthTokenIssueProvider extends AbstractJwtAuthTokenIssueProvider {
 
-    private final UserService userService;
+    private final UserBaseService userBaseService;
 
     /**
      * @param deadmanProperties       管理端配置
      * @param redisTemplateProvider   Redis 模板（可选）
-     * @param userService             用户服务（刷新时加载用户）
+     * @param userBaseService         用户基础信息（刷新时加载用户）
      */
     public AdminJwtAuthTokenIssueProvider(
             DeadmanProperties deadmanProperties,
             ObjectProvider<StringRedisTemplate> redisTemplateProvider,
-            UserService userService) {
+            UserBaseService userBaseService) {
         super(RealmJwtSupport.create(buildSettings(deadmanProperties), redisTemplateProvider));
-        this.userService = userService;
+        this.userBaseService = userBaseService;
     }
 
     @Override
     protected AuthTokenSubject loadSubjectForRefresh(Long userId) {
-        UserBase userBase = userService.getById(userId);
+        UserBase userBase = userBaseService.findById(userId);
         if (userBase == null) {
             throw new BusinessException(ResultCode.USER_NOT_FOUND);
         }

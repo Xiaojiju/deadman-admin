@@ -10,7 +10,7 @@ import com.mtfm.deadman.plugin.datascope.mapper.UserDataScopeDeptMapper;
 import com.mtfm.deadman.plugin.datascope.mapper.UserDataScopeMapper;
 import com.mtfm.deadman.plugin.datascope.model.DataScopeProfile;
 import com.mtfm.deadman.plugin.datascope.model.DataScopeType;
-import org.springframework.context.annotation.Lazy;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -24,20 +24,10 @@ import java.util.Set;
  * 用户数据权限持久化配置读写。
  */
 @Service
+@RequiredArgsConstructor
 public class UserDataScopeProfileService extends ServiceImpl<UserDataScopeMapper, UserDataScope> {
 
     private final UserDataScopeDeptMapper userDataScopeDeptMapper;
-    private final DataScopeSessionCache sessionCache;
-
-    /**
-     * @param userDataScopeDeptMapper CUSTOM 可见部门 Mapper
-     * @param sessionCache            运行时缓存（延迟注入，避免与 ContextResolver 形成构造期环）
-     */
-    public UserDataScopeProfileService(
-            UserDataScopeDeptMapper userDataScopeDeptMapper, @Lazy DataScopeSessionCache sessionCache) {
-        this.userDataScopeDeptMapper = userDataScopeDeptMapper;
-        this.sessionCache = sessionCache;
-    }
 
     /**
      * 解析用户数据权限配置，未配置时返回默认本部门策略。
@@ -97,7 +87,6 @@ public class UserDataScopeProfileService extends ServiceImpl<UserDataScopeMapper
             updateById(existing);
         }
         replaceCustomDeptIds(userId, scopeType, customDeptIds);
-        sessionCache.refresh(userId);
     }
 
     /**
@@ -110,7 +99,6 @@ public class UserDataScopeProfileService extends ServiceImpl<UserDataScopeMapper
         remove(new LambdaQueryWrapper<UserDataScope>().eq(UserDataScope::getUserId, userId));
         userDataScopeDeptMapper.delete(
                 new LambdaQueryWrapper<UserDataScopeDept>().eq(UserDataScopeDept::getUserId, userId));
-        sessionCache.evict(userId);
     }
 
     private Set<Long> loadCustomDeptIds(Long userId) {

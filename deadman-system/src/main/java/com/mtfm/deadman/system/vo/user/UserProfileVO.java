@@ -39,6 +39,12 @@ public class UserProfileVO {
     private Integer status;
     /** 已绑定的登录账号列表（含第三方 OAuth） */
     private List<UserAccountBindingVO> accounts;
+    /** 角色编码列表 */
+    private List<String> roleCodes;
     /** 创建时间 */
     private LocalDateTime createTime;
+    /** 最后登录时间，从未登录时为 null */
+    private LocalDateTime lastLoginTime;
+    /** 最后登录节点 IP，从未登录时为 null */
+    private String lastLoginIp;
 }

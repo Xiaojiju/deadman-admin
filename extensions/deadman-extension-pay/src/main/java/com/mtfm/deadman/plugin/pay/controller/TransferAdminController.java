@@ -160,7 +160,9 @@ public class TransferAdminController {
     @PostMapping("/batches/{batchNo}/resume")
     @PreAuthorize("hasAuthority(T(com.mtfm.deadman.plugin.pay.permission.PayPermissions).TRANSFER_DISPATCH)")
     public Result<TransferBatchVO> resumeBatch(@PathVariable String batchNo) {
-        return Result.ok(transferService.resumeBatch(batchNo));
+        transferService.resumeBatch(batchNo);
+        transferDispatchService.dispatchPending();
+        return Result.ok(transferService.getBatch(batchNo));
     }
 
     /**

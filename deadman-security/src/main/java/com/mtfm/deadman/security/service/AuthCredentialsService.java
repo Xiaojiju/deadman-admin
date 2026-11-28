@@ -1,27 +1,20 @@
 package com.mtfm.deadman.security.service;
 
-import com.mtfm.deadman.common.enums.AccountType;
-import com.mtfm.deadman.system.service.RoleAdminService;
-import com.mtfm.deadman.common.enums.UserStatus;
-import com.mtfm.deadman.common.exception.BusinessException;
-import com.mtfm.deadman.common.result.ResultCode;
-import com.mtfm.deadman.core.config.properties.DeadmanProperties;
+import com.mtfm.deadman.common.event.user.UserCreatedEvent;
+import com.mtfm.deadman.common.event.user.UserCreationSource;
+import com.mtfm.deadman.common.spi.UserRoleAssignment;
 import com.mtfm.deadman.security.dto.auth.ChangePasswordRequest;
 import com.mtfm.deadman.security.dto.auth.RegisterRequest;
 import com.mtfm.deadman.security.vo.auth.RegisterResultVO;
-import com.mtfm.deadman.system.entity.UserAccount;
 import com.mtfm.deadman.system.entity.UserBase;
-import com.mtfm.deadman.common.event.user.UserCreatedEvent;
-import com.mtfm.deadman.common.event.user.UserCreationSource;
 import com.mtfm.deadman.system.service.UserAccountService;
+import com.mtfm.deadman.system.service.UserBaseService;
 import com.mtfm.deadman.system.service.UserPasswordService;
 import com.mtfm.deadman.system.service.UserService;
-import com.mtfm.deadman.system.util.UserCodeGenerator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.StringUtils;
 
 /**
  * 认证凭证：注册、改密（令牌仅在登录成功后签发）。
@@ -31,10 +24,10 @@ import org.springframework.util.StringUtils;
 public class AuthCredentialsService {
 
     private final UserService userService;
+    private final UserBaseService userBaseService;
     private final UserAccountService userAccountService;
     private final UserPasswordService userPasswordService;
-    private final RoleAdminService roleAdminService;
-    private final DeadmanProperties deadmanProperties;
+    private final UserRoleAssignment userRoleAssignment;
     private final ApplicationEventPublisher eventPublisher;
 
     /**
@@ -45,32 +38,11 @@ public class AuthCredentialsService {
      */
     @Transactional(rollbackFor = Exception.class)
     public RegisterResultVO register(RegisterRequest request) {
-        if (userAccountService.existsUsername(request.username())) {
-            throw new BusinessException(ResultCode.ACCOUNT_EXISTS);
-        }
-
-        String userCode = UserCodeGenerator.generate(deadmanProperties.getUser().getUserCodePrefix());
-
-        UserBase userBase = UserBase.builder()
-                .userCode(userCode)
-                .nickname(request.nickname() != null ? request.nickname() : request.username())
-                .status(UserStatus.ACTIVE.getValue())
-                .build();
-        userService.save(userBase);
-
-        UserAccount account = UserAccount.builder()
-                .userId(userBase.getId())
-                .accountType(AccountType.USERNAME.getCode())
-                .accountIdentifier(request.username())
-                .verified(1)
-                .status(UserStatus.ACTIVE.getValue())
-                .build();
-        userAccountService.save(account);
-
+        UserBase userBase = userBaseService.createActive(request.username(), request.nickname(), null);
+        userAccountService.createLoginAccount(userBase.getId(), request.username(), null);
         userPasswordService.createPassword(userBase.getId(), request.password());
-        roleAdminService.assignDefaultUserRole(userBase.getId());
+        userRoleAssignment.assignDefaultUserRole(userBase.getId());
         eventPublisher.publishEvent(new UserCreatedEvent(userBase.getId(), UserCreationSource.REGISTER));
-
         return new RegisterResultVO(userBase.getUserCode(), userBase.getNickname());
     }
 
@@ -101,30 +73,12 @@ public class AuthCredentialsService {
             throw new IllegalStateException("引导创建失败，用户名已存在: " + username);
         }
 
-        String userCode = UserCodeGenerator.generate(deadmanProperties.getUser().getUserCodePrefix());
-        String displayName = StringUtils.hasText(nickname) ? nickname : username;
-
-        UserBase userBase = UserBase.builder()
-                .userCode(userCode)
-                .nickname(displayName)
-                .status(UserStatus.ACTIVE.getValue())
-                .build();
-        userService.save(userBase);
-
-        UserAccount account = UserAccount.builder()
-                .userId(userBase.getId())
-                .accountType(AccountType.USERNAME.getCode())
-                .accountIdentifier(username)
-                .verified(1)
-                .status(UserStatus.ACTIVE.getValue())
-                .build();
-        userAccountService.save(account);
-
+        UserBase userBase = userBaseService.createActive(username, nickname, null);
+        userAccountService.createLoginAccount(userBase.getId(), username, null);
         userPasswordService.createPassword(userBase.getId(), password);
-        roleAdminService.assignSuperAdminRole(userBase.getId());
+        userRoleAssignment.assignSuperAdminRole(userBase.getId());
         eventPublisher.publishEvent(
                 new UserCreatedEvent(userBase.getId(), UserCreationSource.BOOTSTRAP_SUPER_ADMIN));
-
-        return userCode;
+        return userBase.getUserCode();
     }
 }

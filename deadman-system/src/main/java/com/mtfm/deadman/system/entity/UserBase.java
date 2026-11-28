@@ -37,6 +37,12 @@ public class UserBase {
     /** 头像文件 ID */
     private Long avatarFileId;
 
+    /** 最后一次成功登录时间，从未登录时为空 */
+    private LocalDateTime lastLoginTime;
+
+    /** 最后一次成功登录的节点 IP，从未登录时为空 */
+    private String lastLoginIp;
+
     /** 用户状态：0-禁用，1-正常，参见 {@link com.mtfm.deadman.common.enums.UserStatus} */
     private Integer status;
 

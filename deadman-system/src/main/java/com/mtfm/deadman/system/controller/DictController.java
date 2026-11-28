@@ -3,6 +3,7 @@ package com.mtfm.deadman.system.controller;
 import com.mtfm.deadman.common.result.Result;
 import com.mtfm.deadman.system.dto.dict.CreateDictGroupRequest;
 import com.mtfm.deadman.system.dto.dict.CreateDictItemRequest;
+import com.mtfm.deadman.system.dto.dict.RefreshDictCacheRequest;
 import com.mtfm.deadman.system.dto.dict.UpdateDictGroupRequest;
 import com.mtfm.deadman.system.dto.dict.UpdateDictItemRequest;
 import com.mtfm.deadman.system.permission.SystemPermissions;
@@ -38,12 +39,13 @@ public class DictController {
     /**
      * 字典组列表。
      *
+     * @param keyword 可选，按编码或名称模糊搜索
      * @return 字典组
      */
     @GetMapping
     @PreAuthorize("hasAuthority(T(com.mtfm.deadman.system.permission.SystemPermissions.Dict).LIST_READ)")
-    public Result<List<DictGroupVO>> listGroups() {
-        return Result.ok(dictAdminService.listGroups());
+    public Result<List<DictGroupVO>> listGroups(@RequestParam(required = false) String keyword) {
+        return Result.ok(dictAdminService.listGroups(keyword));
     }
 
     /**
@@ -119,6 +121,19 @@ public class DictController {
     @PreAuthorize("hasAuthority(T(com.mtfm.deadman.system.permission.SystemPermissions.Dict).DELETE)")
     public Result<Void> delete(@PathVariable Long groupId) {
         dictAdminService.deleteGroup(groupId);
+        return Result.ok();
+    }
+
+    /**
+     * 清空客户端字典缓存。
+     *
+     * @param request 可选作用域与广播开关；body 为空时按全量刷新
+     * @return 空结果
+     */
+    @PostMapping("/cache/refresh")
+    @PreAuthorize("hasAuthority(T(com.mtfm.deadman.system.permission.SystemPermissions.Dict).UPDATE)")
+    public Result<Void> refreshCache(@RequestBody(required = false) @Valid RefreshDictCacheRequest request) {
+        dictAdminService.refreshClientCache(request);
         return Result.ok();
     }
 

@@ -13,6 +13,7 @@ import com.mtfm.deadman.notification.mapper.SysNotificationMapper;
 import com.mtfm.deadman.notification.vo.NotificationInboxVO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
@@ -46,6 +47,23 @@ public class NotificationInboxService {
         if (query.getReadStatus() != null) {
             wrapper.eq(SysNotificationRecipient::getReadStatus, query.getReadStatus());
         }
+        if (StringUtils.hasText(query.getCategory())) {
+            String category = query.getCategory().trim();
+            if (!"notice".equals(category) && !"todo".equals(category)) {
+                throw new BusinessException(ResultCode.BAD_REQUEST, "消息类别须为 notice 或 todo");
+            }
+            List<Long> notificationIds = sysNotificationMapper.selectList(
+                            new LambdaQueryWrapper<SysNotification>()
+                                    .eq(SysNotification::getCategory, category)
+                                    .select(SysNotification::getId))
+                    .stream()
+                    .map(SysNotification::getId)
+                    .toList();
+            if (notificationIds.isEmpty()) {
+                return PageVO.of(List.of(), 0, query);
+            }
+            wrapper.in(SysNotificationRecipient::getNotificationId, notificationIds);
+        }
         Page<SysNotificationRecipient> page = recipientService.page(
                 new Page<>(query.resolvedCurrent(), query.resolvedSize()), wrapper);
         if (page.getRecords().isEmpty()) {
@@ -72,7 +90,12 @@ public class NotificationInboxService {
                     notification.getContent(),
                     recipient.getReadStatus(),
                     recipient.getReadTime(),
-                    recipient.getCreateTime()));
+                    recipient.getCreateTime(),
+                    notification.getStructuredContent(),
+                    notification.getSenderUserId(),
+                    notification.getCategory(),
+                    notification.getPriority(),
+                    notification.getTargetType()));
         }
         return PageVO.of(records, page.getTotal(), query);
     }
@@ -125,6 +148,23 @@ public class NotificationInboxService {
             recipient.setReadTime(now);
         }
         recipientService.updateBatchById(unread);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void markUnread(Long userId, Long recipientId) {
+        requireOwnedRecipient(userId, recipientId);
+        recipientService.update(new com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper<SysNotificationRecipient>()
+                .eq(SysNotificationRecipient::getId, recipientId)
+                .eq(SysNotificationRecipient::getUserId, userId)
+                .set(SysNotificationRecipient::getReadStatus, NotificationReadStatus.UNREAD.getValue())
+                .set(SysNotificationRecipient::getReadTime, null));
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void removeRecipients(Long userId, List<Long> recipientIds) {
+        recipientService.remove(new LambdaQueryWrapper<SysNotificationRecipient>()
+                .eq(SysNotificationRecipient::getUserId, userId)
+                .in(SysNotificationRecipient::getId, recipientIds));
     }
 
     private SysNotificationRecipient requireOwnedRecipient(Long userId, Long recipientId) {

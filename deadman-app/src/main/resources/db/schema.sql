@@ -7,6 +7,8 @@ CREATE TABLE IF NOT EXISTS user_base (
     user_code       VARCHAR(32)  NOT NULL COMMENT '对外用户编码，非主键，用于对外身份标识',
     nickname        VARCHAR(64)           COMMENT '用户昵称',
     avatar_file_id  BIGINT                COMMENT '头像文件 ID',
+    last_login_time TIMESTAMP             COMMENT '最后登录时间',
+    last_login_ip   VARCHAR(64)           COMMENT '最后登录节点 IP',
     status          SMALLINT     NOT NULL DEFAULT 1 COMMENT '用户状态：0-禁用，1-正常',
     is_deleted      SMALLINT     NOT NULL DEFAULT 0 COMMENT '逻辑删除：0-未删除，1-已删除',
     create_time     TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
@@ -108,8 +110,29 @@ CREATE TABLE IF NOT EXISTS sys_role_permission (
     UNIQUE KEY uk_sys_role_permission (role_id, permission_code)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='角色与权限码关联，权限定义由代码枚举维护';
 
+-- 权限组展示元数据（不维护权限码定义）
+CREATE TABLE IF NOT EXISTS sys_permission_group_meta (
+    group_code   VARCHAR(64)  NOT NULL COMMENT '权限组编码，对应权限注册表分组 code',
+    label        VARCHAR(128)          COMMENT '展示名称，空则沿用注册表标签',
+    icon         VARCHAR(64)           COMMENT '图标名',
+    sort_order   INT          NOT NULL DEFAULT 0 COMMENT '排序号，升序',
+    visible      SMALLINT     NOT NULL DEFAULT 1 COMMENT '是否展示：0-隐藏，1-显示',
+    is_deleted   SMALLINT     NOT NULL DEFAULT 0 COMMENT '逻辑删除：0-未删除，1-已删除',
+    create_time  TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_time  TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (group_code)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='权限组展示元数据';
+
 -- 部门（树形组织结构）
 CREATE TABLE IF NOT EXISTS sys_department (
+    kind VARCHAR(16),
+    category VARCHAR(64),
+    alias VARCHAR(128),
+    english_name VARCHAR(128),
+    description VARCHAR(500),
+    capacity INT,
+    manager_user_id BIGINT,
+    phone VARCHAR(32),
     id              BIGINT        NOT NULL COMMENT '部门主键',
     parent_id       BIGINT                 COMMENT '上级部门 ID，NULL 表示根部门',
     dept_code       VARCHAR(64)   NOT NULL COMMENT '部门编码',
@@ -126,6 +149,9 @@ CREATE TABLE IF NOT EXISTS sys_department (
 
 -- 职位（可归属部门）
 CREATE TABLE IF NOT EXISTS sys_position (
+    grade VARCHAR(2),
+    capacity INT,
+    description VARCHAR(300),
     id              BIGINT        NOT NULL COMMENT '职位主键',
     department_id   BIGINT                 COMMENT '所属部门 ID，NULL 表示全局职位',
     position_code   VARCHAR(64)   NOT NULL COMMENT '职位编码',
@@ -149,6 +175,7 @@ CREATE TABLE IF NOT EXISTS sys_dict_group (
     remark          VARCHAR(255)           COMMENT '备注',
     sort_order      INT           NOT NULL DEFAULT 0 COMMENT '排序号，升序',
     status          SMALLINT      NOT NULL DEFAULT 1 COMMENT '状态：0-禁用，1-启用',
+    system_builtin  SMALLINT      NOT NULL DEFAULT 0 COMMENT '是否系统预设：0-自定义 1-系统预设（不可编辑/删除）',
     is_deleted      SMALLINT      NOT NULL DEFAULT 0 COMMENT '逻辑删除：0-未删除，1-已删除',
     create_time     TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     update_time     TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
@@ -178,6 +205,7 @@ CREATE TABLE IF NOT EXISTS sys_dict_item (
 
 -- 用户部门关联（一用户可绑定多个部门，is_primary 标识主部门）
 CREATE TABLE IF NOT EXISTS sys_user_department (
+    member_tag VARCHAR(32),
     id              BIGINT    NOT NULL COMMENT '关联主键',
     user_id         BIGINT    NOT NULL COMMENT '用户主键，关联 user_base.id',
     dept_id         BIGINT    NOT NULL COMMENT '部门主键，关联 sys_department.id',
@@ -196,6 +224,8 @@ CREATE TABLE IF NOT EXISTS sys_user_position (
     user_id         BIGINT    NOT NULL COMMENT '用户主键，关联 user_base.id',
     department_id   BIGINT    NOT NULL COMMENT '部门主键，关联 sys_department.id',
     position_id     BIGINT    NOT NULL COMMENT '职位主键，关联 sys_position.id',
+    duty_type       SMALLINT  NOT NULL DEFAULT 1 COMMENT '1主职 2兼任',
+    effective_at    TIMESTAMP NULL COMMENT '生效时间，空=即刻',
     create_time     TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     PRIMARY KEY (id),
     UNIQUE KEY uk_sys_user_position (user_id, department_id, position_id),
@@ -235,18 +265,23 @@ CREATE TABLE IF NOT EXISTS plugin_ws_message (
 
 -- 站内信通知
 CREATE TABLE IF NOT EXISTS sys_notification (
+    structured_content LONGTEXT,
     id                  BIGINT        NOT NULL COMMENT '主键',
     title               VARCHAR(200)  NOT NULL COMMENT '标题',
-    content             TEXT          NOT NULL COMMENT '正文',
+    content             MEDIUMTEXT    NOT NULL COMMENT '正文',
     target_type         SMALLINT      NOT NULL COMMENT '1-用户 2-部门 3-职位 4-全体',
     target_payload_json JSON                   COMMENT '目标参数 JSON',
     sender_user_id      BIGINT                 COMMENT '发送人用户 ID',
     recipient_count     INT           NOT NULL DEFAULT 0 COMMENT '投递用户数',
+    category            VARCHAR(16)            COMMENT '消息类别：notice-公告 todo-待办',
+    priority            VARCHAR(16)            COMMENT '紧急程度：normal-普通 urgent-紧急',
+    status              VARCHAR(16)   NOT NULL DEFAULT 'sent' COMMENT '状态：draft-草稿 sent-已发送',
     create_time         TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     update_time         TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
     PRIMARY KEY (id),
     KEY idx_sys_notification_sender (sender_user_id),
-    KEY idx_sys_notification_create_time (create_time)
+    KEY idx_sys_notification_create_time (create_time),
+    KEY idx_sys_notification_status_sender (status, sender_user_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='站内信通知';
 
 CREATE TABLE IF NOT EXISTS sys_notification_recipient (
@@ -267,3 +302,16 @@ CREATE TABLE IF NOT EXISTS sys_notification_recipient (
 
 -- im-tencent 插件表结构见：
 -- plugins/deadman-plugin-im-tencent/src/main/resources/db/im-tencent/schema.sql
+
+CREATE TABLE IF NOT EXISTS sys_admin_change (
+    id BIGINT NOT NULL PRIMARY KEY,
+    resource_type VARCHAR(24) NOT NULL,
+    resource_name VARCHAR(128) NOT NULL,
+    resource_code VARCHAR(64) NOT NULL,
+    actor VARCHAR(128) NOT NULL,
+    ip VARCHAR(64),
+    client VARCHAR(512),
+    action VARCHAR(64) NOT NULL,
+    changes_json TEXT NOT NULL,
+    create_time TIMESTAMP NOT NULL
+);

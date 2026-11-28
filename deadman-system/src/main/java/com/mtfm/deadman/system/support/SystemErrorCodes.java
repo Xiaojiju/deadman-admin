@@ -20,6 +20,9 @@ public final class SystemErrorCodes {
     /** 存在无效的权限码 */
     public static final int PERMISSION_INVALID = 11005;
 
+    /** 权限组不在运行时注册表中 */
+    public static final int PERMISSION_GROUP_NOT_FOUND = 11006;
+
     /** 部门不存在 */
     public static final int DEPARTMENT_NOT_FOUND = 12001;
 
@@ -52,6 +55,9 @@ public final class SystemErrorCodes {
 
     /** 字典组下存在字典项，无法删除 */
     public static final int DICT_GROUP_HAS_ITEMS = 12103;
+
+    /** 系统预设字典组不允许编辑或删除 */
+    public static final int DICT_GROUP_SYSTEM_PROTECTED = 12107;
 
     /** 字典层数只能是 1、2 或 3 */
     public static final int DICT_LEVEL_INVALID = 12104;

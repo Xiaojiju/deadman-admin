@@ -14,6 +14,7 @@ import com.mtfm.deadman.common.result.Result;
 import com.mtfm.deadman.common.spi.DataScopeUserBridge;
 import com.mtfm.deadman.plugin.datascope.dto.AssignUserDataScopeRequest;
 import com.mtfm.deadman.plugin.datascope.model.DataScopeProfile;
+import com.mtfm.deadman.plugin.datascope.service.DataScopeSessionCache;
 import com.mtfm.deadman.plugin.datascope.service.UserDataScopeProfileService;
 
 import jakarta.validation.Valid;
@@ -28,6 +29,7 @@ import lombok.RequiredArgsConstructor;
 public class UserDataScopeAdminController {
 
     private final UserDataScopeProfileService profileService;
+    private final DataScopeSessionCache sessionCache;
     private final DataScopeUserBridge userBridge;
 
     /**
@@ -56,6 +58,7 @@ public class UserDataScopeAdminController {
             @PathVariable Long userId, @Valid @RequestBody AssignUserDataScopeRequest request) {
         userBridge.requireExists(userId);
         profileService.assignScope(userId, request.scopeType(), request.customDeptIds());
+        sessionCache.refresh(userId);
         return Result.ok(toVO(userId, profileService.resolveProfile(userId)));
     }
 

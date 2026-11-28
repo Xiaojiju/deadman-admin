@@ -4,9 +4,12 @@ import com.mtfm.deadman.security.LoginUser;
 import com.mtfm.deadman.security.constants.AdminAuthConstants;
 import com.mtfm.deadman.security.service.AuthTokenService;
 import com.mtfm.deadman.security.spi.PendingOAuthBindLoginHandler;
-import com.mtfm.deadman.security.support.AuthTokenLoginSuccessSupport;
+import com.mtfm.deadman.security.support.AuthTokenResponseSupport;
+import com.mtfm.deadman.security.support.ClientIpAddresses;
 import com.mtfm.deadman.security.token.AuthTokenSubject;
+import com.mtfm.deadman.security.vo.auth.AuthTokenVO;
 import com.mtfm.deadman.system.entity.UserBase;
+import com.mtfm.deadman.system.service.UserBaseService;
 import com.mtfm.deadman.system.service.UserService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -16,6 +19,7 @@ import org.springframework.stereotype.Component;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.io.IOException;
+import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -25,6 +29,7 @@ import java.util.List;
 public class JwtLoginSuccessHandler implements AuthenticationSuccessHandler {
 
     private final AuthTokenService authTokenService;
+    private final UserBaseService userBaseService;
     private final UserService userService;
     private final JsonMapper jsonMapper;
     private final List<PendingOAuthBindLoginHandler> pendingOAuthBindLoginHandlers;
@@ -33,16 +38,19 @@ public class JwtLoginSuccessHandler implements AuthenticationSuccessHandler {
      * 构造登录成功处理器，聚合可选的待绑定 OAuth 处理器。
      *
      * @param authTokenService              JWT 签发服务
-     * @param userService                   用户服务
+     * @param userBaseService               用户基础信息
+     * @param userService                   用户资料
      * @param jsonMapper                    JSON 映射器
      * @param pendingOAuthBindLoginHandlers 待绑定 OAuth 处理器列表，无实现时为空列表
      */
     public JwtLoginSuccessHandler(
             AuthTokenService authTokenService,
+            UserBaseService userBaseService,
             UserService userService,
             JsonMapper jsonMapper,
             List<PendingOAuthBindLoginHandler> pendingOAuthBindLoginHandlers) {
         this.authTokenService = authTokenService;
+        this.userBaseService = userBaseService;
         this.userService = userService;
         this.jsonMapper = jsonMapper;
         this.pendingOAuthBindLoginHandlers = pendingOAuthBindLoginHandlers == null ? List.of()
@@ -61,12 +69,17 @@ public class JwtLoginSuccessHandler implements AuthenticationSuccessHandler {
         }
 
         LoginUser loginUser = (LoginUser) authentication.getPrincipal();
-        UserBase userBase = userService.getById(loginUser.getUserId());
-        AuthTokenLoginSuccessSupport.issueAndWrite(
-                response,
-                jsonMapper,
-                authTokenService,
+        UserBase userBase = userBaseService.findById(loginUser.getUserId());
+        LocalDateTime loginTime = LocalDateTime.now();
+        String loginIp = ClientIpAddresses.resolve(request);
+        userService.recordLastLogin(userBase.getId(), userBase.getUserCode(), loginTime, loginIp);
+
+        var provider = authTokenService.requireProvider(AdminAuthConstants.JWT_REALM);
+        AuthTokenVO token = authTokenService.issue(
                 AdminAuthConstants.JWT_REALM,
                 new AuthTokenSubject(userBase.getId(), userBase.getUserCode(), userBase.getNickname()));
+        token.setLastLoginTime(loginTime);
+        token.setLastLoginIp(loginIp);
+        AuthTokenResponseSupport.writeTokenSuccess(response, jsonMapper, token, provider);
     }
 }

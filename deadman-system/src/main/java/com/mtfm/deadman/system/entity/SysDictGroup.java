@@ -45,6 +45,9 @@ public class SysDictGroup {
     /** 状态：0-禁用，1-启用 */
     private Integer status;
 
+    /** 是否系统预设：0-自定义，1-系统预设（不可编辑/删除） */
+    private Integer systemBuiltin;
+
     /** 逻辑删除：0-未删除，1-已删除 */
     @TableLogic
     private Integer isDeleted;

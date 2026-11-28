@@ -6,6 +6,8 @@ CREATE TABLE IF NOT EXISTS user_base (
     user_code       VARCHAR(32)  NOT NULL,
     nickname        VARCHAR(64),
     avatar_file_id  BIGINT,
+    last_login_time TIMESTAMP,
+    last_login_ip   VARCHAR(64),
     status          SMALLINT     NOT NULL DEFAULT 1,
     is_deleted      SMALLINT     NOT NULL DEFAULT 0,
     create_time     TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -96,7 +98,27 @@ CREATE TABLE IF NOT EXISTS sys_role_permission (
     CONSTRAINT uk_sys_role_permission UNIQUE (role_id, permission_code)
 );
 
+CREATE TABLE IF NOT EXISTS sys_permission_group_meta (
+    group_code   VARCHAR(64)  NOT NULL,
+    label        VARCHAR(128),
+    icon         VARCHAR(64),
+    sort_order   INT          NOT NULL DEFAULT 0,
+    visible      SMALLINT     NOT NULL DEFAULT 1,
+    is_deleted   SMALLINT     NOT NULL DEFAULT 0,
+    create_time  TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    update_time  TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (group_code)
+);
+
 CREATE TABLE IF NOT EXISTS sys_department (
+    kind VARCHAR(16),
+    category VARCHAR(64),
+    alias VARCHAR(128),
+    english_name VARCHAR(128),
+    description VARCHAR(500),
+    capacity INT,
+    manager_user_id BIGINT,
+    phone VARCHAR(32),
     id              BIGINT        NOT NULL,
     parent_id       BIGINT,
     dept_code       VARCHAR(64)   NOT NULL,
@@ -111,6 +133,9 @@ CREATE TABLE IF NOT EXISTS sys_department (
 );
 
 CREATE TABLE IF NOT EXISTS sys_position (
+    grade VARCHAR(2),
+    capacity INT,
+    description VARCHAR(300),
     id              BIGINT        NOT NULL,
     department_id   BIGINT,
     position_code   VARCHAR(64)   NOT NULL,
@@ -132,6 +157,7 @@ CREATE TABLE IF NOT EXISTS sys_dict_group (
     remark          VARCHAR(255),
     sort_order      INT           NOT NULL DEFAULT 0,
     status          SMALLINT      NOT NULL DEFAULT 1,
+    system_builtin  SMALLINT      NOT NULL DEFAULT 0,
     is_deleted      SMALLINT      NOT NULL DEFAULT 0,
     create_time     TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     update_time     TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -158,6 +184,7 @@ CREATE TABLE IF NOT EXISTS sys_dict_item (
 );
 
 CREATE TABLE IF NOT EXISTS sys_user_department (
+    member_tag VARCHAR(32),
     id              BIGINT    NOT NULL,
     user_id         BIGINT    NOT NULL,
     dept_id         BIGINT    NOT NULL,
@@ -172,6 +199,8 @@ CREATE TABLE IF NOT EXISTS sys_user_position (
     user_id         BIGINT    NOT NULL,
     department_id   BIGINT    NOT NULL,
     position_id     BIGINT    NOT NULL,
+    duty_type       SMALLINT  NOT NULL DEFAULT 1,
+    effective_at    TIMESTAMP NULL,
     create_time     TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
     CONSTRAINT uk_sys_user_position UNIQUE (user_id, department_id, position_id)
@@ -197,6 +226,7 @@ CREATE TABLE IF NOT EXISTS plugin_ws_message (
 );
 
 CREATE TABLE IF NOT EXISTS sys_notification (
+    structured_content CLOB,
     id                  BIGINT        NOT NULL,
     title               VARCHAR(200)  NOT NULL,
     content             CLOB          NOT NULL,
@@ -204,6 +234,9 @@ CREATE TABLE IF NOT EXISTS sys_notification (
     target_payload_json JSON,
     sender_user_id      BIGINT,
     recipient_count     INT           NOT NULL DEFAULT 0,
+    category            VARCHAR(16),
+    priority            VARCHAR(16),
+    status              VARCHAR(16)   NOT NULL DEFAULT 'sent',
     create_time         TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     update_time         TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id)
@@ -218,4 +251,17 @@ CREATE TABLE IF NOT EXISTS sys_notification_recipient (
     create_time     TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
     CONSTRAINT uk_sys_notification_recipient UNIQUE (notification_id, user_id)
+);
+
+CREATE TABLE IF NOT EXISTS sys_admin_change (
+    id BIGINT NOT NULL PRIMARY KEY,
+    resource_type VARCHAR(24) NOT NULL,
+    resource_name VARCHAR(128) NOT NULL,
+    resource_code VARCHAR(64) NOT NULL,
+    actor VARCHAR(128) NOT NULL,
+    ip VARCHAR(64),
+    client VARCHAR(512),
+    action VARCHAR(64) NOT NULL,
+    changes_json TEXT NOT NULL,
+    create_time TIMESTAMP NOT NULL
 );

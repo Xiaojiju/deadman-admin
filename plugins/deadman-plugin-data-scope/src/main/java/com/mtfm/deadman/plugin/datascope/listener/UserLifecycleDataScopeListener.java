@@ -22,7 +22,7 @@ public class UserLifecycleDataScopeListener {
     private final DataScopeSessionCache sessionCache;
 
     /**
-     * 用户创建后初始化数据权限配置。
+     * 用户创建后写入数据权限配置，并刷新运行时缓存。
      *
      * @param event 用户创建事件
      */
@@ -33,9 +33,10 @@ public class UserLifecycleDataScopeListener {
         }
         if (event.source() == UserCreationSource.BOOTSTRAP_SUPER_ADMIN) {
             profileService.assignScope(event.userId(), DataScopeType.ALL, null);
-            return;
+        } else {
+            profileService.assignDefaultScope(event.userId());
         }
-        profileService.assignDefaultScope(event.userId());
+        sessionCache.refresh(event.userId());
     }
 
     /**
@@ -52,7 +53,7 @@ public class UserLifecycleDataScopeListener {
     }
 
     /**
-     * 用户删除后清理数据权限配置与缓存。
+     * 用户删除后清理数据权限配置，并失效运行时缓存。
      *
      * @param event 用户删除事件
      */
@@ -62,5 +63,6 @@ public class UserLifecycleDataScopeListener {
             return;
         }
         profileService.removeByUserId(event.userId());
+        sessionCache.evict(event.userId());
     }
 }

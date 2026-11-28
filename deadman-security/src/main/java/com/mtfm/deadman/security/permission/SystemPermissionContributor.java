@@ -64,7 +64,9 @@ public class SystemPermissionContributor implements PermissionContributor {
                                 new PermissionItemDescriptor(SystemPermissions.Role.DELETE, "删除角色"),
                                 new PermissionItemDescriptor(
                                         SystemPermissions.Role.PERMISSION_ASSIGN, "分配角色权限"),
-                                new PermissionItemDescriptor(SystemPermissions.Role.USER_ASSIGN, "分配用户角色"))),
+                                new PermissionItemDescriptor(SystemPermissions.Role.USER_ASSIGN, "分配用户角色"),
+                                new PermissionItemDescriptor(
+                                        SystemPermissions.Role.GROUP_META_UPDATE, "更新权限组展示"))),
                 new PermissionGroupDescriptor(
                         "dict",
                         "数据字典",

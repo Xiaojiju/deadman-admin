@@ -22,6 +22,8 @@ import java.util.List;
  * @param roleCodes         角色编码列表
  * @param createTime        创建时间
  * @param updateTime        更新时间
+ * @param lastLoginTime     最后登录时间，从未登录时为 null
+ * @param lastLoginIp       最后登录节点 IP，从未登录时为 null
  */
 public record UserAdminDetailVO(
         Long id,
@@ -36,5 +38,7 @@ public record UserAdminDetailVO(
         Integer status,
         List<String> roleCodes,
         LocalDateTime createTime,
-        LocalDateTime updateTime) {
+        LocalDateTime updateTime,
+        LocalDateTime lastLoginTime,
+        String lastLoginIp) {
 }

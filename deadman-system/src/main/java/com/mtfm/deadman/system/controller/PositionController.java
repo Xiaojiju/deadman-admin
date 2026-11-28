@@ -1,12 +1,20 @@
 package com.mtfm.deadman.system.controller;
 
 import com.mtfm.deadman.common.result.Result;
+import com.mtfm.deadman.system.dto.org.BatchPositionStatusRequest;
 import com.mtfm.deadman.system.dto.org.CreatePositionRequest;
+import com.mtfm.deadman.system.dto.org.ReplacePositionUsersRequest;
+import com.mtfm.deadman.system.domain.position.UserPositionOperations;
 import com.mtfm.deadman.system.dto.org.UpdatePositionRequest;
 import com.mtfm.deadman.system.service.PositionAdminService;
+import com.mtfm.deadman.system.vo.org.PositionAssignmentVO;
 import com.mtfm.deadman.system.vo.org.PositionVO;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,6 +26,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 /**
@@ -29,6 +38,22 @@ import java.util.List;
 public class PositionController {
 
     private final PositionAdminService positionAdminService;
+    private final UserPositionOperations userPositionOperations;
+
+    @GetMapping("/{positionId}/users")
+    @PreAuthorize("hasAuthority(T(com.mtfm.deadman.system.permission.SystemPermissions.Org).POSITION_LIST_READ)")
+    public Result<List<PositionAssignmentVO>> listUsers(@PathVariable Long positionId) {
+        return Result.ok(userPositionOperations.listAssignments(positionId));
+    }
+
+    @PutMapping("/{positionId}/users")
+    @PreAuthorize("hasAuthority(T(com.mtfm.deadman.system.permission.SystemPermissions.Org).POSITION_UPDATE)")
+    public Result<Void> replaceUsers(@PathVariable Long positionId,
+            @Valid @RequestBody ReplacePositionUsersRequest request) {
+        userPositionOperations.replacePositionUsers(positionId, request);
+        return Result.ok();
+    }
+
 
     /**
      * 职位列表
@@ -40,6 +65,30 @@ public class PositionController {
     @PreAuthorize("hasAuthority(T(com.mtfm.deadman.system.permission.SystemPermissions.Org).POSITION_LIST_READ)")
     public Result<List<PositionVO>> list(@RequestParam(required = false) Long departmentId) {
         return Result.ok(positionAdminService.listPositions(departmentId));
+    }
+
+    /**
+     * 导出职位 CSV。
+     *
+     * @return CSV 附件
+     */
+    @GetMapping(value = "/export", produces = "text/csv")
+    @PreAuthorize("hasAuthority(T(com.mtfm.deadman.system.permission.SystemPermissions.Org).POSITION_LIST_READ)")
+    public ResponseEntity<byte[]> export() {
+        return csv("positions.csv", positionAdminService.exportPositions());
+    }
+
+    /**
+     * 批量启用或停用已勾选职位。
+     *
+     * @param request 职位 ID 与目标状态
+     * @return 空响应
+     */
+    @PutMapping("/batch-status")
+    @PreAuthorize("hasAuthority(T(com.mtfm.deadman.system.permission.SystemPermissions.Org).POSITION_UPDATE)")
+    public Result<Void> batchStatus(@Valid @RequestBody BatchPositionStatusRequest request) {
+        positionAdminService.batchUpdateStatus(request);
+        return Result.ok();
     }
 
     /**
@@ -90,5 +139,15 @@ public class PositionController {
     public Result<Void> delete(@PathVariable Long positionId) {
         positionAdminService.deletePosition(positionId);
         return Result.ok();
+    }
+
+    private static ResponseEntity<byte[]> csv(String filename, byte[] body) {
+        ContentDisposition disposition = ContentDisposition.attachment()
+                .filename(filename, StandardCharsets.UTF_8)
+                .build();
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, disposition.toString())
+                .contentType(new MediaType("text", "csv", StandardCharsets.UTF_8))
+                .body(body);
     }
 }

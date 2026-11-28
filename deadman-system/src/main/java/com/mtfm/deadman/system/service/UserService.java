@@ -1,7 +1,5 @@
 package com.mtfm.deadman.system.service;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.mtfm.deadman.common.constants.CacheNames;
 import com.mtfm.deadman.common.enums.AccountType;
 import com.mtfm.deadman.common.enums.UserStatus;
@@ -12,7 +10,7 @@ import com.mtfm.deadman.system.domain.position.UserPositionOperations;
 import com.mtfm.deadman.system.dto.user.UpdateUserRequest;
 import com.mtfm.deadman.system.entity.UserAccount;
 import com.mtfm.deadman.system.entity.UserBase;
-import com.mtfm.deadman.system.mapper.UserBaseMapper;
+import com.mtfm.deadman.system.mapper.SysUserRoleMapper;
 import com.mtfm.deadman.system.vo.user.UserAccountBindingVO;
 import com.mtfm.deadman.system.vo.user.UserProfileVO;
 import lombok.RequiredArgsConstructor;
@@ -21,18 +19,22 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * 用户资料查询与状态校验。
+ * 用户资料查询、本人资料更新与登录记录。用户表的写入不从这里暴露。
  */
 @Service
 @RequiredArgsConstructor
-public class UserService extends ServiceImpl<UserBaseMapper, UserBase> {
+public class UserService {
 
+    private final UserBaseService userBaseService;
     private final UserAccountService userAccountService;
     private final DepartmentOperations departmentOperations;
     private final UserPositionOperations userPositionOperations;
+    private final SysUserRoleMapper sysUserRoleMapper;
+    private final UserProfileCache userProfileCache;
 
     /**
      * 按用户编码查询资料（带缓存）。
@@ -42,7 +44,7 @@ public class UserService extends ServiceImpl<UserBaseMapper, UserBase> {
      */
     @Cacheable(value = CacheNames.USER_PROFILE, key = "#userCode")
     public UserProfileVO getProfileByUserCode(String userCode) {
-        UserBase userBase = lambdaQuery().eq(UserBase::getUserCode, userCode).one();
+        UserBase userBase = userBaseService.findByUserCode(userCode);
         if (userBase == null) {
             throw new BusinessException(ResultCode.USER_NOT_FOUND);
         }
@@ -54,8 +56,21 @@ public class UserService extends ServiceImpl<UserBaseMapper, UserBase> {
      *
      * @param userCode 用户编码
      */
-    @CacheEvict(value = CacheNames.USER_PROFILE, key = "#userCode")
     public void evictProfileCache(String userCode) {
+        userProfileCache.evict(userCode);
+    }
+
+    /**
+     * 记录后台账号本次成功登录的时间与节点 IP。空 IP 不会写成占位值。
+     *
+     * @param userId    用户 ID
+     * @param userCode  用户编码，用于失效资料缓存
+     * @param loginTime 登录时间
+     * @param loginIp   登录节点 IP，无法解析时为 null
+     */
+    @CacheEvict(value = CacheNames.USER_PROFILE, key = "#userCode")
+    public void recordLastLogin(Long userId, String userCode, LocalDateTime loginTime, String loginIp) {
+        userBaseService.recordLogin(userId, loginTime, loginIp);
     }
 
     /**
@@ -68,7 +83,7 @@ public class UserService extends ServiceImpl<UserBaseMapper, UserBase> {
     @Transactional(rollbackFor = Exception.class)
     @CacheEvict(value = CacheNames.USER_PROFILE, key = "#userCode")
     public UserProfileVO updateProfileByUserCode(String userCode, UpdateUserRequest request) {
-        UserBase user = lambdaQuery().eq(UserBase::getUserCode, userCode).one();
+        UserBase user = userBaseService.findByUserCode(userCode);
         if (user == null) {
             throw new BusinessException(ResultCode.USER_NOT_FOUND);
         }
@@ -87,7 +102,7 @@ public class UserService extends ServiceImpl<UserBaseMapper, UserBase> {
             changed = true;
         }
         if (changed) {
-            updateById(user);
+            userBaseService.update(user);
         }
         return toProfileVO(user);
     }
@@ -107,10 +122,7 @@ public class UserService extends ServiceImpl<UserBaseMapper, UserBase> {
     }
 
     private UserProfileVO toProfileVO(UserBase userBase) {
-        List<UserAccount> accountEntities = userAccountService.list(new LambdaQueryWrapper<UserAccount>()
-                .eq(UserAccount::getUserId, userBase.getId())
-                .orderByAsc(UserAccount::getAccountType)
-                .orderByAsc(UserAccount::getCreateTime));
+        List<UserAccount> accountEntities = userAccountService.listByUserId(userBase.getId());
 
         List<UserAccountBindingVO> accounts = accountEntities.stream().map(this::toAccountBinding).toList();
         String username = accountEntities.stream()
@@ -119,6 +131,7 @@ public class UserService extends ServiceImpl<UserBaseMapper, UserBase> {
                 .findFirst()
                 .orElse(null);
         String phone = userAccountService.findPhoneByUserId(userBase.getId());
+        List<String> roleCodes = sysUserRoleMapper.selectRoleCodesByUserId(userBase.getId());
 
         return UserProfileVO.builder()
                 .userCode(userBase.getUserCode())
@@ -131,7 +144,10 @@ public class UserService extends ServiceImpl<UserBaseMapper, UserBase> {
                 .positionBindings(userPositionOperations.loadPositionBindingsByUserId(userBase.getId()))
                 .status(userBase.getStatus())
                 .accounts(accounts)
+                .roleCodes(roleCodes)
                 .createTime(userBase.getCreateTime())
+                .lastLoginTime(userBase.getLastLoginTime())
+                .lastLoginIp(userBase.getLastLoginIp())
                 .build();
     }
 

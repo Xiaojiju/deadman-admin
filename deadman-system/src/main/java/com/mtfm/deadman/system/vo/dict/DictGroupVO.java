@@ -12,6 +12,8 @@ import java.time.LocalDateTime;
  * @param remark 备注
  * @param sortOrder 排序号
  * @param status 状态
+ * @param systemBuiltin 是否系统预设
+ * @param itemCount 组内字典项数量
  * @param createTime 创建时间
  * @param updateTime 更新时间
  */
@@ -23,6 +25,8 @@ public record DictGroupVO(
         String remark,
         Integer sortOrder,
         Integer status,
+        boolean systemBuiltin,
+        int itemCount,
         LocalDateTime createTime,
         LocalDateTime updateTime) {
 }

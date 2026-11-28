@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
@@ -40,7 +39,6 @@ public class TransferService {
     private final TransferProviderManager transferProviderManager;
     private final TransferQuotaService transferQuotaService;
     private final PaymentTransferOrderService paymentTransferOrderService;
-    private final TransferDispatchService transferDispatchService;
     private final PayPluginProperties payPluginProperties;
     private final PaySensitiveCryptoHelper paySensitiveCryptoHelper;
 
@@ -48,7 +46,6 @@ public class TransferService {
      * @param transferProviderManager     转账 Provider 管理器
      * @param transferQuotaService        额度服务
      * @param paymentTransferOrderService 批次/明细服务
-     * @param transferDispatchService     派发服务（Lazy 打断循环依赖）
      * @param payPluginProperties         插件配置
      * @param paySensitiveCryptoHelper    敏感字段加解密
      */
@@ -56,13 +53,11 @@ public class TransferService {
             TransferProviderManager transferProviderManager,
             TransferQuotaService transferQuotaService,
             PaymentTransferOrderService paymentTransferOrderService,
-            @Lazy TransferDispatchService transferDispatchService,
             PayPluginProperties payPluginProperties,
             PaySensitiveCryptoHelper paySensitiveCryptoHelper) {
         this.transferProviderManager = transferProviderManager;
         this.transferQuotaService = transferQuotaService;
         this.paymentTransferOrderService = paymentTransferOrderService;
-        this.transferDispatchService = transferDispatchService;
         this.payPluginProperties = payPluginProperties;
         this.paySensitiveCryptoHelper = paySensitiveCryptoHelper;
     }
@@ -210,15 +205,12 @@ public class TransferService {
     }
 
     /**
-     * 恢复指定批次派发，并触发一次全局派发。
+     * 恢复指定批次派发。渠道派发由调用方在本方法返回后触发。
      *
      * @param batchNo 批次号
-     * @return 批次视图
      */
-    public TransferBatchVO resumeBatch(String batchNo) {
+    public void resumeBatch(String batchNo) {
         paymentTransferOrderService.resumeBatch(batchNo);
-        transferDispatchService.dispatchPending();
-        return getBatch(batchNo);
     }
 
     /**

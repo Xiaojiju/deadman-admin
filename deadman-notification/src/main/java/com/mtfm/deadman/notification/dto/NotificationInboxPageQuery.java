@@ -13,4 +13,7 @@ public class NotificationInboxPageQuery extends PageParam {
 
     /** 阅读状态：0-未读 1-已读，null 表示全部 */
     private Integer readStatus;
+
+    /** 消息类别：notice-公告，todo-待办，null 表示全部 */
+    private String category;
 }

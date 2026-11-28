@@ -35,6 +35,12 @@ public class SysUserPosition {
     /** 职位主键 {@link SysPosition#id} */
     private Long positionId;
 
+    /** 任职类型：1-主职，2-兼任 */
+    private Integer dutyType;
+
+    /** 生效时间；空表示即刻生效 */
+    private LocalDateTime effectiveAt;
+
     /** 创建时间 */
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createTime;

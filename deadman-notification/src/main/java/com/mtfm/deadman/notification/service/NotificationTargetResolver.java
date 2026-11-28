@@ -15,7 +15,7 @@ import com.mtfm.deadman.system.mapper.SysUserDepartmentMapper;
 import com.mtfm.deadman.system.mapper.SysUserPositionMapper;
 import com.mtfm.deadman.system.service.SysDepartmentService;
 import com.mtfm.deadman.system.service.SysPositionService;
-import com.mtfm.deadman.system.service.UserService;
+import com.mtfm.deadman.system.service.UserBaseService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
@@ -31,7 +31,7 @@ import java.util.Set;
 @RequiredArgsConstructor
 public class NotificationTargetResolver {
 
-    private final UserService userService;
+    private final UserBaseService userBaseService;
     private final SysDepartmentService sysDepartmentService;
     private final SysPositionService sysPositionService;
     private final SysUserDepartmentMapper sysUserDepartmentMapper;
@@ -59,7 +59,7 @@ public class NotificationTargetResolver {
         }
         Set<Long> result = new LinkedHashSet<>();
         for (Long userId : userIds) {
-            UserBase user = userService.getById(userId);
+            UserBase user = userBaseService.findById(userId);
             if (user != null && isActive(user)) {
                 result.add(userId);
             }
@@ -75,7 +75,7 @@ public class NotificationTargetResolver {
             throw new BusinessException(ResultCode.BAD_REQUEST, "按部门发送需指定部门");
         }
         for (Long departmentId : departmentIds) {
-            SysDepartment department = sysDepartmentService.getById(departmentId);
+            SysDepartment department = sysDepartmentService.findById(departmentId);
             if (department == null) {
                 throw new BusinessException(ResultCode.BAD_REQUEST, "部门不存在: " + departmentId);
             }
@@ -84,7 +84,7 @@ public class NotificationTargetResolver {
                 .in(SysUserDepartment::getDeptId, departmentIds));
         Set<Long> userIds = new LinkedHashSet<>();
         for (SysUserDepartment binding : bindings) {
-            UserBase user = userService.getById(binding.getUserId());
+            UserBase user = userBaseService.findById(binding.getUserId());
             if (user != null && isActive(user)) {
                 userIds.add(binding.getUserId());
             }
@@ -100,7 +100,7 @@ public class NotificationTargetResolver {
             throw new BusinessException(ResultCode.BAD_REQUEST, "按职位发送需指定职位");
         }
         for (Long positionId : positionIds) {
-            SysPosition position = sysPositionService.getById(positionId);
+            SysPosition position = sysPositionService.findById(positionId);
             if (position == null) {
                 throw new BusinessException(ResultCode.BAD_REQUEST, "职位不存在: " + positionId);
             }
@@ -109,7 +109,7 @@ public class NotificationTargetResolver {
                 new LambdaQueryWrapper<SysUserPosition>().in(SysUserPosition::getPositionId, positionIds));
         Set<Long> userIds = new LinkedHashSet<>();
         for (SysUserPosition binding : bindings) {
-            UserBase user = userService.getById(binding.getUserId());
+            UserBase user = userBaseService.findById(binding.getUserId());
             if (user != null && isActive(user)) {
                 userIds.add(user.getId());
             }
@@ -121,9 +121,7 @@ public class NotificationTargetResolver {
     }
 
     private Set<Long> resolveAllActiveUsers() {
-        List<UserBase> users = userService.lambdaQuery()
-                .eq(UserBase::getStatus, UserStatus.ACTIVE.getValue())
-                .list();
+        List<UserBase> users = userBaseService.listActive();
         Set<Long> result = toActiveUserIdSet(users);
         if (result.isEmpty()) {
             throw new BusinessException(ResultCode.BAD_REQUEST, "当前无有效用户可发送");

@@ -35,6 +35,8 @@ public class SysUserDepartment {
     /** 是否主部门：0-否，1-是 */
     private Integer isPrimary;
 
+    private String memberTag;
+
     /** 创建时间 */
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createTime;

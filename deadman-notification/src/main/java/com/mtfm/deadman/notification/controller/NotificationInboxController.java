@@ -9,6 +9,10 @@ import com.mtfm.deadman.notification.service.NotificationInboxService;
 import com.mtfm.deadman.notification.vo.NotificationInboxVO;
 import com.mtfm.deadman.security.LoginUser;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.Size;
+import java.util.List;
+import org.springframework.web.bind.annotation.RequestBody;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -84,5 +88,23 @@ public class NotificationInboxController {
     public Result<Void> markAllRead(@AuthenticationPrincipal LoginUser loginUser) {
         notificationInboxService.markAllRead(loginUser.getUserId());
         return Result.ok();
+    }
+    @PostMapping("/{recipientId}/unread")
+    @PreAuthorize("hasAuthority('notification:inbox:update')")
+    @RequireAuth(AuthRealm.ADMIN)
+    public Result<Void> markUnread(@AuthenticationPrincipal LoginUser loginUser, @PathVariable Long recipientId) {
+        notificationInboxService.markUnread(loginUser.getUserId(), recipientId);
+        return Result.ok();
+    }
+
+    @PostMapping("/delete")
+    @PreAuthorize("hasAuthority('notification:inbox:update')")
+    @RequireAuth(AuthRealm.ADMIN)
+    public Result<Void> delete(@AuthenticationPrincipal LoginUser loginUser, @Valid @RequestBody DeleteInboxRequest request) {
+        notificationInboxService.removeRecipients(loginUser.getUserId(), request.recipientIds());
+        return Result.ok();
+    }
+
+    public record DeleteInboxRequest(@NotEmpty @Size(max = 100) List<Long> recipientIds) {
     }
 }

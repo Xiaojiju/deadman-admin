@@ -1,11 +1,8 @@
 package com.mtfm.deadman.system.service;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.mtfm.deadman.common.enums.AccountType;
 import com.mtfm.deadman.plugin.datascope.annotation.DataScope;
 import com.mtfm.deadman.system.dto.user.UserAdminPageQuery;
-import com.mtfm.deadman.system.entity.UserAccount;
 import com.mtfm.deadman.system.entity.UserBase;
 import com.mtfm.deadman.system.vo.user.UserAdminDetailVO;
 import lombok.RequiredArgsConstructor;
@@ -33,30 +30,14 @@ public class UserAdminReadService {
      */
     @DataScope
     public Page<UserBase> pageUserRecords(UserAdminPageQuery query) {
-        LambdaQueryWrapper<UserBase> wrapper = new LambdaQueryWrapper<UserBase>().orderByDesc(UserBase::getCreateTime);
-        if (query.getStatus() != null) {
-            wrapper.eq(UserBase::getStatus, query.getStatus());
-        }
+        List<Long> accountMatchedIds = List.of();
+        String keyword = null;
         if (StringUtils.hasText(query.getKeyword())) {
-            String keyword = query.getKeyword().trim();
-            List<Long> accountMatchedIds = userAccountService.list(new LambdaQueryWrapper<UserAccount>()
-                            .in(
-                                    UserAccount::getAccountType,
-                                    AccountType.USERNAME.getCode(),
-                                    AccountType.PHONE.getCode())
-                            .like(UserAccount::getAccountIdentifier, keyword))
-                    .stream()
-                    .map(UserAccount::getUserId)
-                    .distinct()
-                    .toList();
-            wrapper.and(w -> {
-                w.like(UserBase::getNickname, keyword).or().like(UserBase::getUserCode, keyword);
-                if (!accountMatchedIds.isEmpty()) {
-                    w.or().in(UserBase::getId, accountMatchedIds);
-                }
-            });
+            keyword = query.getKeyword().trim();
+            accountMatchedIds = userAccountService.findUserIdsByIdentifierLike(keyword);
         }
-        return userBaseService.page(new Page<>(query.resolvedCurrent(), query.resolvedSize()), wrapper);
+        return userBaseService.pageForAdmin(
+                query.resolvedCurrent(), query.resolvedSize(), query.getStatus(), keyword, accountMatchedIds);
     }
 
     /**

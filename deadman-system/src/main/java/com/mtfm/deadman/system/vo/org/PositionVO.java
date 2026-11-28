@@ -13,6 +13,10 @@ import java.time.LocalDateTime;
  * @param status       状态：0-禁用，1-启用
  * @param createTime   创建时间
  * @param updateTime   更新时间
+ * @param memberCount  当前关联人数
+ * @param grade        职级/职级序列，例如 P3
+ * @param capacity     编制人数，由管理员录入，可空
+ * @param description  职责说明
  */
 public record PositionVO(
         Long id,
@@ -22,5 +26,9 @@ public record PositionVO(
         Integer sortOrder,
         Integer status,
         LocalDateTime createTime,
-        LocalDateTime updateTime) {
+        LocalDateTime updateTime,
+        long memberCount,
+        String grade,
+        Integer capacity,
+        String description) {
 }

@@ -1,12 +1,14 @@
 package com.mtfm.deadman.system.domain.department;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.mtfm.deadman.system.entity.SysDepartment;
 import com.mtfm.deadman.common.exception.BusinessException;
 import com.mtfm.deadman.common.result.ResultCode;
 import com.mtfm.deadman.common.util.DedupUtils;
-import com.mtfm.deadman.system.entity.SysDepartment;
 import com.mtfm.deadman.system.entity.SysUserDepartment;
 import com.mtfm.deadman.system.mapper.SysUserDepartmentMapper;
+import com.mtfm.deadman.system.service.SysDepartmentService;
 import com.mtfm.deadman.system.vo.org.OrgRefVO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -35,7 +37,7 @@ public class DepartmentOperations {
 
     private final SysUserDepartmentMapper sysUserDepartmentMapper;
     private final DepartmentValidator departmentValidator;
-    private final com.mtfm.deadman.system.service.SysDepartmentService sysDepartmentService;
+    private final SysDepartmentService sysDepartmentService;
 
     /**
      * 移除用户全部部门绑定。
@@ -60,6 +62,19 @@ public class DepartmentOperations {
         List<Long> normalized = DedupUtils.dedupeLongs(userIds);
         departmentValidator.requireUsersExist(normalized);
 
+        SysDepartment department = sysDepartmentService.lockById(deptId);
+        if ("group".equals(department.getKind())) {
+            Long leader = department.getManagerUserId();
+            if (leader != null && leader > 0 && !normalized.contains(leader)) {
+                throw new com.mtfm.deadman.common.exception.BusinessException(
+                        com.mtfm.deadman.common.result.ResultCode.BAD_REQUEST, "请先完成组长交接");
+            }
+            Integer capacity = department.getCapacity();
+            if (capacity != null && capacity > 0 && normalized.size() > capacity) {
+                throw new com.mtfm.deadman.common.exception.BusinessException(
+                        com.mtfm.deadman.common.result.ResultCode.BAD_REQUEST, "待添加人数超过编制上限");
+            }
+        }
         List<Long> currentUserIds = sysUserDepartmentMapper.selectUserIdsByDeptId(deptId);
         Set<Long> targetSet = new LinkedHashSet<>(normalized);
         Set<Long> currentSet = new LinkedHashSet<>(currentUserIds);
@@ -73,6 +88,26 @@ public class DepartmentOperations {
             if (!currentSet.contains(userId)) {
                 addUserToDepartment(deptId, userId, false);
             }
+        }
+    }
+
+    public record Member(Long userId, String tag, java.time.LocalDateTime joinedAt) {
+    }
+
+    public List<Member> listMembers(Long deptId) {
+        sysDepartmentService.requireById(deptId);
+        return sysUserDepartmentMapper.selectList(new LambdaQueryWrapper<SysUserDepartment>()
+                .eq(SysUserDepartment::getDeptId, deptId).orderByAsc(SysUserDepartment::getCreateTime))
+                .stream().map(link -> new Member(link.getUserId(), link.getMemberTag(), link.getCreateTime())).toList();
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void replaceGroupMembers(Long deptId, List<Member> members) {
+        replaceDepartmentUsers(deptId, members.stream().map(Member::userId).toList());
+        for (Member member : members) {
+            sysUserDepartmentMapper.update(new LambdaUpdateWrapper<SysUserDepartment>()
+                    .eq(SysUserDepartment::getDeptId, deptId).eq(SysUserDepartment::getUserId, member.userId())
+                    .set(SysUserDepartment::getMemberTag, member.tag()));
         }
     }
 
@@ -110,8 +145,8 @@ public class DepartmentOperations {
     /**
      * 覆盖式设置用户所属部门及主部门。
      *
-     * @param userId             用户 ID
-     * @param departmentIds      部门 ID 列表，空列表表示清空
+     * @param userId              用户 ID
+     * @param departmentIds       部门 ID 列表，空列表表示清空
      * @param primaryDepartmentId 主部门 ID，为空时取列表首项
      */
     @Transactional(rollbackFor = Exception.class)
@@ -340,9 +375,10 @@ public class DepartmentOperations {
     }
 
     private void clearPrimaryFlag(Long userId) {
-        List<SysUserDepartment> bindings = sysUserDepartmentMapper.selectList(new LambdaQueryWrapper<SysUserDepartment>()
-                .eq(SysUserDepartment::getUserId, userId)
-                .eq(SysUserDepartment::getIsPrimary, PRIMARY_FLAG));
+        List<SysUserDepartment> bindings = sysUserDepartmentMapper
+                .selectList(new LambdaQueryWrapper<SysUserDepartment>()
+                        .eq(SysUserDepartment::getUserId, userId)
+                        .eq(SysUserDepartment::getIsPrimary, PRIMARY_FLAG));
         for (SysUserDepartment binding : bindings) {
             binding.setIsPrimary(NON_PRIMARY_FLAG);
             sysUserDepartmentMapper.updateById(binding);

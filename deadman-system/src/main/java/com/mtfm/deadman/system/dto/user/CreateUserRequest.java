@@ -29,5 +29,13 @@ public record CreateUserRequest(
         @Pattern(regexp = PhoneNumber.PATTERN, message = PhoneNumber.MESSAGE) String phone,
         List<Long> departmentIds,
         Long primaryDepartmentId,
-        List<@Valid UserPositionBindingRequest> positionBindings) {
+        List<@Valid UserPositionBindingRequest> positionBindings,
+        List<Long> roleIds) {
+
+    public CreateUserRequest(String username, String password, String nickname, Long avatarFileId,
+            String phone, List<Long> departmentIds, Long primaryDepartmentId,
+            List<UserPositionBindingRequest> positionBindings) {
+        this(username, password, nickname, avatarFileId, phone, departmentIds, primaryDepartmentId,
+                positionBindings, null);
+    }
 }

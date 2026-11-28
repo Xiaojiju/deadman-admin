@@ -1,12 +1,18 @@
 package com.mtfm.deadman.system.controller;
 
 import com.mtfm.deadman.common.result.Result;
+import com.mtfm.deadman.system.dto.permission.UpdatePermissionGroupMetaRequest;
+import com.mtfm.deadman.system.permission.SystemPermissions;
 import com.mtfm.deadman.system.service.PermissionCatalogService;
 import com.mtfm.deadman.system.vo.permission.PermissionGroupVO;
 import com.mtfm.deadman.system.vo.permission.PermissionItemVO;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -42,5 +48,19 @@ public class PermissionController {
     @PreAuthorize("hasAuthority('role:list:read')")
     public Result<List<PermissionItemVO>> listFlat() {
         return Result.ok(permissionCatalogService.listAllPermissions());
+    }
+
+    /**
+     * 更新权限组展示信息。只写名称、图标、排序和可见性，不改权限码。
+     *
+     * @param code    权限组编码
+     * @param request 展示信息
+     * @return 合并后的权限组
+     */
+    @PutMapping("/groups/{code}")
+    @PreAuthorize("hasAuthority('" + SystemPermissions.Role.GROUP_META_UPDATE + "')")
+    public Result<PermissionGroupVO> updateGroupMeta(
+            @PathVariable String code, @Valid @RequestBody UpdatePermissionGroupMetaRequest request) {
+        return Result.ok(permissionCatalogService.updateGroupMeta(code, request));
     }
 }

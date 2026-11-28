@@ -11,6 +11,9 @@ public final class CacheNames {
     /** 用户权限码集合缓存，key 为 userId */
     public static final String USER_AUTHORITIES = "userAuthorities";
 
+    /** 客户端字典目录缓存，key 为字典组编码组合 */
+    public static final String DICT_CATALOG = "dictCatalog";
+
     private CacheNames() {
     }
 }

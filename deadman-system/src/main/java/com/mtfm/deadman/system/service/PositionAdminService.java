@@ -1,17 +1,22 @@
 package com.mtfm.deadman.system.service;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.mtfm.deadman.common.exception.BusinessException;
+import com.mtfm.deadman.common.result.ResultCode;
 import com.mtfm.deadman.common.enums.UserStatus;
 import com.mtfm.deadman.system.domain.position.UserPositionOperations;
 import com.mtfm.deadman.system.dto.org.CreatePositionRequest;
 import com.mtfm.deadman.system.dto.org.UpdatePositionRequest;
 import com.mtfm.deadman.system.entity.SysPosition;
 import com.mtfm.deadman.system.vo.org.PositionVO;
+import com.mtfm.deadman.system.dto.org.BatchPositionStatusRequest;
+import com.mtfm.deadman.system.util.CsvTexts;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 import java.util.List;
+import java.util.Objects;
 import com.mtfm.deadman.system.support.SystemErrorCodes;
 import com.mtfm.deadman.system.support.SystemMessages;
 
@@ -33,13 +38,7 @@ public class PositionAdminService {
      * @return 职位列表
      */
     public List<PositionVO> listPositions(Long departmentId) {
-        LambdaQueryWrapper<SysPosition> wrapper = new LambdaQueryWrapper<SysPosition>()
-                .orderByAsc(SysPosition::getSortOrder)
-                .orderByAsc(SysPosition::getPositionCode);
-        if (departmentId != null) {
-            wrapper.and(w -> w.eq(SysPosition::getDepartmentId, departmentId).or().isNull(SysPosition::getDepartmentId));
-        }
-        return sysPositionService.list(wrapper).stream().map(this::toVO).toList();
+        return sysPositionService.listOrdered(departmentId).stream().map(this::toVO).toList();
     }
 
     /**
@@ -60,23 +59,25 @@ public class PositionAdminService {
      */
     @Transactional(rollbackFor = Exception.class)
     public PositionVO createPosition(CreatePositionRequest request) {
-        if (sysPositionService.count(new LambdaQueryWrapper<SysPosition>()
-                        .eq(SysPosition::getPositionCode, request.positionCode()))
-                > 0) {
+        if (sysPositionService.existsByCode(request.positionCode())) {
             throw SystemMessages.of(SystemErrorCodes.POSITION_CODE_EXISTS);
         }
-        if (request.departmentId() != null) {
-            sysDepartmentService.requireById(request.departmentId());
+        Long departmentId = Boolean.TRUE.equals(request.globalScope()) ? null : request.departmentId();
+        if (departmentId != null) {
+            sysDepartmentService.requireById(departmentId);
         }
 
         SysPosition position = SysPosition.builder()
-                .departmentId(request.departmentId())
+                .departmentId(departmentId)
                 .positionCode(request.positionCode())
                 .positionName(request.positionName())
                 .sortOrder(request.sortOrder() != null ? request.sortOrder() : 0)
-                .status(UserStatus.ACTIVE.getValue())
+                .status(request.status() != null ? request.status() : UserStatus.ACTIVE.getValue())
                 .build();
-        sysPositionService.save(position);
+        if (StringUtils.hasText(request.grade())) position.setGrade(request.grade().trim());
+        if (request.capacity() != null) position.setCapacity(request.capacity());
+        if (request.description() != null) position.setDescription(request.description());
+        sysPositionService.insert(position);
         return toVO(position);
     }
 
@@ -91,9 +92,21 @@ public class PositionAdminService {
     public PositionVO updatePosition(Long positionId, UpdatePositionRequest request) {
         SysPosition position = sysPositionService.requireById(positionId);
 
-        if (request.departmentId() != null) {
-            sysDepartmentService.requireById(request.departmentId());
-            position.setDepartmentId(request.departmentId());
+        if (request.capacity() != null && request.capacity() > 0
+                && request.capacity() < userPositionOperations.countUsers(positionId)) {
+            throw new com.mtfm.deadman.common.exception.BusinessException(
+                    com.mtfm.deadman.common.result.ResultCode.BAD_REQUEST, "编制上限不得少于当前在岗人数");
+        }
+
+        Long nextDepartment = Boolean.TRUE.equals(request.globalScope()) ? null
+                : request.departmentId() != null ? request.departmentId() : position.getDepartmentId();
+        if (!java.util.Objects.equals(position.getDepartmentId(), nextDepartment)) {
+            if (userPositionOperations.hasUsersInPosition(positionId)) {
+                throw new com.mtfm.deadman.common.exception.BusinessException(
+                        com.mtfm.deadman.common.result.ResultCode.BAD_REQUEST, "请先移除在岗成员再变更岗位归属");
+            }
+            if (nextDepartment != null) sysDepartmentService.requireById(nextDepartment);
+            position.setDepartmentId(nextDepartment);
         }
         if (request.positionName() != null) {
             position.setPositionName(request.positionName());
@@ -105,7 +118,12 @@ public class PositionAdminService {
             position.setStatus(request.status());
         }
 
-        sysPositionService.updateById(position);
+        if (request.grade() != null) {
+            position.setGrade(StringUtils.hasText(request.grade()) ? request.grade().trim() : null);
+        }
+        if (request.capacity() != null) position.setCapacity(request.capacity());
+        if (request.description() != null) position.setDescription(request.description());
+        sysPositionService.update(position);
         return toVO(position);
     }
 
@@ -120,7 +138,54 @@ public class PositionAdminService {
         if (userPositionOperations.hasUsersInPosition(positionId)) {
             throw SystemMessages.of(SystemErrorCodes.POSITION_HAS_USERS);
         }
-        sysPositionService.removeById(positionId);
+        sysPositionService.deleteById(positionId);
+    }
+
+    /**
+     * 导出全部职位为 CSV。
+     *
+     * @return 带 UTF-8 BOM 的 CSV
+     */
+    public byte[] exportPositions() {
+        StringBuilder csv = new StringBuilder();
+        csv.append(CsvTexts.row(List.of(
+                "positionCode", "positionName", "departmentId", "grade", "capacity", "status", "sortOrder",
+                "description")));
+        csv.append('\n');
+        for (PositionVO position : listPositions(null)) {
+            csv.append(CsvTexts.row(List.of(
+                    position.positionCode(),
+                    position.positionName(),
+                    position.departmentId() == null ? "" : String.valueOf(position.departmentId()),
+                    position.grade(),
+                    position.capacity() == null ? "" : String.valueOf(position.capacity()),
+                    position.status() == null ? "" : String.valueOf(position.status()),
+                    position.sortOrder() == null ? "" : String.valueOf(position.sortOrder()),
+                    position.description())));
+            csv.append('\n');
+        }
+        return CsvTexts.utf8Bom(csv.toString());
+    }
+
+    /**
+     * 批量启用或停用职位。
+     *
+     * @param request 职位 ID 与目标状态
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void batchUpdateStatus(BatchPositionStatusRequest request) {
+        List<Long> ids = request.ids().stream().filter(Objects::nonNull).distinct().toList();
+        if (ids.isEmpty()) {
+            throw new BusinessException(ResultCode.BAD_REQUEST, "请选择职位");
+        }
+        List<SysPosition> positions = sysPositionService.listByIds(ids);
+        if (positions.size() != ids.size()) {
+            throw SystemMessages.of(SystemErrorCodes.POSITION_NOT_FOUND);
+        }
+        int status = Boolean.TRUE.equals(request.enabled())
+                ? UserStatus.ACTIVE.getValue()
+                : UserStatus.DISABLED.getValue();
+        sysPositionService.updateStatus(ids, status);
     }
 
     private PositionVO toVO(SysPosition position) {
@@ -132,6 +197,10 @@ public class PositionAdminService {
                 position.getSortOrder(),
                 position.getStatus(),
                 position.getCreateTime(),
-                position.getUpdateTime());
+                position.getUpdateTime(),
+                userPositionOperations.countUsers(position.getId()),
+                position.getGrade(),
+                position.getCapacity(),
+                position.getDescription());
     }
 }

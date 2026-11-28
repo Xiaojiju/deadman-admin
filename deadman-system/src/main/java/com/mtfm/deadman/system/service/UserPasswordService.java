@@ -1,12 +1,11 @@
 package com.mtfm.deadman.system.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.mtfm.deadman.system.entity.UserPassword;
 import com.mtfm.deadman.common.exception.BusinessException;
 import com.mtfm.deadman.common.result.ResultCode;
-import com.mtfm.deadman.system.mapper.UserPasswordMapper;
 import com.mtfm.deadman.core.password.PasswordEncoderRegistry;
+import com.mtfm.deadman.system.entity.UserPassword;
+import com.mtfm.deadman.system.mapper.UserPasswordMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,32 +17,32 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 @RequiredArgsConstructor
-public class UserPasswordService extends ServiceImpl<UserPasswordMapper, UserPassword> {
+public class UserPasswordService {
 
+    private final UserPasswordMapper userPasswordMapper;
     private final PasswordEncoderRegistry passwordEncoderRegistry;
 
     /**
      * 为新用户创建唯一密码记录，随机选取 PasswordEncoder。
-     * 
-     * @param userId      用户ID
+     *
+     * @param userId      用户 ID
      * @param rawPassword 原始密码
      */
     @Transactional(rollbackFor = Exception.class)
     public void createPassword(Long userId, String rawPassword) {
         PasswordEncoderRegistry.EncodedPassword encoded = passwordEncoderRegistry.encodeWithRandomEncoder(rawPassword);
-        UserPassword entity = UserPassword.builder()
+        userPasswordMapper.insert(UserPassword.builder()
                 .userId(userId)
                 .passwordHash(encoded.hash())
                 .encoderId(encoded.encoderId())
                 .passwordVersion(1)
-                .build();
-        save(entity);
+                .build());
     }
 
     /**
      * 校验明文密码是否与库中哈希匹配。
-     * 
-     * @param userId      用户ID
+     *
+     * @param userId      用户 ID
      * @param rawPassword 原始密码
      * @return 是否匹配
      */
@@ -57,8 +56,8 @@ public class UserPasswordService extends ServiceImpl<UserPasswordMapper, UserPas
 
     /**
      * 修改密码：校验原密码后重新随机选取编码器并递增 password_version。
-     * 
-     * @param userId      用户ID
+     *
+     * @param userId      用户 ID
      * @param oldPassword 原密码
      * @param newPassword 新密码
      */
@@ -72,7 +71,7 @@ public class UserPasswordService extends ServiceImpl<UserPasswordMapper, UserPas
         stored.setPasswordHash(encoded.hash());
         stored.setEncoderId(encoded.encoderId());
         stored.setPasswordVersion(stored.getPasswordVersion() + 1);
-        updateById(stored);
+        userPasswordMapper.updateById(stored);
     }
 
     /**
@@ -86,7 +85,7 @@ public class UserPasswordService extends ServiceImpl<UserPasswordMapper, UserPas
         UserPassword stored = getByUserId(userId);
         PasswordEncoderRegistry.EncodedPassword encoded = passwordEncoderRegistry.encodeWithRandomEncoder(newPassword);
         if (stored == null) {
-            save(UserPassword.builder()
+            userPasswordMapper.insert(UserPassword.builder()
                     .userId(userId)
                     .passwordHash(encoded.hash())
                     .encoderId(encoded.encoderId())
@@ -97,17 +96,17 @@ public class UserPasswordService extends ServiceImpl<UserPasswordMapper, UserPas
         stored.setPasswordHash(encoded.hash());
         stored.setEncoderId(encoded.encoderId());
         stored.setPasswordVersion(stored.getPasswordVersion() + 1);
-        updateById(stored);
+        userPasswordMapper.updateById(stored);
     }
 
     /**
-     * 根据用户ID获取用户密码
-     * 
-     * @param userId 用户ID
-     * @return 用户密码
+     * 根据用户 ID 获取密码记录。
+     *
+     * @param userId 用户 ID
+     * @return 密码记录，未设置时为 null
      */
     public UserPassword getByUserId(Long userId) {
-        return getOne(new LambdaQueryWrapper<UserPassword>().eq(UserPassword::getUserId, userId));
+        return userPasswordMapper.selectOne(new LambdaQueryWrapper<UserPassword>().eq(UserPassword::getUserId, userId));
     }
 
     /**
@@ -116,6 +115,6 @@ public class UserPasswordService extends ServiceImpl<UserPasswordMapper, UserPas
      * @param userId 用户 ID
      */
     public void removeByUserId(Long userId) {
-        remove(new LambdaQueryWrapper<UserPassword>().eq(UserPassword::getUserId, userId));
+        userPasswordMapper.delete(new LambdaQueryWrapper<UserPassword>().eq(UserPassword::getUserId, userId));
     }
 }

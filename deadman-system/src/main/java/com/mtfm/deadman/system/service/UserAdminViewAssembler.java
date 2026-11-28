@@ -1,10 +1,7 @@
 package com.mtfm.deadman.system.service;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.mtfm.deadman.common.enums.AccountType;
 import com.mtfm.deadman.system.domain.department.DepartmentOperations;
 import com.mtfm.deadman.system.domain.position.UserPositionOperations;
-import com.mtfm.deadman.system.entity.UserAccount;
 import com.mtfm.deadman.system.entity.UserBase;
 import com.mtfm.deadman.system.mapper.SysUserRoleMapper;
 import com.mtfm.deadman.system.vo.org.OrgRefVO;
@@ -19,7 +16,6 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 /**
  * 管理端用户 VO 组装：账号、角色、组织等读模型聚合。
@@ -74,12 +70,7 @@ public class UserAdminViewAssembler {
         if (userIds.isEmpty()) {
             return Collections.emptyMap();
         }
-        List<UserAccount> accounts = userAccountService.list(new LambdaQueryWrapper<UserAccount>()
-                .in(UserAccount::getUserId, userIds)
-                .eq(UserAccount::getAccountType, AccountType.USERNAME.getCode()));
-        return accounts.stream()
-                .collect(Collectors.toMap(
-                        UserAccount::getUserId, UserAccount::getAccountIdentifier, (a, b) -> a));
+        return userAccountService.loadUsernamesByUserIds(userIds);
     }
 
     /**
@@ -123,7 +114,9 @@ public class UserAdminViewAssembler {
                 positionBindings,
                 user.getStatus(),
                 roleCodes,
-                user.getCreateTime());
+                user.getCreateTime(),
+                user.getLastLoginTime(),
+                user.getLastLoginIp());
     }
 
     /**
@@ -150,6 +143,8 @@ public class UserAdminViewAssembler {
                 user.getStatus(),
                 roleCodes,
                 user.getCreateTime(),
-                user.getUpdateTime());
+                user.getUpdateTime(),
+                user.getLastLoginTime(),
+                user.getLastLoginIp());
     }
 }

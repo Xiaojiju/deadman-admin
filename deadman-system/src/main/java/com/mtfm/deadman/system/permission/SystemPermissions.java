@@ -54,6 +54,8 @@ public final class SystemPermissions {
         public static final String DELETE = "role:delete";
         public static final String PERMISSION_ASSIGN = "role:permission:assign";
         public static final String USER_ASSIGN = "role:user:assign";
+        /** 更新权限组展示名称、图标、排序和可见性，不改权限码 */
+        public static final String GROUP_META_UPDATE = "role:group:update";
 
         private Role() {
         }

@@ -22,6 +22,8 @@ public final class SystemMessages {
             case SystemErrorCodes.ROLE_SYSTEM_PROTECTED -> ex(code, "result.ROLE_SYSTEM_PROTECTED", "系统内置角色不允许删除或禁用");
             case SystemErrorCodes.ROLE_SUPER_ADMIN_PROTECTED -> ex(code, "result.ROLE_SUPER_ADMIN_PROTECTED", "超级管理员角色不允许修改权限");
             case SystemErrorCodes.PERMISSION_INVALID -> ex(code, "result.PERMISSION_INVALID", "存在无效的权限码");
+            case SystemErrorCodes.PERMISSION_GROUP_NOT_FOUND ->
+                    ex(code, "result.PERMISSION_GROUP_NOT_FOUND", "权限组不存在");
             case SystemErrorCodes.DEPARTMENT_NOT_FOUND -> ex(code, "result.DEPARTMENT_NOT_FOUND", "部门不存在");
             case SystemErrorCodes.DEPARTMENT_CODE_EXISTS -> ex(code, "result.DEPARTMENT_CODE_EXISTS", "部门编码已存在");
             case SystemErrorCodes.DEPARTMENT_HAS_CHILDREN -> ex(code, "result.DEPARTMENT_HAS_CHILDREN", "存在下级部门，无法删除");
@@ -33,6 +35,8 @@ public final class SystemMessages {
             case SystemErrorCodes.DICT_GROUP_NOT_FOUND -> ex(code, "result.DICT_GROUP_NOT_FOUND", "字典组不存在");
             case SystemErrorCodes.DICT_GROUP_CODE_EXISTS -> ex(code, "result.DICT_GROUP_CODE_EXISTS", "字典组编码已存在");
             case SystemErrorCodes.DICT_GROUP_HAS_ITEMS -> ex(code, "result.DICT_GROUP_HAS_ITEMS", "字典组下存在字典项，无法删除");
+            case SystemErrorCodes.DICT_GROUP_SYSTEM_PROTECTED ->
+                    ex(code, "result.DICT_GROUP_SYSTEM_PROTECTED", "系统预设字典组不允许编辑或删除");
             case SystemErrorCodes.DICT_LEVEL_INVALID -> ex(code, "result.DICT_LEVEL_INVALID", "字典层数只能是 1、2 或 3");
             case SystemErrorCodes.DICT_LEVEL_EXCEEDED -> ex(code, "result.DICT_LEVEL_EXCEEDED", "字典项超过该组允许的层数");
             case SystemErrorCodes.DICT_LEVEL_SHRINK_BLOCKED -> ex(code, "result.DICT_LEVEL_SHRINK_BLOCKED", "已有更深的字典项，不能缩小层数");

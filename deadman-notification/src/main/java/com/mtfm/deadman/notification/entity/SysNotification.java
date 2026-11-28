@@ -32,6 +32,8 @@ public class SysNotification {
     /** 正文 */
     private String content;
 
+    private String structuredContent;
+
     /** 目标类型，参见 {@link com.mtfm.deadman.notification.enums.NotificationTargetType} */
     private Integer targetType;
 
@@ -43,6 +45,15 @@ public class SysNotification {
 
     /** 实际投递用户数 */
     private Integer recipientCount;
+
+    /** 消息类别：notice-公告，todo-待办 */
+    private String category;
+
+    /** 紧急程度：normal-普通，urgent-紧急 */
+    private String priority;
+
+    /** 状态：draft-草稿，sent-已发送 */
+    private String status;
 
     /** 创建时间 */
     @TableField(fill = FieldFill.INSERT)

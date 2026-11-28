@@ -42,9 +42,9 @@ public class AsrService {
         request.setEngSerViceType(properties.getEngine());
         request.setSourceType(1L);
         request.setVoiceFormat("mp3");
-        request.setUsrAudioKey(UUID.randomUUID().toString());
+        // request.setUsrAudioKey(UUID.randomUUID().toString());
         request.setData(Base64.getEncoder().encodeToString(audio));
-        request.setDataLen((long)audio.length);
+        request.setDataLen((long) audio.length);
         try {
             return client.SentenceRecognition(request).getResult();
         } catch (TencentCloudSDKException ex) {

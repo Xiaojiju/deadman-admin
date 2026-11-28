@@ -5,6 +5,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDateTime;
+
 /**
  * 认证令牌VO
  */
@@ -28,4 +30,8 @@ public class AuthTokenVO {
     private String userCode;
     /** 用户昵称 */
     private String nickname;
+    /** 最后登录时间（含本次成功登录） */
+    private LocalDateTime lastLoginTime;
+    /** 最后登录节点 IP（含本次成功登录） */
+    private String lastLoginIp;
 }

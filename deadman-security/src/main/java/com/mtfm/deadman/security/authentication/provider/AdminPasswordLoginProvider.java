@@ -8,8 +8,8 @@ import com.mtfm.deadman.security.service.AuthPermissionService;
 import com.mtfm.deadman.system.entity.UserAccount;
 import com.mtfm.deadman.system.entity.UserBase;
 import com.mtfm.deadman.system.service.UserAccountService;
+import com.mtfm.deadman.system.service.UserBaseService;
 import com.mtfm.deadman.system.service.UserPasswordService;
-import com.mtfm.deadman.system.service.UserService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationServiceException;
@@ -32,7 +32,7 @@ import java.io.IOException;
 public class AdminPasswordLoginProvider implements LoginProvider {
 
     private final UserAccountService userAccountService;
-    private final UserService userService;
+    private final UserBaseService userBaseService;
     private final UserPasswordService userPasswordService;
     private final AuthPermissionService authPermissionService;
     private final JsonMapper jsonMapper;
@@ -83,7 +83,7 @@ public class AdminPasswordLoginProvider implements LoginProvider {
             throw new BadCredentialsException("用户名或密码错误");
         }
 
-        UserBase userBase = userService.getById(account.getUserId());
+        UserBase userBase = userBaseService.findById(account.getUserId());
         if (userBase == null) {
             throw new BadCredentialsException("用户名或密码错误");
         }

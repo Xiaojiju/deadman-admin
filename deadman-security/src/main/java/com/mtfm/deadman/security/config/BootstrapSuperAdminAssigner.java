@@ -1,12 +1,10 @@
 package com.mtfm.deadman.security.config;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.mtfm.deadman.common.enums.AccountType;
+import com.mtfm.deadman.common.spi.UserRoleAssignment;
 import com.mtfm.deadman.core.config.properties.DeadmanProperties;
 import com.mtfm.deadman.security.service.AuthCredentialsService;
 import com.mtfm.deadman.security.service.AuthPermissionService;
 import com.mtfm.deadman.system.entity.UserAccount;
-import com.mtfm.deadman.system.service.RoleAdminService;
 import com.mtfm.deadman.system.service.UserAccountService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -27,7 +25,7 @@ import org.springframework.util.StringUtils;
 public class BootstrapSuperAdminAssigner implements ApplicationRunner {
 
     private final DeadmanProperties deadmanProperties;
-    private final RoleAdminService roleAdminService;
+    private final UserRoleAssignment userRoleAssignment;
     private final UserAccountService userAccountService;
     private final AuthCredentialsService authCredentialsService;
     private final AuthPermissionService authPermissionService;
@@ -39,7 +37,7 @@ public class BootstrapSuperAdminAssigner implements ApplicationRunner {
         if (!bootstrap.isAdminEnabled()) {
             return;
         }
-        if (roleAdminService.existsSuperAdminUser()) {
+        if (userRoleAssignment.existsSuperAdminUser()) {
             log.debug("已存在 SUPER_ADMIN 用户，跳过引导");
             return;
         }
@@ -50,12 +48,10 @@ public class BootstrapSuperAdminAssigner implements ApplicationRunner {
             return;
         }
 
-        UserAccount account = userAccountService.getOne(new LambdaQueryWrapper<UserAccount>()
-                .eq(UserAccount::getAccountType, AccountType.USERNAME.getCode())
-                .eq(UserAccount::getAccountIdentifier, username));
+        UserAccount account = userAccountService.findUsernameRecord(username);
 
         if (account != null) {
-            roleAdminService.assignSuperAdminRole(account.getUserId());
+            userRoleAssignment.assignSuperAdminRole(account.getUserId());
             authPermissionService.evictUserAuthorities(account.getUserId());
             log.info("已为用户 {} 绑定超级管理员角色", username);
             return;
