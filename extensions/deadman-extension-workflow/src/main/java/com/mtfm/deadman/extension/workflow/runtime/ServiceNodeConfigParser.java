@@ -187,7 +187,6 @@ public class ServiceNodeConfigParser {
         return Collections.unmodifiableList(keys);
     }
 
-    @SuppressWarnings("unchecked")
     private static Map<String, Object> copyStringKeyedMap(Map<?, ?> raw) {
         Map<String, Object> copy = new LinkedHashMap<>();
         for (Map.Entry<?, ?> entry : raw.entrySet()) {
