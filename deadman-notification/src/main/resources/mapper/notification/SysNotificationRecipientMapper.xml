@@ -4,7 +4,7 @@
 <!-- 站内信收件人复杂查询；仅访问通知域表，发件人展示由 Service 经 SPI 补全。 -->
 <mapper namespace="com.mtfm.deadman.notification.mapper.SysNotificationRecipientMapper">
 
-    <select id="selectInboxPage" resultType="com.mtfm.deadman.notification.vo.NotificationInboxRow">
+    <select id="selectInboxPage" resultType="com.mtfm.deadman.notification.models.response.NotificationInboxRow">
         SELECT
             r.id AS recipientId,
             n.id AS notificationId,

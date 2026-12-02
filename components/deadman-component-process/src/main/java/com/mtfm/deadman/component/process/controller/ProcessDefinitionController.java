@@ -74,13 +74,18 @@ public class ProcessDefinitionController {
     /**
      * 流程定义分页列表。
      *
-     * @param query 分页参数
+     * @param query   分页参数
+     * @param status  状态筛选（可逗号分隔：DRAFT / PUBLISHED / DEPRECATED）
+     * @param keyword 标题、定义键或分类关键词
      * @return 分页结果
      */
     @GetMapping
     @PreAuthorize("hasAuthority(T(com.mtfm.deadman.component.process.permission.ProcessPermissions).DEFINITION_READ)")
-    public Result<PageResponse<FlowDefinitionSummaryResponse>> page(@Valid PageParam query) {
-        return Result.ok(processDefinitionService.page(query));
+    public Result<PageResponse<FlowDefinitionSummaryResponse>> page(
+            @Valid PageParam query,
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) String keyword) {
+        return Result.ok(processDefinitionService.page(query, status, keyword));
     }
 
     /**

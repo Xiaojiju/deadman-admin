@@ -44,6 +44,7 @@ deadman:
   component:
     process:
       enabled: true
+      seed-demo-data: false
     client:
       enabled: true
       jwt:

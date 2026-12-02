@@ -177,11 +177,42 @@ public class ProcessDefinitionService {
      * @return 分页结果
      */
     public PageResponse<FlowDefinitionSummaryResponse> page(PageParam query) {
+        return page(query, null, null);
+    }
+
+    /**
+     * 分页列表（可按状态、关键词筛选）。
+     *
+     * @param query   分页参数
+     * @param status  状态，支持逗号分隔（如 {@code DRAFT,PUBLISHED}）
+     * @param keyword 标题 / 定义键 / 分类模糊匹配
+     * @return 分页结果
+     */
+    public PageResponse<FlowDefinitionSummaryResponse> page(PageParam query, String status, String keyword) {
+        LambdaQueryWrapper<FlowDefinition> wrapper = new LambdaQueryWrapper<FlowDefinition>()
+                .orderByDesc(FlowDefinition::getUpdateTime)
+                .orderByDesc(FlowDefinition::getId);
+        if (StringUtils.hasText(status)) {
+            List<String> statuses = java.util.Arrays.stream(status.split(","))
+                    .map(String::trim)
+                    .filter(StringUtils::hasText)
+                    .toList();
+            if (statuses.size() == 1) {
+                wrapper.eq(FlowDefinition::getStatus, statuses.get(0));
+            } else if (!statuses.isEmpty()) {
+                wrapper.in(FlowDefinition::getStatus, statuses);
+            }
+        }
+        if (StringUtils.hasText(keyword)) {
+            String kw = keyword.trim();
+            wrapper.and(w -> w.like(FlowDefinition::getTitle, kw)
+                    .or()
+                    .like(FlowDefinition::getDefKey, kw)
+                    .or()
+                    .like(FlowDefinition::getCategory, kw));
+        }
         Page<FlowDefinition> page = flowDefinitionMapper.selectPage(
-                new Page<>(query.resolvedCurrent(), query.resolvedSize()),
-                new LambdaQueryWrapper<FlowDefinition>()
-                        .orderByDesc(FlowDefinition::getUpdateTime)
-                        .orderByDesc(FlowDefinition::getId));
+                new Page<>(query.resolvedCurrent(), query.resolvedSize()), wrapper);
         List<FlowDefinitionSummaryResponse> records = page.getRecords().stream().map(this::toSummary).toList();
         return PageResponse.of(records, page.getTotal(), query);
     }
