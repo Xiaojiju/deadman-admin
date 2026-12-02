@@ -26,7 +26,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ResultUserProfileVO'
+                $ref: '#/components/schemas/ResultUserProfileResponse'
         '401':
           $ref: '../_shared/components.yaml#/components/responses/Unauthorized'
         '403':
@@ -52,7 +52,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ResultUserProfileVO'
+                $ref: '#/components/schemas/ResultUserProfileResponse'
         '401':
           $ref: '../_shared/components.yaml#/components/responses/Unauthorized'
         '403':
@@ -64,7 +64,7 @@ components:
       $ref: '../_shared/components.yaml#/components/securitySchemes/BearerAuth'
 
   schemas:
-    UserAccountBindingVO:
+    UserAccountBindingResponse:
       type: object
       properties:
         accountType:
@@ -82,7 +82,7 @@ components:
           type: integer
           description: 账号状态 0-禁用 1-正常
 
-    UserProfileVO:
+    UserProfileResponse:
       type: object
       properties:
         userCode:
@@ -101,17 +101,17 @@ components:
           nullable: true
           description: 绑定手机号（PHONE 账号）
         primaryDepartment:
-          $ref: '../deadman-system/UserAdminController.yaml#/components/schemas/OrgRefVO'
+          $ref: '../deadman-system/UserAdminController.yaml#/components/schemas/OrgRefResponse'
           description: 主部门
         departments:
           type: array
           items:
-            $ref: '../deadman-system/UserAdminController.yaml#/components/schemas/OrgRefVO'
+            $ref: '../deadman-system/UserAdminController.yaml#/components/schemas/OrgRefResponse'
           description: 所属部门列表
         positionBindings:
           type: array
           items:
-            $ref: '../deadman-system/UserAdminController.yaml#/components/schemas/UserPositionBindingVO'
+            $ref: '../deadman-system/UserAdminController.yaml#/components/schemas/UserPositionBindingResponse'
           description: 用户在各部门下的职位绑定
         status:
           type: integer
@@ -119,15 +119,15 @@ components:
         accounts:
           type: array
           items:
-            $ref: '#/components/schemas/UserAccountBindingVO'
+            $ref: '#/components/schemas/UserAccountBindingResponse'
         createTime:
           type: string
           format: date-time
 
-    ResultUserProfileVO:
+    ResultUserProfileResponse:
       allOf:
         - $ref: '../_shared/components.yaml#/components/schemas/ResultBase'
         - type: object
           properties:
             data:
-              $ref: '#/components/schemas/UserProfileVO'
+              $ref: '#/components/schemas/UserProfileResponse'

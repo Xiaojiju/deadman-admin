@@ -23,7 +23,7 @@ JWT Claim 约定：
 | `sub` | 用户主键 ID |
 | `jti` | 令牌唯一标识，用于服务端会话校验与轮换 |
 
-**注册不再签发令牌**：注册成功后仅返回 `RegisterResultVO`（`userCode`、`nickname`），须登录后获取双令牌。
+**注册不再签发令牌**：注册成功后仅返回 `RegisterResultResponse`（`userCode`、`nickname`），须登录后获取双令牌。
 
 ---
 
@@ -123,7 +123,7 @@ Refresh Cookie：
 2. 解析 Refresh Token（Cookie → Authorization → Body）
 3. 校验 JWT 签名、realm、tokenType、Redis 会话
 4. 原子轮换 Refresh jti，强制替换 Access 会话 jti
-5. 返回 `Result<AuthTokenVO>` 并写入新 Cookie
+5. 返回 `Result<AuthTokenResponse>` 并写入新 Cookie
 
 相关类：
 
@@ -462,7 +462,7 @@ axios.interceptors.request.use((config) => {
 | `deadman-security/.../token/AbstractJwtAuthTokenIssueProvider.java` | 签发/刷新核心逻辑 |
 | `deadman-security/.../jwt/RealmJwtRefreshTokenStore.java` | Refresh 存储与重用检测 |
 | `deadman-security/.../support/AuthTokenResponseSupport.java` | Cookie 读写与响应封装 |
-| `deadman-security/.../vo/auth/AuthTokenVO.java` | 双令牌响应体 |
+| `deadman-security/.../models/response/auth/AuthTokenResponse.java` | 双令牌响应体 |
 | `deadman-security/.../constants/AdminAuthConstants.java` | 管理端路径与 Cookie 名 |
 | `deadman-component-client/.../constants/ClientAuthConstants.java` | 用户端路径与 Cookie 名 |
 

@@ -4,7 +4,7 @@ import com.mtfm.deadman.common.result.Result;
 import com.mtfm.deadman.security.spi.PendingOAuthBindLoginHandler;
 import com.mtfm.deadman.support.client.wechat.auth.ClientWechatPendingBindAuthenticationToken;
 import com.mtfm.deadman.support.client.wechat.auth.ClientWechatPendingBindPrincipal;
-import com.mtfm.deadman.support.client.wechat.vo.ClientWechatPendingBindVO;
+import com.mtfm.deadman.support.client.wechat.models.response.ClientWechatPendingBindResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -36,7 +36,7 @@ public class ClientWechatPendingBindLoginHandler implements PendingOAuthBindLogi
             throws IOException {
         ClientWechatPendingBindPrincipal principal =
                 ((ClientWechatPendingBindAuthenticationToken) authentication).getPrincipal();
-        ClientWechatPendingBindVO body = new ClientWechatPendingBindVO(principal.bindToken(), principal.expiresIn(), true);
+        ClientWechatPendingBindResponse body = new ClientWechatPendingBindResponse(principal.bindToken(), principal.expiresIn(), true);
 
         response.setStatus(HttpServletResponse.SC_OK);
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());

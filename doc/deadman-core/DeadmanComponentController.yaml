@@ -27,7 +27,7 @@ paths:
 
 components:
   schemas:
-    DeadmanComponentVO:
+    DeadmanComponentResponse:
       type: object
       properties:
         code:
@@ -58,4 +58,4 @@ components:
             data:
               type: array
               items:
-                $ref: '#/components/schemas/DeadmanComponentVO'
+                $ref: '#/components/schemas/DeadmanComponentResponse'

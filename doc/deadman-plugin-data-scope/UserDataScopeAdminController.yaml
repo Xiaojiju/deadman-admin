@@ -36,7 +36,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ResultDataScopeVO'
+                $ref: '#/components/schemas/ResultDataScopeResponse'
         '401':
           $ref: '../_shared/components.yaml#/components/responses/Unauthorized'
         '403':
@@ -69,7 +69,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ResultDataScopeVO'
+                $ref: '#/components/schemas/ResultDataScopeResponse'
         '400':
           description: 参数校验失败（如 CUSTOM 未传部门列表）
           content:
@@ -117,7 +117,7 @@ components:
             format: int64
           description: CUSTOM 范围下的可见部门 ID 列表；其他类型可省略或传空
 
-    DataScopeVO:
+    DataScopeResponse:
       type: object
       description: 用户数据权限配置视图
       properties:
@@ -136,10 +136,10 @@ components:
             format: int64
           description: CUSTOM 可见部门 ID 列表（已排序）
 
-    ResultDataScopeVO:
+    ResultDataScopeResponse:
       allOf:
         - $ref: '../_shared/components.yaml#/components/schemas/ResultBase'
         - type: object
           properties:
             data:
-              $ref: '#/components/schemas/DataScopeVO'
+              $ref: '#/components/schemas/DataScopeResponse'

@@ -22,9 +22,9 @@ import com.mtfm.deadman.plugin.pay.wechat.config.WechatPayProviderBindingPropert
 import com.mtfm.deadman.plugin.pay.wechat.constant.WechatPayChannelParams;
 import com.mtfm.deadman.plugin.pay.wechat.constant.WechatPayProviderIds;
 import com.mtfm.deadman.plugin.pay.wechat.util.WechatPayTradeStateMapper;
-import com.mtfm.deadman.plugin.pay.wechat.vo.WechatJsapiPrepayCommand;
-import com.mtfm.deadman.plugin.pay.wechat.vo.WechatPayNotifyParseResult;
-import com.mtfm.deadman.plugin.pay.wechat.vo.WechatPayRequestPaymentParams;
+import com.mtfm.deadman.plugin.pay.wechat.models.response.WechatJsapiPrepayCommand;
+import com.mtfm.deadman.plugin.pay.wechat.models.response.WechatPayNotifyParseResult;
+import com.mtfm.deadman.plugin.pay.wechat.models.params.WechatPayRequestPaymentParams;
 
 import lombok.RequiredArgsConstructor;
 import com.mtfm.deadman.plugin.pay.support.WechatPayErrorCodes;

@@ -84,7 +84,7 @@ components:
   schemas:
     PageParam:
       type: object
-      description: 统一分页请求（query：current、size）。业务查询 DTO 可继承并追加筛选字段。
+      description: 统一分页请求（query：current、size）。业务查询参数可继承并追加筛选字段。
       properties:
         current:
           type: integer
@@ -100,7 +100,7 @@ components:
           default: 10
           description: 每页条数，最大 100
 
-    PageVO:
+    PageResponse:
       type: object
       description: 统一分页响应
       properties:

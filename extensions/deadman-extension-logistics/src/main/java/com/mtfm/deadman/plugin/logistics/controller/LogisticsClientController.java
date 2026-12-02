@@ -11,7 +11,7 @@ import com.mtfm.deadman.common.auth.AuthRealm;
 import com.mtfm.deadman.common.auth.RequireAuth;
 import com.mtfm.deadman.common.result.Result;
 import com.mtfm.deadman.plugin.logistics.service.LogisticsService;
-import com.mtfm.deadman.plugin.logistics.vo.LogisticsCarrierOptionVO;
+import com.mtfm.deadman.plugin.logistics.models.response.LogisticsCarrierOptionResponse;
 
 import lombok.RequiredArgsConstructor;
 
@@ -33,7 +33,7 @@ public class LogisticsClientController {
      */
     @GetMapping("/carriers")
     @RequireAuth(AuthRealm.CLIENT)
-    public Result<List<LogisticsCarrierOptionVO>> listCarriers(
+    public Result<List<LogisticsCarrierOptionResponse>> listCarriers(
             @RequestParam(value = "providerId", required = false) String providerId) {
         return Result.ok(logisticsService.listCarriers(providerId));
     }

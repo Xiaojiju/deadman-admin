@@ -26,9 +26,9 @@ import com.mtfm.deadman.plugin.file.mapper.FileMetadataMapper;
 import com.mtfm.deadman.plugin.file.spi.FileStorageProvider;
 import com.mtfm.deadman.plugin.file.spi.FileStorageUploadContext;
 import com.mtfm.deadman.plugin.file.spi.StoredFileRef;
-import com.mtfm.deadman.plugin.file.vo.FileAccessUrlVO;
-import com.mtfm.deadman.plugin.file.vo.FileDownloadResource;
-import com.mtfm.deadman.plugin.file.vo.FileMetadataVO;
+import com.mtfm.deadman.plugin.file.models.response.FileAccessUrlResponse;
+import com.mtfm.deadman.plugin.file.models.response.FileDownloadResource;
+import com.mtfm.deadman.plugin.file.models.response.FileMetadataResponse;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -58,7 +58,7 @@ public class FileService {
      * @return 文件元数据
      */
     @Transactional(rollbackFor = Exception.class)
-    public FileMetadataVO upload(MultipartFile file, String bizType, String providerId, Long uploaderUserId) {
+    public FileMetadataResponse upload(MultipartFile file, String bizType, String providerId, Long uploaderUserId) {
         if (file == null || file.isEmpty()) {
             throw new BusinessException(ResultCode.BAD_REQUEST, "上传文件不能为空");
         }
@@ -89,7 +89,7 @@ public class FileService {
      * @return 文件元数据
      */
     @Transactional(rollbackFor = Exception.class)
-    public FileMetadataVO uploadBytes(
+    public FileMetadataResponse uploadBytes(
             byte[] content,
             String originalFilename,
             String contentType,
@@ -116,7 +116,7 @@ public class FileService {
             uploaderUserId);
     }
 
-    private FileMetadataVO storeAndPersist(
+    private FileMetadataResponse storeAndPersist(
             InputStream inputStream,
             String originalFilename,
             String contentType,
@@ -155,7 +155,7 @@ public class FileService {
      * @param fileId 文件主键
      * @return 文件元数据
      */
-    public FileMetadataVO getById(Long fileId) {
+    public FileMetadataResponse getById(Long fileId) {
         return toVo(requireMetadata(fileId));
     }
 
@@ -165,9 +165,9 @@ public class FileService {
      * @param fileId 文件主键
      * @return 访问地址视图
      */
-    public FileAccessUrlVO resolveAccessUrl(Long fileId) {
+    public FileAccessUrlResponse resolveAccessUrl(Long fileId) {
         FileMetadata metadata = requireMetadata(fileId);
-        return new FileAccessUrlVO(metadata.getId(), resolveFreshAccessUrl(metadata), metadata.getProviderId());
+        return new FileAccessUrlResponse(metadata.getId(), resolveFreshAccessUrl(metadata), metadata.getProviderId());
     }
 
     /**
@@ -176,7 +176,7 @@ public class FileService {
      * @param fileIds 文件主键集合
      * @return fileId → 访问地址视图
      */
-    public Map<Long, FileAccessUrlVO> resolveAccessUrlsAsMap(Collection<Long> fileIds) {
+    public Map<Long, FileAccessUrlResponse> resolveAccessUrlsAsMap(Collection<Long> fileIds) {
         if (fileIds == null || fileIds.isEmpty()) {
             return Map.of();
         }
@@ -185,10 +185,10 @@ public class FileService {
             return Map.of();
         }
         List<FileMetadata> rows = fileMetadataMapper.selectByIds(distinctIds);
-        Map<Long, FileAccessUrlVO> result = new java.util.LinkedHashMap<>();
+        Map<Long, FileAccessUrlResponse> result = new java.util.LinkedHashMap<>();
         for (FileMetadata row : rows) {
             result.put(row.getId(),
-                    new FileAccessUrlVO(row.getId(), resolveFreshAccessUrl(row), row.getProviderId()));
+                    new FileAccessUrlResponse(row.getId(), resolveFreshAccessUrl(row), row.getProviderId()));
         }
         return result;
     }
@@ -199,7 +199,7 @@ public class FileService {
      * @param fileIds 文件主键集合
      * @return 访问地址列表
      */
-    public List<FileAccessUrlVO> resolveAccessUrls(Collection<Long> fileIds) {
+    public List<FileAccessUrlResponse> resolveAccessUrls(Collection<Long> fileIds) {
         if (fileIds == null || fileIds.isEmpty()) {
             return List.of();
         }
@@ -212,10 +212,10 @@ public class FileService {
         if (orderedIds.isEmpty()) {
             return List.of();
         }
-        Map<Long, FileAccessUrlVO> found = resolveAccessUrlsAsMap(orderedIds);
-        List<FileAccessUrlVO> result = new ArrayList<>(orderedIds.size());
+        Map<Long, FileAccessUrlResponse> found = resolveAccessUrlsAsMap(orderedIds);
+        List<FileAccessUrlResponse> result = new ArrayList<>(orderedIds.size());
         for (Long fileId : orderedIds) {
-            FileAccessUrlVO url = found.get(fileId);
+            FileAccessUrlResponse url = found.get(fileId);
             if (url == null) {
                 throw new BusinessException(FileErrorCodes.FILE_NOT_FOUND, "文件不存在：" + fileId);
             }
@@ -230,7 +230,7 @@ public class FileService {
      * @param fileIds 文件主键集合
      * @return 元数据列表
      */
-    public List<FileMetadataVO> listByIds(Collection<Long> fileIds) {
+    public List<FileMetadataResponse> listByIds(Collection<Long> fileIds) {
         if (fileIds == null || fileIds.isEmpty()) {
             return List.of();
         }
@@ -243,10 +243,10 @@ public class FileService {
         if (orderedIds.isEmpty()) {
             return List.of();
         }
-        Map<Long, FileMetadataVO> found = findByIdsAsMap(orderedIds);
-        List<FileMetadataVO> result = new ArrayList<>(orderedIds.size());
+        Map<Long, FileMetadataResponse> found = findByIdsAsMap(orderedIds);
+        List<FileMetadataResponse> result = new ArrayList<>(orderedIds.size());
         for (Long fileId : orderedIds) {
-            FileMetadataVO meta = found.get(fileId);
+            FileMetadataResponse meta = found.get(fileId);
             if (meta == null) {
                 throw new BusinessException(FileErrorCodes.FILE_NOT_FOUND, "文件不存在：" + fileId);
             }
@@ -261,7 +261,7 @@ public class FileService {
      * @param fileIds 文件主键集合
      * @return fileId → 元数据
      */
-    public Map<Long, FileMetadataVO> findByIdsAsMap(Collection<Long> fileIds) {
+    public Map<Long, FileMetadataResponse> findByIdsAsMap(Collection<Long> fileIds) {
         if (fileIds == null || fileIds.isEmpty()) {
             return Map.of();
         }
@@ -412,8 +412,8 @@ public class FileService {
                 metadata.getStorageBucket());
     }
 
-    private FileMetadataVO toVo(FileMetadata metadata) {
-        return new FileMetadataVO(
+    private FileMetadataResponse toVo(FileMetadata metadata) {
+        return new FileMetadataResponse(
                 metadata.getId(),
                 metadata.getFileCode(),
                 metadata.getOriginalFilename(),

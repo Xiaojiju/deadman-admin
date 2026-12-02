@@ -48,7 +48,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ResultUserAdminPageVO'
+                $ref: '#/components/schemas/ResultUserAdminPageResponse'
         '401':
           $ref: '../_shared/components.yaml#/components/responses/Unauthorized'
         '403':
@@ -74,7 +74,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ResultUserAdminDetailVO'
+                $ref: '#/components/schemas/ResultUserAdminDetailResponse'
         '401':
           $ref: '../_shared/components.yaml#/components/responses/Unauthorized'
         '403':
@@ -96,7 +96,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ResultUserAdminDetailVO'
+                $ref: '#/components/schemas/ResultUserAdminDetailResponse'
         '401':
           $ref: '../_shared/components.yaml#/components/responses/Unauthorized'
         '403':
@@ -123,7 +123,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ResultUserAdminDetailVO'
+                $ref: '#/components/schemas/ResultUserAdminDetailResponse'
         '401':
           $ref: '../_shared/components.yaml#/components/responses/Unauthorized'
         '403':
@@ -197,7 +197,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ResultUserAdminDetailVO'
+                $ref: '#/components/schemas/ResultUserAdminDetailResponse'
         '401':
           $ref: '../_shared/components.yaml#/components/responses/Unauthorized'
         '403':
@@ -303,15 +303,15 @@ components:
           format: int64
           description: 职位 ID，须归属该部门或为全局职位
 
-    UserPositionBindingVO:
+    UserPositionBindingResponse:
       type: object
       properties:
         department:
-          $ref: '#/components/schemas/OrgRefVO'
+          $ref: '#/components/schemas/OrgRefResponse'
         position:
-          $ref: '#/components/schemas/OrgRefVO'
+          $ref: '#/components/schemas/OrgRefResponse'
 
-    OrgRefVO:
+    OrgRefResponse:
       type: object
       description: 部门或职位简要引用
       properties:
@@ -336,7 +336,7 @@ components:
             type: integer
             format: int64
 
-    UserAdminSummaryVO:
+    UserAdminSummaryResponse:
       type: object
       properties:
         id:
@@ -355,17 +355,17 @@ components:
           type: string
           nullable: true
         primaryDepartment:
-          $ref: '#/components/schemas/OrgRefVO'
+          $ref: '#/components/schemas/OrgRefResponse'
           description: 主部门
         departments:
           type: array
           items:
-            $ref: '#/components/schemas/OrgRefVO'
+            $ref: '#/components/schemas/OrgRefResponse'
           description: 所属部门列表
         positionBindings:
           type: array
           items:
-            $ref: '#/components/schemas/UserPositionBindingVO'
+            $ref: '#/components/schemas/UserPositionBindingResponse'
           description: 职位绑定列表
         status:
           type: integer
@@ -377,9 +377,9 @@ components:
           type: string
           format: date-time
 
-    UserAdminDetailVO:
+    UserAdminDetailResponse:
       allOf:
-        - $ref: '#/components/schemas/UserAdminSummaryVO'
+        - $ref: '#/components/schemas/UserAdminSummaryResponse'
         - type: object
           properties:
             updateTime:
@@ -397,31 +397,31 @@ components:
               type: integer
               description: 0-禁用 1-正常
 
-    UserAdminPageVO:
+    UserAdminPageResponse:
       allOf:
-        - $ref: '../_shared/components.yaml#/components/schemas/PageVO'
+        - $ref: '../_shared/components.yaml#/components/schemas/PageResponse'
         - type: object
           properties:
             records:
               type: array
               items:
-                $ref: '#/components/schemas/UserAdminSummaryVO'
+                $ref: '#/components/schemas/UserAdminSummaryResponse'
 
-    ResultUserAdminPageVO:
+    ResultUserAdminPageResponse:
       allOf:
         - $ref: '../_shared/components.yaml#/components/schemas/ResultBase'
         - type: object
           properties:
             data:
-              $ref: '#/components/schemas/UserAdminPageVO'
+              $ref: '#/components/schemas/UserAdminPageResponse'
 
-    ResultUserAdminDetailVO:
+    ResultUserAdminDetailResponse:
       allOf:
         - $ref: '../_shared/components.yaml#/components/schemas/ResultBase'
         - type: object
           properties:
             data:
-              $ref: '#/components/schemas/UserAdminDetailVO'
+              $ref: '#/components/schemas/UserAdminDetailResponse'
 
     ResultVoid:
       allOf:

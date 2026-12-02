@@ -27,7 +27,7 @@ JWT 刷新与 Cookie 约定详见：[JwtTokenRefresh-Frontend.md](../deadman-sec
 | 接口 | 是否绑定微信 | 是否返回 JWT |
 |------|-------------|-------------|
 | `POST /client/api/auth/register` | 否 | 否（仅 `userCode`、`nickname`） |
-| `POST /client/api/auth/wechat-miniprogram/register` | 是（须 `bindToken`） | **是**（`AuthTokenVO`） |
+| `POST /client/api/auth/wechat-miniprogram/register` | 是（须 `bindToken`） | **是**（`AuthTokenResponse`） |
 
 微信未绑定场景下，请走 **绑定注册** 或 **绑定已有账号**，不要先调普通注册再期望自动关联微信。
 
@@ -65,7 +65,7 @@ axios.defaults.withCredentials = true
 flowchart TD
     A[wx.login 获取 code] --> B[POST login/wechat-miniprogram]
     B --> C{响应类型}
-    C -->|AuthTokenVO| D[保存 accessToken，进入首页]
+    C -->|AuthTokenResponse| D[保存 accessToken，进入首页]
     C -->|needBind + bindToken| E{用户选择}
     E -->|已有账号| F[POST wechat-miniprogram/bind]
     E -->|新用户| G[POST wechat-miniprogram/register]
@@ -103,7 +103,7 @@ Content-Type: application/json
 **情况 A — 已绑定，直接登录成功**
 
 ```typescript
-interface AuthTokenVO {
+interface AuthTokenResponse {
   accessToken: string
   refreshToken: string
   tokenType: 'Bearer'
@@ -121,7 +121,7 @@ sessionStorage.setItem('client_access_token', data.accessToken)
 **情况 B — 未绑定，需绑定或注册**
 
 ```typescript
-interface ClientWechatPendingBindVO {
+interface ClientWechatPendingBindResponse {
   bindToken: string
   expiresIn: number      // 有效秒数，默认 600
   needBind: true
@@ -135,11 +135,11 @@ sessionStorage.setItem('wechat_bind_expire_at', String(Date.now() + data.expires
 判断逻辑示例：
 
 ```typescript
-function isPendingBind(data: any): data is ClientWechatPendingBindVO {
+function isPendingBind(data: any): data is ClientWechatPendingBindResponse {
   return data?.needBind === true && typeof data?.bindToken === 'string'
 }
 
-function isAuthToken(data: any): data is AuthTokenVO {
+function isAuthToken(data: any): data is AuthTokenResponse {
   return typeof data?.accessToken === 'string' && !data?.needBind
 }
 ```
@@ -161,7 +161,7 @@ Content-Type: application/json
 }
 ```
 
-**成功**：响应 `AuthTokenVO`，处理方式同密码登录成功。
+**成功**：响应 `AuthTokenResponse`，处理方式同密码登录成功。
 
 **失败（HTTP 200，业务码非 0）**：
 
@@ -198,7 +198,7 @@ Content-Type: application/json
 | `password` | 是 | 8–64 字符 |
 | `nickname` | 否 | 为空则使用 username |
 
-**成功**：响应 `AuthTokenVO`（**无需**再调普通注册或密码登录）。
+**成功**：响应 `AuthTokenResponse`（**无需**再调普通注册或密码登录）。
 
 **失败**：
 
@@ -273,7 +273,7 @@ function postJson(path: string, body: unknown) {
   }).then(r => r.json())
 }
 
-function saveClientTokens(data: AuthTokenVO) {
+function saveClientTokens(data: AuthTokenResponse) {
   sessionStorage.setItem('client_access_token', data.accessToken)
   sessionStorage.setItem(
     'client_access_expire_at',

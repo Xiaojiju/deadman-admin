@@ -1,7 +1,7 @@
 package com.mtfm.deadman.plugin.wechat.miniprogram.service;
 
 import com.mtfm.deadman.plugin.wechat.miniprogram.client.WechatApiClient;
-import com.mtfm.deadman.plugin.wechat.miniprogram.dto.WechatUnlimitedQrCodeRequest;
+import com.mtfm.deadman.plugin.wechat.miniprogram.models.request.WechatUnlimitedQrCodeRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

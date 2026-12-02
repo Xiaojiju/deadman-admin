@@ -4,7 +4,7 @@ import com.mtfm.deadman.common.exception.BusinessException;
 import com.mtfm.deadman.common.result.ResultCode;
 import com.mtfm.deadman.security.jwt.RefreshTokenCheckResult;
 import com.mtfm.deadman.security.jwt.RealmJwtSupport;
-import com.mtfm.deadman.security.vo.auth.AuthTokenVO;
+import com.mtfm.deadman.security.models.response.auth.AuthTokenResponse;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import org.slf4j.Logger;
@@ -59,7 +59,7 @@ public abstract class AbstractJwtAuthTokenIssueProvider implements AuthTokenIssu
     }
 
     @Override
-    public AuthTokenVO issue(AuthTokenSubject subject) {
+    public AuthTokenResponse issue(AuthTokenSubject subject) {
         String accessJti = newJti();
         String refreshJti = newJti();
         String accessToken = jwtSupport
@@ -70,11 +70,11 @@ public abstract class AbstractJwtAuthTokenIssueProvider implements AuthTokenIssu
                 .createRefreshToken(subject.userId(), subject.userCode(), refreshJti);
         jwtSupport.sessionStore().registerSession(subject.userId(), accessJti);
         jwtSupport.refreshTokenStore().registerRefreshToken(subject.userId(), refreshJti);
-        return buildTokenVO(subject, accessToken, refreshToken);
+        return buildTokenResponse(subject, accessToken, refreshToken);
     }
 
     @Override
-    public AuthTokenVO refresh(String refreshToken) {
+    public AuthTokenResponse refresh(String refreshToken) {
         Claims claims = parseRefreshClaims(refreshToken);
         Long userId = jwtSupport.tokenProvider().getUserId(claims);
         String refreshJti = jwtSupport.tokenProvider().getJti(claims);
@@ -101,7 +101,7 @@ public abstract class AbstractJwtAuthTokenIssueProvider implements AuthTokenIssu
         String newRefreshToken = jwtSupport
                 .tokenProvider()
                 .createRefreshToken(subject.userId(), subject.userCode(), newRefreshJti);
-        return buildTokenVO(subject, accessToken, newRefreshToken);
+        return buildTokenResponse(subject, accessToken, newRefreshToken);
     }
 
     @Override
@@ -133,8 +133,8 @@ public abstract class AbstractJwtAuthTokenIssueProvider implements AuthTokenIssu
         }
     }
 
-    private AuthTokenVO buildTokenVO(AuthTokenSubject subject, String accessToken, String refreshToken) {
-        return AuthTokenVO.builder()
+    private AuthTokenResponse buildTokenResponse(AuthTokenSubject subject, String accessToken, String refreshToken) {
+        return AuthTokenResponse.builder()
                 .accessToken(accessToken)
                 .refreshToken(refreshToken)
                 .tokenType("Bearer")

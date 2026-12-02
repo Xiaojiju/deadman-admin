@@ -26,11 +26,11 @@ import com.mtfm.deadman.plugin.pay.wechat.config.WechatPayProviderBindingPropert
 import com.mtfm.deadman.plugin.pay.wechat.constant.WechatPayChannelParams;
 import com.mtfm.deadman.plugin.pay.wechat.constant.WechatPayProviderIds;
 import com.mtfm.deadman.plugin.pay.wechat.util.WechatPayTradeStateMapper;
-import com.mtfm.deadman.plugin.pay.wechat.vo.WechatEcommerceCombineJsapiPrepayCommand;
-import com.mtfm.deadman.plugin.pay.wechat.vo.WechatEcommerceCombinePrepayResult;
-import com.mtfm.deadman.plugin.pay.wechat.vo.WechatEcommerceCombineSubOrderCommand;
-import com.mtfm.deadman.plugin.pay.wechat.vo.WechatPayNotifyParseResult;
-import com.mtfm.deadman.plugin.pay.wechat.vo.WechatPayRequestPaymentParams;
+import com.mtfm.deadman.plugin.pay.wechat.models.response.WechatEcommerceCombineJsapiPrepayCommand;
+import com.mtfm.deadman.plugin.pay.wechat.models.response.WechatEcommerceCombinePrepayResult;
+import com.mtfm.deadman.plugin.pay.wechat.models.response.WechatEcommerceCombineSubOrderCommand;
+import com.mtfm.deadman.plugin.pay.wechat.models.response.WechatPayNotifyParseResult;
+import com.mtfm.deadman.plugin.pay.wechat.models.params.WechatPayRequestPaymentParams;
 
 import lombok.RequiredArgsConstructor;
 import com.mtfm.deadman.plugin.pay.support.WechatPayErrorCodes;

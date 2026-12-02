@@ -1,7 +1,7 @@
 package com.mtfm.deadman.system.domain.role;
 
 import com.mtfm.deadman.common.spi.UserRoleAssignment;
-import com.mtfm.deadman.system.dto.role.BatchRoleUsersRequest;
+import com.mtfm.deadman.system.models.request.role.BatchRoleUsersRequest;
 import com.mtfm.deadman.system.entity.SysRole;
 
 import java.util.List;

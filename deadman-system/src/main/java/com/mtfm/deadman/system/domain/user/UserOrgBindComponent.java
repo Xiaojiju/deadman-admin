@@ -2,7 +2,7 @@ package com.mtfm.deadman.system.domain.user;
 
 import com.mtfm.deadman.system.domain.department.DepartmentOperations;
 import com.mtfm.deadman.system.domain.position.UserPositionOperations;
-import com.mtfm.deadman.system.dto.org.UserPositionBindingRequest;
+import com.mtfm.deadman.system.models.request.org.UserPositionBindingRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

@@ -1,9 +1,9 @@
 package com.mtfm.deadman.plugin.wechat.miniprogram.spi;
 
-import com.mtfm.deadman.plugin.wechat.miniprogram.dto.WechatFaceVerifyInitiateRequest;
-import com.mtfm.deadman.plugin.wechat.miniprogram.dto.WechatFaceVerifyQueryRequest;
-import com.mtfm.deadman.plugin.wechat.miniprogram.vo.WechatFaceVerifyInitiateVO;
-import com.mtfm.deadman.plugin.wechat.miniprogram.vo.WechatFaceVerifyQueryVO;
+import com.mtfm.deadman.plugin.wechat.miniprogram.models.request.WechatFaceVerifyInitiateRequest;
+import com.mtfm.deadman.plugin.wechat.miniprogram.models.request.WechatFaceVerifyQueryRequest;
+import com.mtfm.deadman.plugin.wechat.miniprogram.models.response.WechatFaceVerifyInitiateResponse;
+import com.mtfm.deadman.plugin.wechat.miniprogram.models.response.WechatFaceVerifyQueryResponse;
 
 /**
  * 微信人脸核身 SPI，各用户体系模块实现后将核身能力桥接到本体系账号。
@@ -24,7 +24,7 @@ public interface WechatFaceVerifyHandler {
      * @param request 发起请求
      * @return verifyId 及业务流水号
      */
-    WechatFaceVerifyInitiateVO initiateVerify(Long userId, WechatFaceVerifyInitiateRequest request);
+    WechatFaceVerifyInitiateResponse initiateVerify(Long userId, WechatFaceVerifyInitiateRequest request);
 
     /**
      * 查询人脸核身结果。
@@ -33,5 +33,5 @@ public interface WechatFaceVerifyHandler {
      * @param request 查询请求
      * @return 核身结果
      */
-    WechatFaceVerifyQueryVO queryVerifyResult(Long userId, WechatFaceVerifyQueryRequest request);
+    WechatFaceVerifyQueryResponse queryVerifyResult(Long userId, WechatFaceVerifyQueryRequest request);
 }

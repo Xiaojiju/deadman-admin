@@ -79,7 +79,7 @@ flowchart TD
     C --> D[微信重定向 callback?code&state]
     D --> E[POST login/wechat-web]
     E --> F{响应}
-    F -->|AuthTokenVO| G[存 token，进首页]
+    F -->|AuthTokenResponse| G[存 token，进首页]
     F -->|needBind| H{用户选择}
     H -->|老用户| I[POST wechat-web/bind]
     H -->|新用户| J[POST wechat-web/register]
@@ -100,7 +100,7 @@ interface Result<T> {
 }
 
 /** initiate 响应：WechatWebLoginInitiateResult */
-interface WechatWebInitiateVO {
+interface WechatWebInitiateResponse {
   loginKind: 'wechat-web'
   authorizeUrl: string
   state: string
@@ -108,22 +108,22 @@ interface WechatWebInitiateVO {
 }
 
 /** 登录成功 */
-interface AuthTokenVO {
+interface AuthTokenResponse {
   accessToken: string
   tokenType: 'Bearer'
   expiresIn: number
 }
 
 /** 待绑定 */
-interface WechatPendingBindVO {
+interface WechatPendingBindResponse {
   bindToken: string
   expiresIn: number
   needBind: true
 }
 
-type WechatWebLoginResult = AuthTokenVO | WechatPendingBindVO
+type WechatWebLoginResult = AuthTokenResponse | WechatPendingBindResponse
 
-function isPendingBind(data: WechatWebLoginResult): data is WechatPendingBindVO {
+function isPendingBind(data: WechatWebLoginResult): data is WechatPendingBindResponse {
   return 'needBind' in data && data.needBind === true
 }
 ```
@@ -247,7 +247,7 @@ Content-Type: application/json
 }
 ```
 
-成功均返回 `AuthTokenVO`。
+成功均返回 `AuthTokenResponse`。
 
 ---
 
@@ -352,7 +352,7 @@ export async function fetchWechatWebInitiate() {
   const res = await fetch(`${PLUGIN_LOGIN}/wechat-web/initiate`)
   const json = await res.json()
   if (json.code !== 0) throw new Error(json.message)
-  return json.data as WechatWebInitiateVO
+  return json.data as WechatWebInitiateResponse
 }
 
 export async function loginByWechatWeb(code: string, state: string) {

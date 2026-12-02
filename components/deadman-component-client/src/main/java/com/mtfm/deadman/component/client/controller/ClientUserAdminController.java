@@ -1,11 +1,11 @@
 package com.mtfm.deadman.component.client.controller;
 
-import com.mtfm.deadman.common.page.PageVO;
+import com.mtfm.deadman.common.page.PageResponse;
 import com.mtfm.deadman.common.result.Result;
-import com.mtfm.deadman.component.client.dto.ClientUserAdminPageQuery;
+import com.mtfm.deadman.component.client.models.params.ClientUserAdminPageQuery;
 import com.mtfm.deadman.component.client.service.ClientUserAdminService;
-import com.mtfm.deadman.component.client.vo.ClientUserAdminDetailVO;
-import com.mtfm.deadman.component.client.vo.ClientUserAdminSummaryVO;
+import com.mtfm.deadman.component.client.models.response.ClientUserAdminDetailResponse;
+import com.mtfm.deadman.component.client.models.response.ClientUserAdminSummaryResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -34,7 +34,7 @@ public class ClientUserAdminController {
      */
     @GetMapping
     @PreAuthorize("hasAuthority(T(com.mtfm.deadman.component.client.permission.ClientPermissions).LIST_READ)")
-    public Result<PageVO<ClientUserAdminSummaryVO>> page(@Valid ClientUserAdminPageQuery query) {
+    public Result<PageResponse<ClientUserAdminSummaryResponse>> page(@Valid ClientUserAdminPageQuery query) {
         return Result.ok(clientUserAdminService.pageUsers(query));
     }
 
@@ -46,7 +46,7 @@ public class ClientUserAdminController {
      */
     @GetMapping("/{userId}")
     @PreAuthorize("hasAuthority(T(com.mtfm.deadman.component.client.permission.ClientPermissions).LIST_READ)")
-    public Result<ClientUserAdminDetailVO> detail(@PathVariable Long userId) {
+    public Result<ClientUserAdminDetailResponse> detail(@PathVariable Long userId) {
         return Result.ok(clientUserAdminService.getUserDetail(userId));
     }
 
@@ -58,7 +58,7 @@ public class ClientUserAdminController {
      */
     @PutMapping("/{userId}/disable")
     @PreAuthorize("hasAuthority(T(com.mtfm.deadman.component.client.permission.ClientPermissions).UPDATE)")
-    public Result<ClientUserAdminDetailVO> disable(@PathVariable Long userId) {
+    public Result<ClientUserAdminDetailResponse> disable(@PathVariable Long userId) {
         return Result.ok(clientUserAdminService.disableUser(userId));
     }
 

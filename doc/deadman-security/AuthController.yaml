@@ -28,7 +28,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ResultAuthTokenVO'
+                $ref: '#/components/schemas/ResultAuthTokenResponse'
 
   /api/auth/login:
     post:
@@ -48,7 +48,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ResultAuthTokenVO'
+                $ref: '#/components/schemas/ResultAuthTokenResponse'
 
   /api/auth/permissions:
     get:
@@ -64,7 +64,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ResultUserAuthorityVO'
+                $ref: '#/components/schemas/ResultUserAuthorityResponse'
         '401':
           $ref: '../_shared/components.yaml#/components/responses/Unauthorized'
         '403':
@@ -138,7 +138,7 @@ components:
           minLength: 8
           maxLength: 128
 
-    AuthTokenVO:
+    AuthTokenResponse:
       type: object
       properties:
         accessToken:
@@ -154,7 +154,7 @@ components:
         nickname:
           type: string
 
-    UserAuthorityVO:
+    UserAuthorityResponse:
       type: object
       properties:
         roleCodes:
@@ -168,21 +168,21 @@ components:
         superAdmin:
           type: boolean
 
-    ResultAuthTokenVO:
+    ResultAuthTokenResponse:
       allOf:
         - $ref: '../_shared/components.yaml#/components/schemas/ResultBase'
         - type: object
           properties:
             data:
-              $ref: '#/components/schemas/AuthTokenVO'
+              $ref: '#/components/schemas/AuthTokenResponse'
 
-    ResultUserAuthorityVO:
+    ResultUserAuthorityResponse:
       allOf:
         - $ref: '../_shared/components.yaml#/components/schemas/ResultBase'
         - type: object
           properties:
             data:
-              $ref: '#/components/schemas/UserAuthorityVO'
+              $ref: '#/components/schemas/UserAuthorityResponse'
 
     ResultVoid:
       allOf:

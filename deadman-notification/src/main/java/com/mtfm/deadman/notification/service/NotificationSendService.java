@@ -3,21 +3,21 @@ package com.mtfm.deadman.notification.service;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mtfm.deadman.common.exception.BusinessException;
-import com.mtfm.deadman.common.page.PageVO;
+import com.mtfm.deadman.common.page.PageResponse;
 import com.mtfm.deadman.common.result.ResultCode;
-import com.mtfm.deadman.notification.dto.NotificationDraftPageQuery;
-import com.mtfm.deadman.notification.dto.NotificationSentPageQuery;
-import com.mtfm.deadman.notification.dto.SaveNotificationDraftRequest;
-import com.mtfm.deadman.notification.dto.SendNotificationRequest;
+import com.mtfm.deadman.notification.models.params.NotificationDraftPageQuery;
+import com.mtfm.deadman.notification.models.params.NotificationSentPageQuery;
+import com.mtfm.deadman.notification.models.request.SaveNotificationDraftRequest;
+import com.mtfm.deadman.notification.models.request.SendNotificationRequest;
 import com.mtfm.deadman.notification.entity.SysNotification;
 import com.mtfm.deadman.notification.entity.SysNotificationRecipient;
 import com.mtfm.deadman.notification.enums.NotificationReadStatus;
 import com.mtfm.deadman.notification.enums.NotificationStatus;
 import com.mtfm.deadman.notification.mapper.SysNotificationMapper;
-import com.mtfm.deadman.notification.vo.NotificationDraftVO;
-import com.mtfm.deadman.notification.vo.NotificationSendResultVO;
-import com.mtfm.deadman.notification.vo.NotificationSentStatsVO;
-import com.mtfm.deadman.notification.vo.NotificationSentVO;
+import com.mtfm.deadman.notification.models.response.NotificationDraftResponse;
+import com.mtfm.deadman.notification.models.response.NotificationSendResultResponse;
+import com.mtfm.deadman.notification.models.response.NotificationSentStatsResponse;
+import com.mtfm.deadman.notification.models.response.NotificationSentResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -51,7 +51,7 @@ public class NotificationSendService {
      * 发送站内信：持久化后推送 WebSocket。
      */
     @Transactional(rollbackFor = Exception.class)
-    public NotificationSendResultVO send(Long senderUserId, SendNotificationRequest request) {
+    public NotificationSendResultResponse send(Long senderUserId, SendNotificationRequest request) {
         return deliver(senderUserId, null, request);
     }
 
@@ -59,7 +59,7 @@ public class NotificationSendService {
      * 将草稿转为正式发送。
      */
     @Transactional(rollbackFor = Exception.class)
-    public NotificationSendResultVO sendDraft(Long senderUserId, Long draftId, SendNotificationRequest request) {
+    public NotificationSendResultResponse sendDraft(Long senderUserId, Long draftId, SendNotificationRequest request) {
         return deliver(senderUserId, draftId, request);
     }
 
@@ -67,27 +67,27 @@ public class NotificationSendService {
      * 新建草稿（不投递收件人）。
      */
     @Transactional(rollbackFor = Exception.class)
-    public NotificationDraftVO createDraft(Long senderUserId, SaveNotificationDraftRequest request) {
+    public NotificationDraftResponse createDraft(Long senderUserId, SaveNotificationDraftRequest request) {
         SysNotification notification = buildDraftEntity(senderUserId, request);
         sysNotificationMapper.insert(notification);
-        return toDraftVO(notification);
+        return toDraftResponse(notification);
     }
 
     /**
      * 更新本人草稿。
      */
     @Transactional(rollbackFor = Exception.class)
-    public NotificationDraftVO updateDraft(Long senderUserId, Long draftId, SaveNotificationDraftRequest request) {
+    public NotificationDraftResponse updateDraft(Long senderUserId, Long draftId, SaveNotificationDraftRequest request) {
         SysNotification notification = requireOwnDraft(senderUserId, draftId);
         applyDraftFields(notification, request);
         sysNotificationMapper.updateById(notification);
-        return toDraftVO(sysNotificationMapper.selectById(notification.getId()));
+        return toDraftResponse(sysNotificationMapper.selectById(notification.getId()));
     }
 
     /**
      * 分页查询本人草稿。
      */
-    public PageVO<NotificationDraftVO> pageDrafts(Long senderUserId, NotificationDraftPageQuery query) {
+    public PageResponse<NotificationDraftResponse> pageDrafts(Long senderUserId, NotificationDraftPageQuery query) {
         LambdaQueryWrapper<SysNotification> wrapper = new LambdaQueryWrapper<SysNotification>()
                 .eq(SysNotification::getSenderUserId, senderUserId)
                 .eq(SysNotification::getStatus, NotificationStatus.DRAFT.getValue())
@@ -97,15 +97,15 @@ public class NotificationSendService {
         }
         Page<SysNotification> page = sysNotificationMapper.selectPage(
                 new Page<>(query.resolvedCurrent(), query.resolvedSize()), wrapper);
-        List<NotificationDraftVO> records = page.getRecords().stream().map(this::toDraftVO).toList();
-        return PageVO.of(records, page.getTotal(), query);
+        List<NotificationDraftResponse> records = page.getRecords().stream().map(this::toDraftResponse).toList();
+        return PageResponse.of(records, page.getTotal(), query);
     }
 
     /**
      * 草稿详情（本人）。
      */
-    public NotificationDraftVO getDraft(Long senderUserId, Long draftId) {
-        return toDraftVO(requireOwnDraft(senderUserId, draftId));
+    public NotificationDraftResponse getDraft(Long senderUserId, Long draftId) {
+        return toDraftResponse(requireOwnDraft(senderUserId, draftId));
     }
 
     /**
@@ -120,7 +120,7 @@ public class NotificationSendService {
     /**
      * 分页查询已发送通知（不含草稿）。
      */
-    public PageVO<NotificationSentVO> pageSent(NotificationSentPageQuery query) {
+    public PageResponse<NotificationSentResponse> pageSent(NotificationSentPageQuery query) {
         LambdaQueryWrapper<SysNotification> wrapper = new LambdaQueryWrapper<SysNotification>()
                 .and(w -> w.eq(SysNotification::getStatus, NotificationStatus.SENT.getValue())
                         .or()
@@ -142,16 +142,16 @@ public class NotificationSendService {
         Page<SysNotification> page = sysNotificationMapper.selectPage(
                 new Page<>(query.resolvedCurrent(), query.resolvedSize()), wrapper);
         Map<Long, ReceiptStats> receipts = loadReceiptStats(page.getRecords());
-        List<NotificationSentVO> records = page.getRecords().stream()
-                .map(item -> toSentVO(item, receipts.getOrDefault(item.getId(), ReceiptStats.EMPTY)))
+        List<NotificationSentResponse> records = page.getRecords().stream()
+                .map(item -> toSentResponse(item, receipts.getOrDefault(item.getId(), ReceiptStats.EMPTY)))
                 .toList();
-        return PageVO.of(records, page.getTotal(), query);
+        return PageResponse.of(records, page.getTotal(), query);
     }
 
     /**
      * 已发送汇总指标（不含草稿）。
      */
-    public NotificationSentStatsVO stats() {
+    public NotificationSentStatsResponse stats() {
         List<SysNotification> all = sysNotificationMapper.selectList(
                 new LambdaQueryWrapper<SysNotification>()
                         .and(w -> w.eq(SysNotification::getStatus, NotificationStatus.SENT.getValue())
@@ -162,16 +162,16 @@ public class NotificationSendService {
                 .mapToLong(item -> item.getRecipientCount() == null ? 0 : item.getRecipientCount())
                 .sum();
         if (coverageCount <= 0) {
-            return new NotificationSentStatsVO(sentCount, 0L, null, null);
+            return new NotificationSentStatsResponse(sentCount, 0L, null, null);
         }
         Map<Long, ReceiptStats> receipts = loadReceiptStats(all);
         long readWithin24h = all.stream()
                 .mapToLong(item -> receipts.getOrDefault(item.getId(), ReceiptStats.EMPTY).readWithin24hCount())
                 .sum();
-        return new NotificationSentStatsVO(sentCount, coverageCount, 1.0d, rate(readWithin24h, coverageCount));
+        return new NotificationSentStatsResponse(sentCount, coverageCount, 1.0d, rate(readWithin24h, coverageCount));
     }
 
-    private NotificationSendResultVO deliver(
+    private NotificationSendResultResponse deliver(
             Long senderUserId, Long draftId, SendNotificationRequest request) {
         Set<Long> userIds = targetResolver.resolveUserIds(request);
 
@@ -211,7 +211,7 @@ public class NotificationSendService {
         recipientService.saveBatch(recipients, RECIPIENT_BATCH_SIZE);
 
         pushService.push(notification, userIds);
-        return new NotificationSendResultVO(notification.getId(), userIds.size());
+        return new NotificationSendResultResponse(notification.getId(), userIds.size());
     }
 
     private SysNotification buildDraftEntity(Long senderUserId, SaveNotificationDraftRequest request) {
@@ -271,8 +271,8 @@ public class NotificationSendService {
         }
     }
 
-    private NotificationDraftVO toDraftVO(SysNotification item) {
-        return new NotificationDraftVO(
+    private NotificationDraftResponse toDraftResponse(SysNotification item) {
+        return new NotificationDraftResponse(
                 item.getId(),
                 item.getTitle(),
                 item.getContent(),
@@ -287,9 +287,9 @@ public class NotificationSendService {
                 item.getUpdateTime());
     }
 
-    private NotificationSentVO toSentVO(SysNotification item, ReceiptStats stats) {
+    private NotificationSentResponse toSentResponse(SysNotification item, ReceiptStats stats) {
         int delivered = item.getRecipientCount() == null ? 0 : item.getRecipientCount();
-        return new NotificationSentVO(
+        return new NotificationSentResponse(
                 item.getId(),
                 item.getTitle(),
                 item.getContent(),

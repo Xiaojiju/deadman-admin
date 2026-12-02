@@ -6,9 +6,9 @@ import com.mtfm.deadman.common.exception.BusinessException;
 import com.mtfm.deadman.common.result.ResultCode;
 import com.mtfm.deadman.system.domain.department.DepartmentOperations;
 import com.mtfm.deadman.system.domain.department.DepartmentValidator;
-import com.mtfm.deadman.system.dto.org.PositionAssignmentItem;
-import com.mtfm.deadman.system.dto.org.ReplacePositionUsersRequest;
-import com.mtfm.deadman.system.dto.org.UserPositionBindingRequest;
+import com.mtfm.deadman.system.models.request.org.PositionAssignmentItem;
+import com.mtfm.deadman.system.models.request.org.ReplacePositionUsersRequest;
+import com.mtfm.deadman.system.models.request.org.UserPositionBindingRequest;
 import com.mtfm.deadman.system.entity.SysPosition;
 import com.mtfm.deadman.system.entity.SysUserPosition;
 import com.mtfm.deadman.system.entity.UserBase;
@@ -17,9 +17,9 @@ import com.mtfm.deadman.system.mapper.SysUserPositionMapper;
 import com.mtfm.deadman.system.service.AdminChangeLog;
 import com.mtfm.deadman.system.service.SysPositionService;
 import com.mtfm.deadman.system.service.UserBaseService;
-import com.mtfm.deadman.system.vo.org.OrgRefVO;
-import com.mtfm.deadman.system.vo.org.PositionAssignmentVO;
-import com.mtfm.deadman.system.vo.org.UserPositionBindingVO;
+import com.mtfm.deadman.system.models.response.org.OrgRefResponse;
+import com.mtfm.deadman.system.models.response.org.PositionAssignmentResponse;
+import com.mtfm.deadman.system.models.response.org.UserPositionBindingResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -89,7 +89,7 @@ public class UserPositionOperations {
      * @param userId 用户 ID
      * @return 职位绑定展示列表
      */
-    public List<UserPositionBindingVO> loadPositionBindingsByUserId(Long userId) {
+    public List<UserPositionBindingResponse> loadPositionBindingsByUserId(Long userId) {
         if (userId == null) {
             return List.of();
         }
@@ -105,14 +105,14 @@ public class UserPositionOperations {
      * @param userIds 用户 ID 列表
      * @return 用户 ID 到职位绑定列表的映射
      */
-    public Map<Long, List<UserPositionBindingVO>> loadPositionBindingsByUserIds(List<Long> userIds) {
+    public Map<Long, List<UserPositionBindingResponse>> loadPositionBindingsByUserIds(List<Long> userIds) {
         if (CollectionUtils.isEmpty(userIds)) {
             return Collections.emptyMap();
         }
         List<SysUserPosition> bindings = sysUserPositionMapper.selectList(new LambdaQueryWrapper<SysUserPosition>()
                 .in(SysUserPosition::getUserId, userIds)
                 .orderByAsc(SysUserPosition::getCreateTime));
-        Map<Long, List<UserPositionBindingVO>> result = new HashMap<>();
+        Map<Long, List<UserPositionBindingResponse>> result = new HashMap<>();
         Map<Long, List<SysUserPosition>> grouped = bindings.stream()
                 .collect(Collectors.groupingBy(SysUserPosition::getUserId));
         for (Map.Entry<Long, List<SysUserPosition>> entry : grouped.entrySet()) {
@@ -152,7 +152,7 @@ public class UserPositionOperations {
      * @return 用户 ID 列表
      */
     public List<Long> listUsers(Long positionId) {
-        return listAssignments(positionId).stream().map(PositionAssignmentVO::userId).toList();
+        return listAssignments(positionId).stream().map(PositionAssignmentResponse::userId).toList();
     }
 
     /**
@@ -177,10 +177,10 @@ public class UserPositionOperations {
         for (SysUserPosition binding : bindings) {
             primaryPositionIds.putIfAbsent(binding.getUserId(), binding.getPositionId());
         }
-        Map<Long, OrgRefVO> positionRefs = loadPositionRefs(List.copyOf(new HashSet<>(primaryPositionIds.values())));
+        Map<Long, OrgRefResponse> positionRefs = loadPositionRefs(List.copyOf(new HashSet<>(primaryPositionIds.values())));
         Map<Long, String> result = new HashMap<>();
         for (Map.Entry<Long, Long> entry : primaryPositionIds.entrySet()) {
-            OrgRefVO ref = positionRefs.get(entry.getValue());
+            OrgRefResponse ref = positionRefs.get(entry.getValue());
             if (ref != null) {
                 result.put(entry.getKey(), ref.name());
             }
@@ -194,7 +194,7 @@ public class UserPositionOperations {
      * @param positionId 职位 ID
      * @return 分配明细列表
      */
-    public List<PositionAssignmentVO> listAssignments(Long positionId) {
+    public List<PositionAssignmentResponse> listAssignments(Long positionId) {
         sysPositionService.requireById(positionId);
         List<SysUserPosition> links = sysUserPositionMapper.selectList(new LambdaQueryWrapper<SysUserPosition>()
                 .eq(SysUserPosition::getPositionId, positionId)
@@ -211,15 +211,15 @@ public class UserPositionOperations {
         List<Long> userIds = List.copyOf(uniqueByUser.keySet());
         Map<Long, UserBase> users = userBaseService.listByIds(userIds).stream()
                 .collect(Collectors.toMap(UserBase::getId, user -> user, (a, b) -> a));
-        Map<Long, OrgRefVO> primaryDepts = departmentOperations.loadPrimaryDepartmentRefsByUserIds(userIds);
-        List<PositionAssignmentVO> result = new ArrayList<>(uniqueByUser.size());
+        Map<Long, OrgRefResponse> primaryDepts = departmentOperations.loadPrimaryDepartmentRefsByUserIds(userIds);
+        List<PositionAssignmentResponse> result = new ArrayList<>(uniqueByUser.size());
         for (SysUserPosition link : uniqueByUser.values()) {
             UserBase user = users.get(link.getUserId());
             if (user == null) {
                 continue;
             }
-            OrgRefVO primary = primaryDepts.get(user.getId());
-            result.add(new PositionAssignmentVO(
+            OrgRefResponse primary = primaryDepts.get(user.getId());
+            result.add(new PositionAssignmentResponse(
                     user.getId(),
                     user.getUserCode(),
                     user.getNickname(),
@@ -403,23 +403,23 @@ public class UserPositionOperations {
         return result;
     }
 
-    private List<UserPositionBindingVO> toBindingVOs(List<SysUserPosition> bindings) {
+    private List<UserPositionBindingResponse> toBindingVOs(List<SysUserPosition> bindings) {
         if (bindings == null || bindings.isEmpty()) {
             return List.of();
         }
         List<Long> deptIds = bindings.stream().map(SysUserPosition::getDepartmentId).filter(Objects::nonNull).distinct()
                 .toList();
         List<Long> positionIds = bindings.stream().map(SysUserPosition::getPositionId).distinct().toList();
-        Map<Long, OrgRefVO> deptRefs = departmentOperations.loadDepartmentRefs(deptIds);
-        Map<Long, OrgRefVO> positionRefs = loadPositionRefs(positionIds);
+        Map<Long, OrgRefResponse> deptRefs = departmentOperations.loadDepartmentRefs(deptIds);
+        Map<Long, OrgRefResponse> positionRefs = loadPositionRefs(positionIds);
         return bindings.stream()
-                .map(binding -> new UserPositionBindingVO(
+                .map(binding -> new UserPositionBindingResponse(
                         deptRefs.get(binding.getDepartmentId()), positionRefs.get(binding.getPositionId())))
-                .filter(vo -> vo.position() != null)
+                .filter(bindingResponse -> bindingResponse.position() != null)
                 .toList();
     }
 
-    private Map<Long, OrgRefVO> loadPositionRefs(List<Long> positionIds) {
+    private Map<Long, OrgRefResponse> loadPositionRefs(List<Long> positionIds) {
         if (positionIds == null || positionIds.isEmpty()) {
             return Collections.emptyMap();
         }
@@ -430,7 +430,7 @@ public class UserPositionOperations {
         return sysPositionService.listByIds(ids).stream()
                 .collect(Collectors.toMap(
                         SysPosition::getId,
-                        position -> new OrgRefVO(
+                        position -> new OrgRefResponse(
                                 position.getId(), position.getPositionCode(), position.getPositionName())));
     }
 }

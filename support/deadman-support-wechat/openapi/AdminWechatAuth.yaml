@@ -54,14 +54,14 @@ paths:
         '200':
           description: |
             成功。`data` 形态取决于是否已绑定：
-            - 已绑定 → `AuthTokenVO`（含 accessToken）
-            - 未绑定 → `AdminWechatPendingBindVO`（含 bindToken）
+            - 已绑定 → `AuthTokenResponse`（含 accessToken）
+            - 未绑定 → `AdminWechatPendingBindResponse`（含 bindToken）
           content:
             application/json:
               schema:
                 oneOf:
-                  - $ref: '#/components/schemas/ResultAuthTokenVO'
-                  - $ref: '#/components/schemas/ResultAdminWechatPendingBindVO'
+                  - $ref: '#/components/schemas/ResultAuthTokenResponse'
+                  - $ref: '#/components/schemas/ResultAdminWechatPendingBindResponse'
               examples:
                 alreadyBound:
                   summary: openid 已绑定，直接登录
@@ -135,7 +135,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ResultAuthTokenVO'
+                $ref: '#/components/schemas/ResultAuthTokenResponse'
               examples:
                 success:
                   summary: 绑定成功
@@ -196,7 +196,7 @@ components:
           format: password
           description: 管理端密码
 
-    AuthTokenVO:
+    AuthTokenResponse:
       type: object
       description: 管理端 JWT，与 POST /api/auth/login 响应一致
       properties:
@@ -217,7 +217,7 @@ components:
           type: string
           description: 用户昵称
 
-    AdminWechatPendingBindVO:
+    AdminWechatPendingBindResponse:
       type: object
       description: openid 未绑定时返回，需继续调用绑定接口
       properties:
@@ -233,18 +233,18 @@ components:
           description: 是否需要进一步绑定，固定为 true
           example: true
 
-    ResultAuthTokenVO:
+    ResultAuthTokenResponse:
       allOf:
         - $ref: '../../../doc/_shared/components.yaml#/components/schemas/ResultBase'
         - type: object
           properties:
             data:
-              $ref: '#/components/schemas/AuthTokenVO'
+              $ref: '#/components/schemas/AuthTokenResponse'
 
-    ResultAdminWechatPendingBindVO:
+    ResultAdminWechatPendingBindResponse:
       allOf:
         - $ref: '../../../doc/_shared/components.yaml#/components/schemas/ResultBase'
         - type: object
           properties:
             data:
-              $ref: '#/components/schemas/AdminWechatPendingBindVO'
+              $ref: '#/components/schemas/AdminWechatPendingBindResponse'

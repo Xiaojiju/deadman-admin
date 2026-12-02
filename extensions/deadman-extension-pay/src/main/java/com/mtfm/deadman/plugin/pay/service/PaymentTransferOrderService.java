@@ -18,7 +18,7 @@ import com.mtfm.deadman.common.result.ResultCode;
 import com.mtfm.deadman.plugin.pay.constant.PlatformFundBizScene;
 import com.mtfm.deadman.plugin.pay.constant.TransferBatchStatus;
 import com.mtfm.deadman.plugin.pay.constant.TransferBillStatus;
-import com.mtfm.deadman.plugin.pay.dto.transfer.TransferBatchPageQuery;
+import com.mtfm.deadman.plugin.pay.models.params.transfer.TransferBatchPageQuery;
 import com.mtfm.deadman.plugin.pay.entity.PaymentTransferBatch;
 import com.mtfm.deadman.plugin.pay.entity.PaymentTransferBill;
 import com.mtfm.deadman.plugin.pay.entity.PaymentTransferQuota;

@@ -3,7 +3,7 @@ package com.mtfm.deadman.plugin.wechat.miniprogram.service;
 import com.mtfm.deadman.plugin.wechat.miniprogram.client.WechatApiClient;
 import com.mtfm.deadman.plugin.wechat.miniprogram.client.WechatGetVerifyIdResult;
 import com.mtfm.deadman.plugin.wechat.miniprogram.client.WechatQueryVerifyInfoResult;
-import com.mtfm.deadman.plugin.wechat.miniprogram.dto.WechatFaceCertInfo;
+import com.mtfm.deadman.plugin.wechat.miniprogram.models.request.WechatFaceCertInfo;
 import com.mtfm.deadman.plugin.wechat.miniprogram.support.WechatFaceCertHashSupport;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

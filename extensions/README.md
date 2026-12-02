@@ -16,7 +16,8 @@
 | 模块 | 配置前缀 | 说明 |
 |------|----------|------|
 | [deadman-extension-pay](deadman-extension-pay/) | `deadman.plugin.pay` | 支付 SPI、`PayService`、统一订单表 |
-| [deadman-extension-flow-logic](deadman-extension-flow-logic/) | —（纯库） | 串行流程引擎（FilterChain 节点编排） |
+| [deadman-extension-flow-logic](deadman-extension-flow-logic/) | —（纯库） | 进程内节点编排（FilterChain，无持久化） |
+| [deadman-extension-workflow](deadman-extension-workflow/) | `deadman.plugin.workflow` | 持久化审批流程引擎内核（定义/实例/任务、DSL；无 REST） |
 | [deadman-extension-file](deadman-extension-file/) | `deadman.plugin.file` | 文件 SPI、`FileService`、元数据表与 REST API |
 | [deadman-extension-crypto](deadman-extension-crypto/) | `deadman.plugin.crypto` | 加解密门面、对称信封策略、默认/模块双密钥 |
 | [deadman-extension-logistics](deadman-extension-logistics/) | `deadman.plugin.logistics` | 物流 SPI、`LogisticsService`、快递轨迹 REST API |

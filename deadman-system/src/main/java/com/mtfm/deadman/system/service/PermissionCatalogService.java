@@ -4,12 +4,12 @@ import com.mtfm.deadman.common.exception.BusinessException;
 import com.mtfm.deadman.common.result.ResultCode;
 import com.mtfm.deadman.common.permission.PermissionGroupDescriptor;
 import com.mtfm.deadman.common.spi.PermissionCatalog;
-import com.mtfm.deadman.system.dto.permission.UpdatePermissionGroupMetaRequest;
+import com.mtfm.deadman.system.models.request.permission.UpdatePermissionGroupMetaRequest;
 import com.mtfm.deadman.system.entity.SysPermissionGroupMeta;
 import com.mtfm.deadman.system.support.SystemErrorCodes;
 import com.mtfm.deadman.system.support.SystemMessages;
-import com.mtfm.deadman.system.vo.permission.PermissionGroupVO;
-import com.mtfm.deadman.system.vo.permission.PermissionItemVO;
+import com.mtfm.deadman.system.models.response.permission.PermissionGroupResponse;
+import com.mtfm.deadman.system.models.response.permission.PermissionItemResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -40,11 +40,11 @@ public class PermissionCatalogService {
      *
      * @return 全部权限组，按排序号、注册顺序排列
      */
-    public List<PermissionGroupVO> listAllGroups() {
+    public List<PermissionGroupResponse> listAllGroups() {
         Map<String, SysPermissionGroupMeta> metas = permissionGroupMetaService.list().stream()
                 .collect(Collectors.toMap(SysPermissionGroupMeta::getGroupCode, Function.identity(), (left, right) -> left));
         List<PermissionGroupDescriptor> registered = permissionCatalog.listPermissionGroups();
-        List<PermissionGroupVO> groups = new ArrayList<>(registered.size());
+        List<PermissionGroupResponse> groups = new ArrayList<>(registered.size());
         List<Integer> sortOrders = new ArrayList<>(registered.size());
         for (PermissionGroupDescriptor group : registered) {
             SysPermissionGroupMeta meta = metas.get(group.code());
@@ -66,7 +66,7 @@ public class PermissionCatalogService {
      * @return 合并后的权限组
      */
     @Transactional(rollbackFor = Exception.class)
-    public PermissionGroupVO updateGroupMeta(String groupCode, UpdatePermissionGroupMetaRequest request) {
+    public PermissionGroupResponse updateGroupMeta(String groupCode, UpdatePermissionGroupMetaRequest request) {
         String code = groupCode == null ? "" : groupCode.trim();
         if (!code.matches(GROUP_CODE_PATTERN)) {
             throw new BusinessException(ResultCode.BAD_REQUEST, "权限组编码格式不正确");
@@ -99,20 +99,20 @@ public class PermissionCatalogService {
      *
      * @return 全部权限
      */
-    public List<PermissionItemVO> listAllPermissions() {
+    public List<PermissionItemResponse> listAllPermissions() {
         return permissionCatalog.listAllPermissionItems().stream()
-                .map(item -> new PermissionItemVO(item.code(), item.label()))
+                .map(item -> new PermissionItemResponse(item.code(), item.label()))
                 .toList();
     }
 
-    private PermissionGroupVO toGroup(PermissionGroupDescriptor group, SysPermissionGroupMeta meta) {
+    private PermissionGroupResponse toGroup(PermissionGroupDescriptor group, SysPermissionGroupMeta meta) {
         String label = meta != null && StringUtils.hasText(meta.getLabel()) ? meta.getLabel() : group.label();
         String icon = meta != null && StringUtils.hasText(meta.getIcon()) ? meta.getIcon() : null;
         Integer sortOrder = meta != null && meta.getSortOrder() != null ? meta.getSortOrder() : 0;
         boolean visible = meta == null || meta.getVisible() == null || meta.getVisible() != 0;
-        List<PermissionItemVO> permissions = group.permissions().stream()
-                .map(item -> new PermissionItemVO(item.code(), item.label()))
+        List<PermissionItemResponse> permissions = group.permissions().stream()
+                .map(item -> new PermissionItemResponse(item.code(), item.label()))
                 .toList();
-        return new PermissionGroupVO(group.code(), label, icon, sortOrder, visible, permissions);
+        return new PermissionGroupResponse(group.code(), label, icon, sortOrder, visible, permissions);
     }
 }

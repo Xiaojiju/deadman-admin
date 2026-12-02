@@ -1,9 +1,9 @@
 package com.mtfm.deadman.plugin.wechat.miniprogram.spi;
 
-import com.mtfm.deadman.plugin.wechat.miniprogram.dto.WechatBindPhoneRequest;
-import com.mtfm.deadman.plugin.wechat.miniprogram.vo.WechatBindPhoneVO;
-import com.mtfm.deadman.plugin.wechat.miniprogram.vo.WechatBoundPhoneVO;
-import com.mtfm.deadman.plugin.wechat.miniprogram.vo.WechatResolvedPhoneVO;
+import com.mtfm.deadman.plugin.wechat.miniprogram.models.request.WechatBindPhoneRequest;
+import com.mtfm.deadman.plugin.wechat.miniprogram.models.response.WechatBindPhoneResponse;
+import com.mtfm.deadman.plugin.wechat.miniprogram.models.response.WechatBoundPhoneResponse;
+import com.mtfm.deadman.plugin.wechat.miniprogram.models.response.WechatResolvedPhoneResponse;
 
 /**
  * 微信手机号 SPI：换号、绑定与查询，由各用户体系桥接模块实现。
@@ -23,7 +23,7 @@ public interface WechatPhoneBindingHandler {
      * @param request 含手机号动态令牌 code
      * @return 明文手机号
      */
-    WechatResolvedPhoneVO resolvePhone(WechatBindPhoneRequest request);
+    WechatResolvedPhoneResponse resolvePhone(WechatBindPhoneRequest request);
 
     /**
      * 绑定微信手机号到指定用户。
@@ -32,7 +32,7 @@ public interface WechatPhoneBindingHandler {
      * @param request 绑定请求（含 getPhoneNumber code）
      * @return 绑定结果
      */
-    WechatBindPhoneVO bindPhone(Long userId, WechatBindPhoneRequest request);
+    WechatBindPhoneResponse bindPhone(Long userId, WechatBindPhoneRequest request);
 
     /**
      * 查询指定用户当前已绑定的手机号（脱敏）。
@@ -40,5 +40,5 @@ public interface WechatPhoneBindingHandler {
      * @param userId 用户主键
      * @return 已绑定手机号；未绑定时 {@code phone} 为 null
      */
-    WechatBoundPhoneVO getBoundPhone(Long userId);
+    WechatBoundPhoneResponse getBoundPhone(Long userId);
 }

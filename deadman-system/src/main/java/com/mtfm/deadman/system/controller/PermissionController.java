@@ -1,11 +1,11 @@
 package com.mtfm.deadman.system.controller;
 
 import com.mtfm.deadman.common.result.Result;
-import com.mtfm.deadman.system.dto.permission.UpdatePermissionGroupMetaRequest;
+import com.mtfm.deadman.system.models.request.permission.UpdatePermissionGroupMetaRequest;
 import com.mtfm.deadman.system.permission.SystemPermissions;
 import com.mtfm.deadman.system.service.PermissionCatalogService;
-import com.mtfm.deadman.system.vo.permission.PermissionGroupVO;
-import com.mtfm.deadman.system.vo.permission.PermissionItemVO;
+import com.mtfm.deadman.system.models.response.permission.PermissionGroupResponse;
+import com.mtfm.deadman.system.models.response.permission.PermissionItemResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -35,7 +35,7 @@ public class PermissionController {
      */
     @GetMapping("/catalog")
     @PreAuthorize("hasAuthority('role:list:read')")
-    public Result<List<PermissionGroupVO>> catalog() {
+    public Result<List<PermissionGroupResponse>> catalog() {
         return Result.ok(permissionCatalogService.listAllGroups());
     }
 
@@ -46,7 +46,7 @@ public class PermissionController {
      */
     @GetMapping
     @PreAuthorize("hasAuthority('role:list:read')")
-    public Result<List<PermissionItemVO>> listFlat() {
+    public Result<List<PermissionItemResponse>> listFlat() {
         return Result.ok(permissionCatalogService.listAllPermissions());
     }
 
@@ -59,7 +59,7 @@ public class PermissionController {
      */
     @PutMapping("/groups/{code}")
     @PreAuthorize("hasAuthority('" + SystemPermissions.Role.GROUP_META_UPDATE + "')")
-    public Result<PermissionGroupVO> updateGroupMeta(
+    public Result<PermissionGroupResponse> updateGroupMeta(
             @PathVariable String code, @Valid @RequestBody UpdatePermissionGroupMetaRequest request) {
         return Result.ok(permissionCatalogService.updateGroupMeta(code, request));
     }

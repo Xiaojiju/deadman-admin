@@ -5,11 +5,11 @@ import com.mtfm.deadman.component.client.constants.ClientAuthConstants;
 import com.mtfm.deadman.component.client.service.ClientUserAccountService;
 import com.mtfm.deadman.plugin.wechat.miniprogram.client.WechatApiClient;
 import com.mtfm.deadman.plugin.wechat.miniprogram.client.WechatPhoneInfo;
-import com.mtfm.deadman.plugin.wechat.miniprogram.dto.WechatBindPhoneRequest;
+import com.mtfm.deadman.plugin.wechat.miniprogram.models.request.WechatBindPhoneRequest;
 import com.mtfm.deadman.plugin.wechat.miniprogram.spi.WechatPhoneBindingHandler;
-import com.mtfm.deadman.plugin.wechat.miniprogram.vo.WechatBindPhoneVO;
-import com.mtfm.deadman.plugin.wechat.miniprogram.vo.WechatBoundPhoneVO;
-import com.mtfm.deadman.plugin.wechat.miniprogram.vo.WechatResolvedPhoneVO;
+import com.mtfm.deadman.plugin.wechat.miniprogram.models.response.WechatBindPhoneResponse;
+import com.mtfm.deadman.plugin.wechat.miniprogram.models.response.WechatBoundPhoneResponse;
+import com.mtfm.deadman.plugin.wechat.miniprogram.models.response.WechatResolvedPhoneResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,9 +32,9 @@ public class ClientWechatPhoneBindingHandler implements WechatPhoneBindingHandle
      * @return 明文手机号与区号
      */
     @Override
-    public WechatResolvedPhoneVO resolvePhone(WechatBindPhoneRequest request) {
+    public WechatResolvedPhoneResponse resolvePhone(WechatBindPhoneRequest request) {
         WechatPhoneInfo phoneInfo = wechatApiClient.getPhoneNumber(request.code());
-        return new WechatResolvedPhoneVO(extractPhone(phoneInfo), phoneInfo.countryCode());
+        return new WechatResolvedPhoneResponse(extractPhone(phoneInfo), phoneInfo.countryCode());
     }
 
     /**
@@ -46,11 +46,11 @@ public class ClientWechatPhoneBindingHandler implements WechatPhoneBindingHandle
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public WechatBindPhoneVO bindPhone(Long userId, WechatBindPhoneRequest request) {
+    public WechatBindPhoneResponse bindPhone(Long userId, WechatBindPhoneRequest request) {
         WechatPhoneInfo phoneInfo = wechatApiClient.getPhoneNumber(request.code());
         String phone = extractPhone(phoneInfo);
         clientUserAccountService.bindOrUpdatePhone(userId, phone);
-        return new WechatBindPhoneVO(phone);
+        return new WechatBindPhoneResponse(phone);
     }
 
     /**
@@ -60,8 +60,8 @@ public class ClientWechatPhoneBindingHandler implements WechatPhoneBindingHandle
      * @return 脱敏手机号；未绑定则为 phone=null
      */
     @Override
-    public WechatBoundPhoneVO getBoundPhone(Long userId) {
-        return new WechatBoundPhoneVO(PhoneNumber.mask(clientUserAccountService.findPhoneByUserId(userId)));
+    public WechatBoundPhoneResponse getBoundPhone(Long userId) {
+        return new WechatBoundPhoneResponse(PhoneNumber.mask(clientUserAccountService.findPhoneByUserId(userId)));
     }
 
     @Override

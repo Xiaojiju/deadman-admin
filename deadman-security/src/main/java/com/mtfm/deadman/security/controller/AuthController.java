@@ -4,12 +4,12 @@ import com.mtfm.deadman.common.auth.AuthRealm;
 import com.mtfm.deadman.common.auth.RequireAuth;
 import com.mtfm.deadman.common.result.Result;
 import com.mtfm.deadman.security.LoginUser;
-import com.mtfm.deadman.security.dto.auth.ChangePasswordRequest;
-import com.mtfm.deadman.security.dto.auth.RegisterRequest;
+import com.mtfm.deadman.security.models.request.auth.ChangePasswordRequest;
+import com.mtfm.deadman.security.models.request.auth.RegisterRequest;
 import com.mtfm.deadman.security.service.AuthCredentialsService;
 import com.mtfm.deadman.security.service.AuthPermissionService;
-import com.mtfm.deadman.security.vo.auth.RegisterResultVO;
-import com.mtfm.deadman.security.vo.auth.UserAuthorityVO;
+import com.mtfm.deadman.security.models.response.auth.RegisterResultResponse;
+import com.mtfm.deadman.security.models.response.auth.UserAuthorityResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -43,7 +43,7 @@ public class AuthController {
      * @return 注册结果（不含令牌）
      */
     @PostMapping("/register")
-    public Result<RegisterResultVO> register(@Valid @RequestBody RegisterRequest request) {
+    public Result<RegisterResultResponse> register(@Valid @RequestBody RegisterRequest request) {
         return Result.ok(authCredentialsService.register(request));
     }
 
@@ -56,7 +56,7 @@ public class AuthController {
     @GetMapping("/permissions")
     @PreAuthorize("hasAuthority('auth:permissions:read')")
     @RequireAuth(AuthRealm.ADMIN)
-    public Result<UserAuthorityVO> currentPermissions(@AuthenticationPrincipal LoginUser loginUser) {
+    public Result<UserAuthorityResponse> currentPermissions(@AuthenticationPrincipal LoginUser loginUser) {
         return Result.ok(authPermissionService.getUserAuthority(loginUser.getUserId()));
     }
 

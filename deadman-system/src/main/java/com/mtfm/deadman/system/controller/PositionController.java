@@ -1,14 +1,14 @@
 package com.mtfm.deadman.system.controller;
 
 import com.mtfm.deadman.common.result.Result;
-import com.mtfm.deadman.system.dto.org.BatchPositionStatusRequest;
-import com.mtfm.deadman.system.dto.org.CreatePositionRequest;
-import com.mtfm.deadman.system.dto.org.ReplacePositionUsersRequest;
+import com.mtfm.deadman.system.models.request.org.BatchPositionStatusRequest;
+import com.mtfm.deadman.system.models.request.org.CreatePositionRequest;
+import com.mtfm.deadman.system.models.request.org.ReplacePositionUsersRequest;
 import com.mtfm.deadman.system.domain.position.UserPositionOperations;
-import com.mtfm.deadman.system.dto.org.UpdatePositionRequest;
+import com.mtfm.deadman.system.models.request.org.UpdatePositionRequest;
 import com.mtfm.deadman.system.service.PositionAdminService;
-import com.mtfm.deadman.system.vo.org.PositionAssignmentVO;
-import com.mtfm.deadman.system.vo.org.PositionVO;
+import com.mtfm.deadman.system.models.response.org.PositionAssignmentResponse;
+import com.mtfm.deadman.system.models.response.org.PositionResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ContentDisposition;
@@ -42,7 +42,7 @@ public class PositionController {
 
     @GetMapping("/{positionId}/users")
     @PreAuthorize("hasAuthority(T(com.mtfm.deadman.system.permission.SystemPermissions.Org).POSITION_LIST_READ)")
-    public Result<List<PositionAssignmentVO>> listUsers(@PathVariable Long positionId) {
+    public Result<List<PositionAssignmentResponse>> listUsers(@PathVariable Long positionId) {
         return Result.ok(userPositionOperations.listAssignments(positionId));
     }
 
@@ -63,7 +63,7 @@ public class PositionController {
      */
     @GetMapping
     @PreAuthorize("hasAuthority(T(com.mtfm.deadman.system.permission.SystemPermissions.Org).POSITION_LIST_READ)")
-    public Result<List<PositionVO>> list(@RequestParam(required = false) Long departmentId) {
+    public Result<List<PositionResponse>> list(@RequestParam(required = false) Long departmentId) {
         return Result.ok(positionAdminService.listPositions(departmentId));
     }
 
@@ -99,7 +99,7 @@ public class PositionController {
      */
     @GetMapping("/{positionId}")
     @PreAuthorize("hasAuthority(T(com.mtfm.deadman.system.permission.SystemPermissions.Org).POSITION_LIST_READ)")
-    public Result<PositionVO> detail(@PathVariable Long positionId) {
+    public Result<PositionResponse> detail(@PathVariable Long positionId) {
         return Result.ok(positionAdminService.getPosition(positionId));
     }
 
@@ -111,7 +111,7 @@ public class PositionController {
      */
     @PostMapping
     @PreAuthorize("hasAuthority(T(com.mtfm.deadman.system.permission.SystemPermissions.Org).POSITION_CREATE)")
-    public Result<PositionVO> create(@Valid @RequestBody CreatePositionRequest request) {
+    public Result<PositionResponse> create(@Valid @RequestBody CreatePositionRequest request) {
         return Result.ok(positionAdminService.createPosition(request));
     }
 
@@ -124,7 +124,7 @@ public class PositionController {
      */
     @PutMapping("/{positionId}")
     @PreAuthorize("hasAuthority(T(com.mtfm.deadman.system.permission.SystemPermissions.Org).POSITION_UPDATE)")
-    public Result<PositionVO> update(@PathVariable Long positionId, @Valid @RequestBody UpdatePositionRequest request) {
+    public Result<PositionResponse> update(@PathVariable Long positionId, @Valid @RequestBody UpdatePositionRequest request) {
         return Result.ok(positionAdminService.updatePosition(positionId, request));
     }
 

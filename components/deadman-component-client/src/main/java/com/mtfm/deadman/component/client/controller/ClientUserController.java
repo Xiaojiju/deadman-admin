@@ -11,9 +11,9 @@ import com.mtfm.deadman.common.auth.AuthRealm;
 import com.mtfm.deadman.common.auth.RequireAuth;
 import com.mtfm.deadman.common.result.Result;
 import com.mtfm.deadman.component.client.auth.ClientLoginUser;
-import com.mtfm.deadman.component.client.dto.UpdateClientUserProfileRequest;
+import com.mtfm.deadman.component.client.models.request.UpdateClientUserProfileRequest;
 import com.mtfm.deadman.component.client.service.ClientUserService;
-import com.mtfm.deadman.component.client.vo.ClientUserProfileVO;
+import com.mtfm.deadman.component.client.models.response.ClientUserProfileResponse;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -36,7 +36,7 @@ public class ClientUserController {
      */
     @GetMapping
     @RequireAuth(AuthRealm.CLIENT)
-    public Result<ClientUserProfileVO> currentProfile(@AuthenticationPrincipal ClientLoginUser loginUser) {
+    public Result<ClientUserProfileResponse> currentProfile(@AuthenticationPrincipal ClientLoginUser loginUser) {
         return Result.ok(clientUserService.getProfileByUserCode(loginUser.getUserCode()));
     }
 
@@ -49,7 +49,7 @@ public class ClientUserController {
      */
     @PutMapping
     @RequireAuth(AuthRealm.CLIENT)
-    public Result<ClientUserProfileVO> updateMyProfile(@AuthenticationPrincipal ClientLoginUser loginUser,
+    public Result<ClientUserProfileResponse> updateMyProfile(@AuthenticationPrincipal ClientLoginUser loginUser,
             @Valid @RequestBody UpdateClientUserProfileRequest request) {
         return Result.ok(clientUserService.updateMyProfile(loginUser.getUserId(), request));
     }

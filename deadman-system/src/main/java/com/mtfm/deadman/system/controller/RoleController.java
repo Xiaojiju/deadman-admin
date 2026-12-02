@@ -2,19 +2,19 @@ package com.mtfm.deadman.system.controller;
 
 import com.mtfm.deadman.common.result.Result;
 import com.mtfm.deadman.common.page.PageParam;
-import com.mtfm.deadman.common.page.PageVO;
+import com.mtfm.deadman.common.page.PageResponse;
 import com.mtfm.deadman.system.entity.SysAdminChange;
 import com.mtfm.deadman.system.service.AdminChangeLog;
-import com.mtfm.deadman.system.dto.role.AssignRolePermissionsRequest;
-import com.mtfm.deadman.system.dto.role.BatchRoleUsersRequest;
-import com.mtfm.deadman.system.dto.role.CreateRoleRequest;
-import com.mtfm.deadman.system.dto.role.SaveRoleConfigurationRequest;
-import com.mtfm.deadman.system.dto.role.UpdateRoleRequest;
+import com.mtfm.deadman.system.models.request.role.AssignRolePermissionsRequest;
+import com.mtfm.deadman.system.models.request.role.BatchRoleUsersRequest;
+import com.mtfm.deadman.system.models.request.role.CreateRoleRequest;
+import com.mtfm.deadman.system.models.request.role.SaveRoleConfigurationRequest;
+import com.mtfm.deadman.system.models.request.role.UpdateRoleRequest;
 import com.mtfm.deadman.system.domain.role.RoleConfigureService;
 import com.mtfm.deadman.system.domain.role.RoleMemberService;
-import com.mtfm.deadman.system.vo.role.RoleDetailVO;
-import com.mtfm.deadman.system.vo.role.RoleSummaryVO;
-import com.mtfm.deadman.system.vo.role.RoleUserVO;
+import com.mtfm.deadman.system.models.response.role.RoleDetailResponse;
+import com.mtfm.deadman.system.models.response.role.RoleSummaryResponse;
+import com.mtfm.deadman.system.models.response.role.RoleUserResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -43,7 +43,7 @@ public class RoleController {
 
     @GetMapping("/audit")
     @PreAuthorize("hasAuthority('role:list:read')")
-    public Result<PageVO<SysAdminChange>> audit(@Valid PageParam query) {
+    public Result<PageResponse<SysAdminChange>> audit(@Valid PageParam query) {
         return Result.ok(changeLog.page("role", query));
     }
 
@@ -54,7 +54,7 @@ public class RoleController {
      */
     @GetMapping
     @PreAuthorize("hasAuthority('role:list:read')")
-    public Result<List<RoleSummaryVO>> list() {
+    public Result<List<RoleSummaryResponse>> list() {
         return Result.ok(roleConfigureService.listRoles());
     }
 
@@ -66,7 +66,7 @@ public class RoleController {
      */
     @GetMapping("/{roleId}")
     @PreAuthorize("hasAuthority('role:list:read')")
-    public Result<RoleDetailVO> detail(@PathVariable Long roleId) {
+    public Result<RoleDetailResponse> detail(@PathVariable Long roleId) {
         return Result.ok(roleConfigureService.getRoleDetail(roleId));
     }
 
@@ -78,7 +78,7 @@ public class RoleController {
      */
     @PostMapping
     @PreAuthorize("hasAuthority('role:create')")
-    public Result<RoleDetailVO> create(@Valid @RequestBody CreateRoleRequest request) {
+    public Result<RoleDetailResponse> create(@Valid @RequestBody CreateRoleRequest request) {
         return Result.ok(roleConfigureService.createRole(request));
     }
 
@@ -91,7 +91,7 @@ public class RoleController {
      */
     @PutMapping("/{roleId}")
     @PreAuthorize("hasAuthority('role:update')")
-    public Result<RoleDetailVO> update(@PathVariable Long roleId, @Valid @RequestBody UpdateRoleRequest request) {
+    public Result<RoleDetailResponse> update(@PathVariable Long roleId, @Valid @RequestBody UpdateRoleRequest request) {
         return Result.ok(roleConfigureService.updateRole(roleId, request));
     }
 
@@ -103,7 +103,7 @@ public class RoleController {
      */
     @PutMapping("/{roleId}/configuration")
     @PreAuthorize("hasAuthority('role:update') and hasAuthority('role:permission:assign')")
-    public Result<RoleDetailVO> saveConfiguration(
+    public Result<RoleDetailResponse> saveConfiguration(
             @PathVariable Long roleId, @Valid @RequestBody SaveRoleConfigurationRequest request) {
         return Result.ok(roleConfigureService.saveConfiguration(roleId, request));
     }
@@ -130,7 +130,7 @@ public class RoleController {
      */
     @PutMapping("/{roleId}/permissions")
     @PreAuthorize("hasAuthority('role:permission:assign')")
-    public Result<RoleDetailVO> assignPermissions(
+    public Result<RoleDetailResponse> assignPermissions(
             @PathVariable Long roleId, @Valid @RequestBody AssignRolePermissionsRequest request) {
         return Result.ok(roleConfigureService.assignRolePermissions(roleId, request));
     }
@@ -143,7 +143,7 @@ public class RoleController {
      */
     @GetMapping("/{roleId}/users")
     @PreAuthorize("hasAuthority('role:list:read')")
-    public Result<List<RoleUserVO>> listUsers(@PathVariable Long roleId) {
+    public Result<List<RoleUserResponse>> listUsers(@PathVariable Long roleId) {
         return Result.ok(roleMemberService.listRoleUsers(roleId));
     }
 

@@ -129,7 +129,7 @@ OAuth 写入 `user_account`：`account_type=OAUTH`，`oauth_provider=wechat-web`
 
 ### 5.1 登录成功（已绑定）
 
-返回 `AuthTokenVO`：`accessToken`、`tokenType`、`expiresIn`；Set-Cookie 写入 `deadman_refresh_token`。
+返回 `AuthTokenResponse`：`accessToken`、`tokenType`、`expiresIn`；Set-Cookie 写入 `deadman_refresh_token`。
 
 ### 5.2 待绑定
 

@@ -12,9 +12,9 @@ import com.mtfm.deadman.common.auth.AuthRealm;
 import com.mtfm.deadman.common.auth.RequireAuth;
 import com.mtfm.deadman.common.result.Result;
 import com.mtfm.deadman.security.LoginUser;
-import com.mtfm.deadman.system.dto.user.UpdateUserRequest;
+import com.mtfm.deadman.system.models.request.user.UpdateUserRequest;
 import com.mtfm.deadman.system.service.UserService;
-import com.mtfm.deadman.system.vo.user.UserProfileVO;
+import com.mtfm.deadman.system.models.response.user.UserProfileResponse;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -38,7 +38,7 @@ public class UserController {
     @GetMapping
     @PreAuthorize("hasAuthority('user:profile:read')")
     @RequireAuth(AuthRealm.ADMIN)
-    public Result<UserProfileVO> me(@AuthenticationPrincipal LoginUser loginUser) {
+    public Result<UserProfileResponse> me(@AuthenticationPrincipal LoginUser loginUser) {
         return Result.ok(userService.getProfileByUserCode(loginUser.getUserCode()));
     }
 
@@ -52,7 +52,7 @@ public class UserController {
     @PutMapping
     @PreAuthorize("hasAuthority('user:profile:update')")
     @RequireAuth(AuthRealm.ADMIN)
-    public Result<UserProfileVO> updateMe(
+    public Result<UserProfileResponse> updateMe(
             @AuthenticationPrincipal LoginUser loginUser, @Valid @RequestBody UpdateUserRequest request) {
         return Result.ok(userService.updateProfileByUserCode(loginUser.getUserCode(), request));
     }

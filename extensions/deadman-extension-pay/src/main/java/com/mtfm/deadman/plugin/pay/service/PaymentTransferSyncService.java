@@ -6,7 +6,7 @@ import org.springframework.stereotype.Service;
 
 import com.mtfm.deadman.plugin.pay.config.PayPluginProperties;
 import com.mtfm.deadman.plugin.pay.entity.PaymentTransferBill;
-import com.mtfm.deadman.plugin.pay.vo.transfer.TransferBillVO;
+import com.mtfm.deadman.plugin.pay.models.response.transfer.TransferBillResponse;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -37,8 +37,8 @@ public class PaymentTransferSyncService {
         log.info("开始主动查转账，待处理数量={}", pending.size());
         for (PaymentTransferBill bill : pending) {
             try {
-                TransferBillVO vo = transferService.syncBillFromChannel(bill.getOutBillNo());
-                log.debug("主动查转账完成：outBillNo={}, status={}", vo.outBillNo(), vo.status());
+                TransferBillResponse billResponse = transferService.syncBillFromChannel(bill.getOutBillNo());
+                log.debug("主动查转账完成：outBillNo={}, status={}", billResponse.outBillNo(), billResponse.status());
             } catch (RuntimeException ex) {
                 log.warn("主动查转账失败：outBillNo={}", bill.getOutBillNo(), ex);
             }

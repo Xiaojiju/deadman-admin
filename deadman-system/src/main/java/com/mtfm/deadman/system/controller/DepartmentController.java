@@ -2,16 +2,16 @@ package com.mtfm.deadman.system.controller;
 
 import com.mtfm.deadman.common.result.Result;
 import com.mtfm.deadman.common.page.PageParam;
-import com.mtfm.deadman.common.page.PageVO;
+import com.mtfm.deadman.common.page.PageResponse;
 import com.mtfm.deadman.system.entity.SysAdminChange;
 import com.mtfm.deadman.system.service.AdminChangeLog;
-import com.mtfm.deadman.system.dto.org.AssignDepartmentUsersRequest;
-import com.mtfm.deadman.system.dto.org.CreateDepartmentRequest;
+import com.mtfm.deadman.system.models.request.org.AssignDepartmentUsersRequest;
+import com.mtfm.deadman.system.models.request.org.CreateDepartmentRequest;
 import com.mtfm.deadman.system.domain.department.DepartmentOperations;
-import com.mtfm.deadman.system.dto.org.UpdateDepartmentRequest;
+import com.mtfm.deadman.system.models.request.org.UpdateDepartmentRequest;
 import com.mtfm.deadman.system.service.DepartmentAdminService;
-import com.mtfm.deadman.system.vo.org.DepartmentTreeVO;
-import com.mtfm.deadman.system.vo.org.DepartmentVO;
+import com.mtfm.deadman.system.models.response.org.DepartmentTreeResponse;
+import com.mtfm.deadman.system.models.response.org.DepartmentResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -39,7 +39,7 @@ public class DepartmentController {
 
     @GetMapping("/transfers")
     @PreAuthorize("hasAuthority('dept:list:read')")
-    public Result<PageVO<SysAdminChange>> transfers(@Valid PageParam query) {
+    public Result<PageResponse<SysAdminChange>> transfers(@Valid PageParam query) {
         return Result.ok(changeLog.page("department", query));
     }
     private final DepartmentOperations departmentOperations;
@@ -51,7 +51,7 @@ public class DepartmentController {
      */
     @GetMapping
     @PreAuthorize("hasAuthority(T(com.mtfm.deadman.system.permission.SystemPermissions.Org).DEPT_LIST_READ)")
-    public Result<List<DepartmentVO>> list() {
+    public Result<List<DepartmentResponse>> list() {
         return Result.ok(departmentAdminService.listDepartments());
     }
 
@@ -62,7 +62,7 @@ public class DepartmentController {
      */
     @GetMapping("/tree")
     @PreAuthorize("hasAuthority(T(com.mtfm.deadman.system.permission.SystemPermissions.Org).DEPT_LIST_READ)")
-    public Result<List<DepartmentTreeVO>> tree() {
+    public Result<List<DepartmentTreeResponse>> tree() {
         return Result.ok(departmentAdminService.listDepartmentTree());
     }
 
@@ -74,7 +74,7 @@ public class DepartmentController {
      */
     @GetMapping("/{departmentId}")
     @PreAuthorize("hasAuthority(T(com.mtfm.deadman.system.permission.SystemPermissions.Org).DEPT_LIST_READ)")
-    public Result<DepartmentVO> detail(@PathVariable Long departmentId) {
+    public Result<DepartmentResponse> detail(@PathVariable Long departmentId) {
         return Result.ok(departmentAdminService.getDepartment(departmentId));
     }
 
@@ -86,7 +86,7 @@ public class DepartmentController {
      */
     @PostMapping
     @PreAuthorize("hasAuthority(T(com.mtfm.deadman.system.permission.SystemPermissions.Org).DEPT_CREATE)")
-    public Result<DepartmentVO> create(@Valid @RequestBody CreateDepartmentRequest request) {
+    public Result<DepartmentResponse> create(@Valid @RequestBody CreateDepartmentRequest request) {
         return Result.ok(departmentAdminService.createDepartment(request));
     }
 
@@ -99,7 +99,7 @@ public class DepartmentController {
      */
     @PutMapping("/{departmentId}")
     @PreAuthorize("hasAuthority(T(com.mtfm.deadman.system.permission.SystemPermissions.Org).DEPT_UPDATE)")
-    public Result<DepartmentVO> update(
+    public Result<DepartmentResponse> update(
             @PathVariable Long departmentId, @Valid @RequestBody UpdateDepartmentRequest request) {
         return Result.ok(departmentAdminService.updateDepartment(departmentId, request));
     }

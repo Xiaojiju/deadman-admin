@@ -9,7 +9,7 @@ import com.mtfm.deadman.common.util.DedupUtils;
 import com.mtfm.deadman.system.entity.SysUserDepartment;
 import com.mtfm.deadman.system.mapper.SysUserDepartmentMapper;
 import com.mtfm.deadman.system.service.SysDepartmentService;
-import com.mtfm.deadman.system.vo.org.OrgRefVO;
+import com.mtfm.deadman.system.models.response.org.OrgRefResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -233,7 +233,7 @@ public class DepartmentOperations {
      * @param userIds 用户 ID 列表
      * @return 用户 ID 到部门引用列表的映射
      */
-    public Map<Long, List<OrgRefVO>> loadDepartmentRefsByUserIds(List<Long> userIds) {
+    public Map<Long, List<OrgRefResponse>> loadDepartmentRefsByUserIds(List<Long> userIds) {
         if (CollectionUtils.isEmpty(userIds)) {
             return Collections.emptyMap();
         }
@@ -242,10 +242,10 @@ public class DepartmentOperations {
             return Collections.emptyMap();
         }
         List<Long> deptIds = bindings.stream().map(SysUserDepartment::getDeptId).distinct().toList();
-        Map<Long, OrgRefVO> deptRefMap = loadDepartmentRefs(deptIds);
-        Map<Long, List<OrgRefVO>> result = new HashMap<>();
+        Map<Long, OrgRefResponse> deptRefMap = loadDepartmentRefs(deptIds);
+        Map<Long, List<OrgRefResponse>> result = new HashMap<>();
         for (SysUserDepartment binding : bindings) {
-            OrgRefVO ref = deptRefMap.get(binding.getDeptId());
+            OrgRefResponse ref = deptRefMap.get(binding.getDeptId());
             if (ref != null) {
                 result.computeIfAbsent(binding.getUserId(), ignored -> new ArrayList<>()).add(ref);
             }
@@ -259,7 +259,7 @@ public class DepartmentOperations {
      * @param userIds 用户 ID 列表
      * @return 用户 ID 到主部门引用的映射
      */
-    public Map<Long, OrgRefVO> loadPrimaryDepartmentRefsByUserIds(List<Long> userIds) {
+    public Map<Long, OrgRefResponse> loadPrimaryDepartmentRefsByUserIds(List<Long> userIds) {
         if (CollectionUtils.isEmpty(userIds)) {
             return Collections.emptyMap();
         }
@@ -269,11 +269,11 @@ public class DepartmentOperations {
                 .map(SysUserDepartment::getDeptId)
                 .distinct()
                 .toList();
-        Map<Long, OrgRefVO> deptRefMap = loadDepartmentRefs(primaryDeptIds);
-        Map<Long, OrgRefVO> result = new HashMap<>();
+        Map<Long, OrgRefResponse> deptRefMap = loadDepartmentRefs(primaryDeptIds);
+        Map<Long, OrgRefResponse> result = new HashMap<>();
         for (SysUserDepartment binding : bindings) {
             if (binding.getIsPrimary() != null && binding.getIsPrimary() == PRIMARY_FLAG) {
-                OrgRefVO ref = deptRefMap.get(binding.getDeptId());
+                OrgRefResponse ref = deptRefMap.get(binding.getDeptId());
                 if (ref != null) {
                     result.put(binding.getUserId(), ref);
                 }
@@ -288,7 +288,7 @@ public class DepartmentOperations {
      * @param userId 用户 ID
      * @return 部门引用列表
      */
-    public List<OrgRefVO> loadDepartmentRefsByUserId(Long userId) {
+    public List<OrgRefResponse> loadDepartmentRefsByUserId(Long userId) {
         return loadDepartmentRefs(findDepartmentIdsByUser(userId)).values().stream().toList();
     }
 
@@ -298,7 +298,7 @@ public class DepartmentOperations {
      * @param userId 用户 ID
      * @return 主部门引用，未设置时返回 null
      */
-    public OrgRefVO loadPrimaryDepartmentRef(Long userId) {
+    public OrgRefResponse loadPrimaryDepartmentRef(Long userId) {
         Long primaryDeptId = findPrimaryDepartmentId(userId);
         if (primaryDeptId == null) {
             return null;
@@ -312,7 +312,7 @@ public class DepartmentOperations {
      * @param departmentIds 部门 ID 列表
      * @return 部门 ID 到引用的映射
      */
-    public Map<Long, OrgRefVO> loadDepartmentRefs(List<Long> departmentIds) {
+    public Map<Long, OrgRefResponse> loadDepartmentRefs(List<Long> departmentIds) {
         if (departmentIds == null || departmentIds.isEmpty()) {
             return Collections.emptyMap();
         }
@@ -323,7 +323,7 @@ public class DepartmentOperations {
         return sysDepartmentService.listByIds(ids).stream()
                 .collect(Collectors.toMap(
                         SysDepartment::getId,
-                        department -> new OrgRefVO(
+                        department -> new OrgRefResponse(
                                 department.getId(), department.getDeptCode(), department.getDeptName())));
     }
 

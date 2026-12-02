@@ -3,7 +3,7 @@ package com.mtfm.deadman.notification.service;
 import com.mtfm.deadman.common.exception.BusinessException;
 import com.mtfm.deadman.common.result.ResultCode;
 import com.mtfm.deadman.common.spi.UserAudienceBridge;
-import com.mtfm.deadman.notification.dto.SendNotificationRequest;
+import com.mtfm.deadman.notification.models.request.SendNotificationRequest;
 import com.mtfm.deadman.notification.enums.NotificationTargetType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;

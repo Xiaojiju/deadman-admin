@@ -33,6 +33,8 @@
         <module>plugins/deadman-plugin-storage-oss</module>
         <module>extensions/deadman-extension-pay</module>
         <module>extensions/deadman-extension-flow-logic</module>
+        <module>extensions/deadman-extension-workflow</module>
+        <module>support/deadman-support-admin-workflow</module>
         <module>plugins/deadman-plugin-pay-wechat</module>
         <module>plugins/deadman-plugin-pay-mock</module>
         <module>extensions/deadman-extension-logistics</module>
@@ -43,6 +45,7 @@
         <module>plugins/deadman-plugin-sms-login</module>
         <module>plugins/deadman-plugin-asr</module>
         <module>components/deadman-component-client</module>
+        <module>components/deadman-component-process</module>
         <module>components/deadman-component-open-auth</module>
         <module>support/deadman-support-wechat</module>
         <module>support/deadman-support-client-wechat</module>
@@ -101,6 +104,11 @@
             <dependency>
                 <groupId>com.mtfm</groupId>
                 <artifactId>deadman-component-client</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.mtfm</groupId>
+                <artifactId>deadman-component-process</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
@@ -191,6 +199,16 @@
             <dependency>
                 <groupId>com.mtfm</groupId>
                 <artifactId>deadman-extension-flow-logic</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.mtfm</groupId>
+                <artifactId>deadman-extension-workflow</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.mtfm</groupId>
+                <artifactId>deadman-support-admin-workflow</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

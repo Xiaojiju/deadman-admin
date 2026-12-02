@@ -6,14 +6,14 @@ import com.mtfm.deadman.common.page.PageParam;
 import com.mtfm.deadman.common.result.ResultCode;
 import com.mtfm.deadman.common.validation.PhoneNumber;
 import com.mtfm.deadman.system.domain.user.UserOperations;
-import com.mtfm.deadman.system.dto.user.CreateUserRequest;
-import com.mtfm.deadman.system.dto.user.UserAdminPageQuery;
+import com.mtfm.deadman.system.models.request.user.CreateUserRequest;
+import com.mtfm.deadman.system.models.params.user.UserAdminPageQuery;
 import com.mtfm.deadman.system.entity.SysDepartment;
 import com.mtfm.deadman.system.entity.UserBase;
 import com.mtfm.deadman.system.util.CsvTexts;
-import com.mtfm.deadman.system.vo.org.OrgRefVO;
-import com.mtfm.deadman.system.vo.user.UserAdminSummaryVO;
-import com.mtfm.deadman.system.vo.user.UserImportResultVO;
+import com.mtfm.deadman.system.models.response.org.OrgRefResponse;
+import com.mtfm.deadman.system.models.response.user.UserAdminSummaryResponse;
+import com.mtfm.deadman.system.models.response.user.UserImportResultResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -77,8 +77,8 @@ public class UserCsvExchangeService {
             if (page.getRecords().isEmpty()) {
                 break;
             }
-            for (UserAdminSummaryVO user : viewAssembler.assembleSummaries(page.getRecords())) {
-                OrgRefVO department = user.primaryDepartment();
+            for (UserAdminSummaryResponse user : viewAssembler.assembleSummaries(page.getRecords())) {
+                OrgRefResponse department = user.primaryDepartment();
                 csv.append(CsvTexts.row(List.of(
                         user.username(),
                         user.nickname(),
@@ -100,7 +100,7 @@ public class UserCsvExchangeService {
      * @param file CSV 文件
      * @return 成功、失败计数、错误说明，以及本批次临时密码
      */
-    public UserImportResultVO importUsers(MultipartFile file) {
+    public UserImportResultResponse importUsers(MultipartFile file) {
         if (file == null || file.isEmpty()) {
             throw new BusinessException(ResultCode.BAD_REQUEST, "请上传 CSV 文件");
         }
@@ -112,7 +112,7 @@ public class UserCsvExchangeService {
         }
         List<List<String>> rows = parseCsv(text);
         if (rows.isEmpty()) {
-            return new UserImportResultVO(0, 0, List.of(), null);
+            return new UserImportResultResponse(0, 0, List.of(), null);
         }
         int dataStart = 0;
         Map<String, Integer> header = headerIndex(rows.get(0));
@@ -144,7 +144,7 @@ public class UserCsvExchangeService {
                 addError(errors, lineNo, "导入失败");
             }
         }
-        return new UserImportResultVO(success, failed, List.copyOf(errors), success > 0 ? temporaryPassword : null);
+        return new UserImportResultResponse(success, failed, List.copyOf(errors), success > 0 ? temporaryPassword : null);
     }
 
     private void importRow(

@@ -9,10 +9,10 @@ import org.springframework.util.StringUtils;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mtfm.deadman.common.exception.BusinessException;
-import com.mtfm.deadman.common.page.PageVO;
+import com.mtfm.deadman.common.page.PageResponse;
 import com.mtfm.deadman.plugin.pay.config.PayPluginProperties;
-import com.mtfm.deadman.plugin.pay.dto.transfer.CreateTransferRequest;
-import com.mtfm.deadman.plugin.pay.dto.transfer.TransferBatchPageQuery;
+import com.mtfm.deadman.plugin.pay.models.request.transfer.CreateTransferRequest;
+import com.mtfm.deadman.plugin.pay.models.params.transfer.TransferBatchPageQuery;
 import com.mtfm.deadman.plugin.pay.entity.PaymentTransferBatch;
 import com.mtfm.deadman.plugin.pay.entity.PaymentTransferBill;
 import com.mtfm.deadman.plugin.pay.entity.PaymentTransferQuota;
@@ -21,8 +21,8 @@ import com.mtfm.deadman.plugin.pay.spi.common.ChannelNotifyContext;
 import com.mtfm.deadman.plugin.pay.spi.transfer.TransferNotifyResult;
 import com.mtfm.deadman.plugin.pay.spi.transfer.TransferProvider;
 import com.mtfm.deadman.plugin.pay.spi.transfer.TransferQueryResult;
-import com.mtfm.deadman.plugin.pay.vo.transfer.TransferBatchVO;
-import com.mtfm.deadman.plugin.pay.vo.transfer.TransferBillVO;
+import com.mtfm.deadman.plugin.pay.models.response.transfer.TransferBatchResponse;
+import com.mtfm.deadman.plugin.pay.models.response.transfer.TransferBillResponse;
 
 import lombok.extern.slf4j.Slf4j;
 import com.mtfm.deadman.plugin.pay.support.PayErrorCodes;
@@ -70,7 +70,7 @@ public class TransferService {
      * @param request 转账请求
      * @return 批次视图
      */
-    public TransferBatchVO createTransfer(CreateTransferRequest request) {
+    public TransferBatchResponse createTransfer(CreateTransferRequest request) {
         if (request.amountCents() == null || request.amountCents() <= 0) {
             throw new BusinessException(PayErrorCodes.PAY_TRANSFER_AMOUNT_INVALID, "转账金额必须大于 0");
         }
@@ -171,7 +171,7 @@ public class TransferService {
      * @param batchNo 批次号
      * @return 批次视图
      */
-    public TransferBatchVO getBatch(String batchNo) {
+    public TransferBatchResponse getBatch(String batchNo) {
         PaymentTransferBatch batch = paymentTransferOrderService.requireBatch(batchNo);
         List<PaymentTransferBill> bills = paymentTransferOrderService.listBillsByBatch(batchNo);
         return toBatchVo(batch, bills);
@@ -183,12 +183,12 @@ public class TransferService {
      * @param query 分页与筛选
      * @return 批次分页
      */
-    public PageVO<TransferBatchVO> pageBatches(TransferBatchPageQuery query) {
+    public PageResponse<TransferBatchResponse> pageBatches(TransferBatchPageQuery query) {
         Page<PaymentTransferBatch> page = paymentTransferOrderService.pageBatches(query);
-        List<TransferBatchVO> records = page.getRecords().stream()
+        List<TransferBatchResponse> records = page.getRecords().stream()
                 .map(batch -> toBatchVo(batch, List.of()))
                 .toList();
-        return PageVO.of(records, page.getTotal(), query);
+        return PageResponse.of(records, page.getTotal(), query);
     }
 
     /**
@@ -198,7 +198,7 @@ public class TransferService {
      * @param stopReason 停止原因
      * @return 批次视图
      */
-    public TransferBatchVO stopBatch(String batchNo, String stopReason) {
+    public TransferBatchResponse stopBatch(String batchNo, String stopReason) {
         paymentTransferOrderService.stopBatch(
                 batchNo, StringUtils.hasText(stopReason) ? stopReason : "人工停止");
         return getBatch(batchNo);
@@ -238,7 +238,7 @@ public class TransferService {
      * @param outBillNo 平台转账单号
      * @return 明细视图
      */
-    public TransferBillVO syncBillFromChannel(String outBillNo) {
+    public TransferBillResponse syncBillFromChannel(String outBillNo) {
         PaymentTransferBill bill = paymentTransferOrderService.requireBill(outBillNo);
         TransferProvider provider = transferProviderManager.require(bill.getProviderId());
         TransferQueryResult query = provider.queryTransfer(outBillNo);
@@ -274,8 +274,8 @@ public class TransferService {
         return parts;
     }
 
-    private static TransferBatchVO toBatchVo(PaymentTransferBatch batch, List<PaymentTransferBill> bills) {
-        return new TransferBatchVO(
+    private static TransferBatchResponse toBatchVo(PaymentTransferBatch batch, List<PaymentTransferBill> bills) {
+        return new TransferBatchResponse(
                 batch.getBatchNo(),
                 batch.getBizOrderNo(),
                 batch.getProviderId(),
@@ -295,8 +295,8 @@ public class TransferService {
                 batch.getUpdateTime());
     }
 
-    private static TransferBillVO toBillVo(PaymentTransferBill bill) {
-        return new TransferBillVO(
+    private static TransferBillResponse toBillVo(PaymentTransferBill bill) {
+        return new TransferBillResponse(
                 bill.getOutBillNo(),
                 bill.getBatchNo(),
                 bill.getSeqNo(),

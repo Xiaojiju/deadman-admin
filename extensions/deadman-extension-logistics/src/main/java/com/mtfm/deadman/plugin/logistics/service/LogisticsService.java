@@ -33,7 +33,7 @@ import com.mtfm.deadman.plugin.logistics.spi.waybill.LogisticsWaybillCancelResul
 import com.mtfm.deadman.plugin.logistics.spi.waybill.LogisticsWaybillOrderContext;
 import com.mtfm.deadman.plugin.logistics.spi.waybill.LogisticsWaybillOrderResult;
 import com.mtfm.deadman.plugin.logistics.spi.track.LogisticsTrackProvider;
-import com.mtfm.deadman.plugin.logistics.vo.LogisticsCarrierOptionVO;
+import com.mtfm.deadman.plugin.logistics.models.response.LogisticsCarrierOptionResponse;
 
 import lombok.RequiredArgsConstructor;
 import com.mtfm.deadman.plugin.logistics.support.LogisticsErrorCodes;
@@ -60,7 +60,7 @@ public class LogisticsService {
      * @param providerId Provider 标识，为空时使用默认渠道
      * @return 快递公司选项列表
      */
-    public List<LogisticsCarrierOptionVO> listCarriers(String providerId) {
+    public List<LogisticsCarrierOptionResponse> listCarriers(String providerId) {
         String resolvedProviderId = StringUtils.hasText(providerId)
                 ? providerId
                 : logisticsProviderRegistry.getDefaultProviderId();

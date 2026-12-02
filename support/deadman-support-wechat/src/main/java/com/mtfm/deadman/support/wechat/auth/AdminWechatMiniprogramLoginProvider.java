@@ -3,7 +3,7 @@ package com.mtfm.deadman.support.wechat.auth;
 import com.mtfm.deadman.plugin.wechat.miniprogram.WechatMiniprogramConstants;
 import com.mtfm.deadman.plugin.wechat.miniprogram.auth.WechatMiniprogramAuthenticationToken;
 import com.mtfm.deadman.plugin.wechat.miniprogram.config.WechatMiniprogramLoginBinding;
-import com.mtfm.deadman.plugin.wechat.miniprogram.dto.WechatMiniprogramLoginRequest;
+import com.mtfm.deadman.plugin.wechat.miniprogram.models.request.WechatMiniprogramLoginRequest;
 import com.mtfm.deadman.security.authentication.provider.LoginProvider;
 import com.mtfm.deadman.security.constants.AdminAuthConstants;
 import com.mtfm.deadman.support.wechat.service.AdminWechatAuthService;

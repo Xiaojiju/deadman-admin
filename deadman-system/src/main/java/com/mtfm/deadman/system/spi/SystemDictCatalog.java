@@ -14,7 +14,7 @@ import com.mtfm.deadman.system.entity.SysDictGroup;
 import com.mtfm.deadman.system.service.DictAdminService;
 import com.mtfm.deadman.system.service.SysDictGroupService;
 import com.mtfm.deadman.system.support.SystemErrorCodes;
-import com.mtfm.deadman.system.vo.dict.DictItemTreeVO;
+import com.mtfm.deadman.system.models.response.dict.DictItemTreeResponse;
 
 /**
  * 用系统字典实现 {@link DictCatalog}。
@@ -59,11 +59,11 @@ public class SystemDictCatalog implements DictCatalog {
         return Optional.of(items);
     }
 
-    private static void flatten(List<DictItemTreeVO> nodes, List<DictCatalogItem> items) {
+    private static void flatten(List<DictItemTreeResponse> nodes, List<DictCatalogItem> items) {
         if (nodes == null) {
             return;
         }
-        for (DictItemTreeVO node : nodes) {
+        for (DictItemTreeResponse node : nodes) {
             items.add(new DictCatalogItem(node.id(), node.parentId(), node.itemCode(), node.itemLabel(),
                 node.itemLevel() == null ? 0 : node.itemLevel()));
             flatten(node.children(), items);

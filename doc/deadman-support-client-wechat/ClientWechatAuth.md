@@ -118,7 +118,7 @@ deadman-support-client-wechat/
 | `ClientWechatAuthService.loginByWechatCode` | `code2session` → 已绑定则认证，未绑定则写 Redis 返回 `bindToken` |
 | `ClientWechatAuthService.bindAndAuthenticate` | 消费 `bindToken` + 校验密码 + `bindOAuth` |
 | `ClientWechatAuthService.registerAndBind` | 消费 `bindToken` + 注册 + `bindOAuth` + 返回已认证用户 |
-| `ClientWechatPendingBindLoginHandler` | 实现 `PendingOAuthBindLoginHandler`，待绑定时返回 `ClientWechatPendingBindVO` 而非 JWT |
+| `ClientWechatPendingBindLoginHandler` | 实现 `PendingOAuthBindLoginHandler`，待绑定时返回 `ClientWechatPendingBindResponse` 而非 JWT |
 
 Redis key 前缀：`deadman:wechat:client:bind:{bindToken}`（见 `RedisKeyConstants.CLIENT_WECHAT_BIND`）。
 
@@ -128,7 +128,7 @@ OAuth 写入 `client_user_account`：`account_type=OAUTH`，`oauth_provider=wech
 
 ## 4. 接口一览
 
-所有登录类接口由 `ProviderLoginFilter` 处理，**HTTP 200 + 业务码** 与现有登录约定一致。成功签发 JWT 时响应体为 `AuthTokenVO`，并写入 Refresh HttpOnly Cookie。
+所有登录类接口由 `ProviderLoginFilter` 处理，**HTTP 200 + 业务码** 与现有登录约定一致。成功签发 JWT 时响应体为 `AuthTokenResponse`，并写入 Refresh HttpOnly Cookie。
 
 | 操作 | 方法 | 路径 | 鉴权 |
 |------|------|------|------|
@@ -156,7 +156,7 @@ Refresh Cookie（绑定/注册成功与普通登录相同）：
 小程序 wx.login → code
     → POST /client/api/auth/login/wechat-miniprogram { code }
     → openid 已在 client_user_account
-    → 返回 AuthTokenVO + Set-Cookie(refresh)
+    → 返回 AuthTokenResponse + Set-Cookie(refresh)
 ```
 
 ### 5.2 未绑定 — 绑定已有账号
@@ -167,7 +167,7 @@ wx.login → code
     → 返回 { bindToken, expiresIn, needBind: true }
     → 用户输入已有用户名密码
     → POST .../wechat-miniprogram/bind { bindToken, username, password }
-    → 校验密码 + bindOAuth + 返回 AuthTokenVO
+    → 校验密码 + bindOAuth + 返回 AuthTokenResponse
 ```
 
 ### 5.3 未绑定 — 注册新账号并绑定
@@ -178,7 +178,7 @@ wx.login → code
     → 返回 { bindToken, expiresIn, needBind: true }
     → 用户填写注册信息（须携带同一 bindToken）
     → POST .../wechat-miniprogram/register { bindToken, username, password, nickname? }
-    → 创建用户 + bindOAuth + 返回 AuthTokenVO
+    → 创建用户 + bindOAuth + 返回 AuthTokenResponse
 ```
 
 > **注意**：`/client/api/auth/register` 普通注册接口**不支持** `bindToken`，不会完成微信绑定。微信场景请使用 `.../wechat-miniprogram/register`。
@@ -196,7 +196,7 @@ wx.login → code
 
 ## 6. 响应结构
 
-### 6.1 已绑定 / 绑定成功 / 绑定注册成功 — `AuthTokenVO`
+### 6.1 已绑定 / 绑定成功 / 绑定注册成功 — `AuthTokenResponse`
 
 ```json
 {
@@ -214,7 +214,7 @@ wx.login → code
 }
 ```
 
-### 6.2 未绑定 — `ClientWechatPendingBindVO`
+### 6.2 未绑定 — `ClientWechatPendingBindResponse`
 
 ```json
 {

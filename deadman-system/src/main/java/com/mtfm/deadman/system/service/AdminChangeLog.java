@@ -3,7 +3,7 @@ package com.mtfm.deadman.system.service;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mtfm.deadman.common.page.PageParam;
-import com.mtfm.deadman.common.page.PageVO;
+import com.mtfm.deadman.common.page.PageResponse;
 import com.mtfm.deadman.system.entity.SysAdminChange;
 import com.mtfm.deadman.system.mapper.SysAdminChangeMapper;
 import lombok.RequiredArgsConstructor;
@@ -39,11 +39,11 @@ public class AdminChangeLog {
                 .createTime(LocalDateTime.now()).build());
     }
 
-    public PageVO<SysAdminChange> page(String type, PageParam query) {
+    public PageResponse<SysAdminChange> page(String type, PageParam query) {
         var page = mapper.selectPage(new Page<>(query.resolvedCurrent(), query.resolvedSize()),
                 new LambdaQueryWrapper<SysAdminChange>().eq(SysAdminChange::getResourceType, type)
                         .orderByDesc(SysAdminChange::getCreateTime, SysAdminChange::getId));
-        return PageVO.of(page.getRecords(), page.getTotal(), query);
+        return PageResponse.of(page.getRecords(), page.getTotal(), query);
     }
 
     private String limit(String value, int max) {

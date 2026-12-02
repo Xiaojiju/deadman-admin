@@ -14,11 +14,11 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.mtfm.deadman.common.exception.BusinessException;
 import com.mtfm.deadman.plugin.pay.constant.MerchantEntityType;
 import com.mtfm.deadman.plugin.pay.constant.TransferQuotaDefaults;
-import com.mtfm.deadman.plugin.pay.dto.transfer.UpdateTransferQuotaRequest;
+import com.mtfm.deadman.plugin.pay.models.request.transfer.UpdateTransferQuotaRequest;
 import com.mtfm.deadman.plugin.pay.entity.PaymentTransferQuota;
 import com.mtfm.deadman.plugin.pay.mapper.PaymentTransferBillMapper;
 import com.mtfm.deadman.plugin.pay.mapper.PaymentTransferQuotaMapper;
-import com.mtfm.deadman.plugin.pay.vo.transfer.TransferQuotaVO;
+import com.mtfm.deadman.plugin.pay.models.response.transfer.TransferQuotaResponse;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -59,7 +59,7 @@ public class TransferQuotaService {
      *
      * @return 额度视图
      */
-    public TransferQuotaVO getQuota() {
+    public TransferQuotaResponse getQuota() {
         PaymentTransferQuota quota = requireCurrent();
         LocalDateTime dayStart = todayStart();
         LocalDateTime dayEnd = dayStart.plusDays(1);
@@ -77,7 +77,7 @@ public class TransferQuotaService {
      * @return 更新后额度视图
      */
     @Transactional(rollbackFor = Exception.class)
-    public TransferQuotaVO updateQuota(UpdateTransferQuotaRequest request) {
+    public TransferQuotaResponse updateQuota(UpdateTransferQuotaRequest request) {
         String entityType = normalizeEntityType(request.merchantEntityType());
         validateAdjustableLimits(entityType, request);
         PaymentTransferQuota quota = requireCurrent();
@@ -99,7 +99,7 @@ public class TransferQuotaService {
      * @return 更新后额度视图
      */
     @Transactional(rollbackFor = Exception.class)
-    public TransferQuotaVO pauseDispatch() {
+    public TransferQuotaResponse pauseDispatch() {
         PaymentTransferQuota quota = requireCurrent();
         quota.setDispatchEnabled(0);
         transferQuotaMapper.updateById(quota);
@@ -112,7 +112,7 @@ public class TransferQuotaService {
      * @return 更新后额度视图
      */
     @Transactional(rollbackFor = Exception.class)
-    public TransferQuotaVO resumeDispatch() {
+    public TransferQuotaResponse resumeDispatch() {
         PaymentTransferQuota quota = requireCurrent();
         quota.setDispatchEnabled(1);
         transferQuotaMapper.updateById(quota);
@@ -268,9 +268,9 @@ public class TransferQuotaService {
         }
     }
 
-    private static TransferQuotaVO toVo(PaymentTransferQuota quota, long usedDaily, long usedMonthly) {
+    private static TransferQuotaResponse toVo(PaymentTransferQuota quota, long usedDaily, long usedMonthly) {
         boolean individual = MerchantEntityType.INDIVIDUAL.equals(quota.getMerchantEntityType());
-        return new TransferQuotaVO(
+        return new TransferQuotaResponse(
                 quota.getMerchantEntityType(),
                 quota.getSingleLimitCents(),
                 quota.getUserDailyLimitCents(),

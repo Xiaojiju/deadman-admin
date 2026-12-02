@@ -6,7 +6,7 @@ import com.mtfm.deadman.common.exception.BusinessException;
 import com.mtfm.deadman.common.result.ResultCode;
 import com.mtfm.deadman.common.spi.UserAuthorityCache;
 import com.mtfm.deadman.common.util.DedupUtils;
-import com.mtfm.deadman.system.dto.role.BatchRoleUsersRequest;
+import com.mtfm.deadman.system.models.request.role.BatchRoleUsersRequest;
 import com.mtfm.deadman.system.entity.SysRole;
 import com.mtfm.deadman.system.entity.SysUserRole;
 import com.mtfm.deadman.system.mapper.SysUserRoleMapper;

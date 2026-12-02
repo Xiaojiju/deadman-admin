@@ -17,9 +17,9 @@ import com.mtfm.deadman.plugin.pay.spi.merchant.SubMerchantMediaUploadResult;
 import com.mtfm.deadman.plugin.pay.spi.merchant.SubMerchantProvider;
 import com.mtfm.deadman.plugin.pay.wechat.client.WechatPayApiGateway;
 import com.mtfm.deadman.plugin.pay.wechat.constant.WechatPayProviderIds;
-import com.mtfm.deadman.plugin.pay.wechat.vo.WechatEcommerceApplymentCommand;
-import com.mtfm.deadman.plugin.pay.wechat.vo.WechatEcommerceApplymentResult;
-import com.mtfm.deadman.plugin.pay.wechat.vo.WechatMediaUploadResult;
+import com.mtfm.deadman.plugin.pay.wechat.models.response.WechatEcommerceApplymentCommand;
+import com.mtfm.deadman.plugin.pay.wechat.models.response.WechatEcommerceApplymentResult;
+import com.mtfm.deadman.plugin.pay.wechat.models.response.WechatMediaUploadResult;
 
 import lombok.RequiredArgsConstructor;
 import com.mtfm.deadman.plugin.pay.support.PayErrorCodes;

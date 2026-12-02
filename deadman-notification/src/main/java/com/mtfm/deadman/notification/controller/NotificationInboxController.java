@@ -1,12 +1,12 @@
 package com.mtfm.deadman.notification.controller;
 
-import com.mtfm.deadman.common.page.PageVO;
+import com.mtfm.deadman.common.page.PageResponse;
 import com.mtfm.deadman.common.auth.AuthRealm;
 import com.mtfm.deadman.common.auth.RequireAuth;
 import com.mtfm.deadman.common.result.Result;
-import com.mtfm.deadman.notification.dto.NotificationInboxPageQuery;
+import com.mtfm.deadman.notification.models.params.NotificationInboxPageQuery;
 import com.mtfm.deadman.notification.service.NotificationInboxService;
-import com.mtfm.deadman.notification.vo.NotificationInboxVO;
+import com.mtfm.deadman.notification.models.response.NotificationInboxResponse;
 import com.mtfm.deadman.security.LoginUser;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
@@ -42,7 +42,7 @@ public class NotificationInboxController {
     @GetMapping
     @PreAuthorize("hasAuthority('notification:inbox:read')")
     @RequireAuth(AuthRealm.ADMIN)
-    public Result<PageVO<NotificationInboxVO>> pageInbox(
+    public Result<PageResponse<NotificationInboxResponse>> pageInbox(
             @AuthenticationPrincipal LoginUser loginUser, @Valid NotificationInboxPageQuery query) {
         return Result.ok(notificationInboxService.pageInbox(loginUser.getUserId(), query));
     }

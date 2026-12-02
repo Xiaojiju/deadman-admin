@@ -10,7 +10,7 @@ import com.mtfm.deadman.system.mapper.SysUserRoleMapper;
 import com.mtfm.deadman.security.LoginUser;
 import com.mtfm.deadman.common.util.DedupUtils;
 import com.mtfm.deadman.common.spi.UserAuthorityCache;
-import com.mtfm.deadman.security.vo.auth.UserAuthorityVO;
+import com.mtfm.deadman.security.models.response.auth.UserAuthorityResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
@@ -65,10 +65,10 @@ public class AuthPermissionService implements UserAuthorityCache {
      * @param userId 用户ID
      * @return 用户权限
      */
-    public UserAuthorityVO getUserAuthority(Long userId) {
+    public UserAuthorityResponse getUserAuthority(Long userId) {
         Set<String> roleCodes = loadRoleCodes(userId);
         Set<String> permissionCodes = resolvePermissionCodesForDisplay(userId, roleCodes);
-        return new UserAuthorityVO(
+        return new UserAuthorityResponse(
                 roleCodes.stream().sorted().toList(),
                 permissionCodes.stream().sorted().toList(),
                 roleCodes.contains(SysRoleCodes.SUPER_ADMIN));

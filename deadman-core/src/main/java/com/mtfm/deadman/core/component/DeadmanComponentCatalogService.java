@@ -1,6 +1,6 @@
 package com.mtfm.deadman.core.component;
 
-import com.mtfm.deadman.core.component.vo.DeadmanComponentVO;
+import com.mtfm.deadman.core.component.models.response.DeadmanComponentResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -20,12 +20,12 @@ public class DeadmanComponentCatalogService {
      *
      * @return 组件展示列表
      */
-    public List<DeadmanComponentVO> listComponents() {
+    public List<DeadmanComponentResponse> listComponents() {
         return deadmanComponentRegistry.list().stream().map(this::toVo).toList();
     }
 
-    private DeadmanComponentVO toVo(DeadmanComponentDescriptor descriptor) {
-        return new DeadmanComponentVO(
+    private DeadmanComponentResponse toVo(DeadmanComponentDescriptor descriptor) {
+        return new DeadmanComponentResponse(
                 descriptor.code(),
                 descriptor.name(),
                 descriptor.description(),

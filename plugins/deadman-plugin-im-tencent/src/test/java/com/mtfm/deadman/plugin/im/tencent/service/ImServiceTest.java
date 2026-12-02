@@ -24,7 +24,7 @@ import com.mtfm.deadman.plugin.im.tencent.spi.ImSubject;
 import com.mtfm.deadman.plugin.im.tencent.spi.ImUserProfileSource;
 import com.mtfm.deadman.plugin.im.tencent.spi.ImUserRealmBridge;
 import com.mtfm.deadman.plugin.im.tencent.util.ImUserIdFormatter;
-import com.mtfm.deadman.plugin.im.tencent.vo.ImCredentialVO;
+import com.mtfm.deadman.plugin.im.tencent.models.response.ImCredentialResponse;
 
 /**
  * {@link ImService} 单元测试。
@@ -68,7 +68,7 @@ class ImServiceTest {
             return 1;
         });
 
-        ImCredentialVO credential = imService.issueCredential(subject);
+        ImCredentialResponse credential = imService.issueCredential(subject);
 
         assertThat(credential.imUserId()).isEqualTo("client_CL20260001");
         assertThat(credential.userSig()).isEqualTo("mock-usersig-client_CL20260001");
@@ -93,7 +93,7 @@ class ImServiceTest {
                 .nickname("测试用户")
                 .build());
 
-        ImCredentialVO credential = imService.issueCredentialForCurrentUser("client");
+        ImCredentialResponse credential = imService.issueCredentialForCurrentUser("client");
 
         assertThat(credential.imUserId()).isEqualTo("client_CL20260001");
     }

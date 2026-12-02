@@ -2,17 +2,17 @@ package com.mtfm.deadman.notification.controller;
 
 import com.mtfm.deadman.common.auth.AuthRealm;
 import com.mtfm.deadman.common.auth.RequireAuth;
-import com.mtfm.deadman.common.page.PageVO;
+import com.mtfm.deadman.common.page.PageResponse;
 import com.mtfm.deadman.common.result.Result;
-import com.mtfm.deadman.notification.dto.NotificationDraftPageQuery;
-import com.mtfm.deadman.notification.dto.NotificationSentPageQuery;
-import com.mtfm.deadman.notification.dto.SaveNotificationDraftRequest;
-import com.mtfm.deadman.notification.dto.SendNotificationRequest;
+import com.mtfm.deadman.notification.models.params.NotificationDraftPageQuery;
+import com.mtfm.deadman.notification.models.params.NotificationSentPageQuery;
+import com.mtfm.deadman.notification.models.request.SaveNotificationDraftRequest;
+import com.mtfm.deadman.notification.models.request.SendNotificationRequest;
 import com.mtfm.deadman.notification.service.NotificationSendService;
-import com.mtfm.deadman.notification.vo.NotificationDraftVO;
-import com.mtfm.deadman.notification.vo.NotificationSendResultVO;
-import com.mtfm.deadman.notification.vo.NotificationSentStatsVO;
-import com.mtfm.deadman.notification.vo.NotificationSentVO;
+import com.mtfm.deadman.notification.models.response.NotificationDraftResponse;
+import com.mtfm.deadman.notification.models.response.NotificationSendResultResponse;
+import com.mtfm.deadman.notification.models.response.NotificationSentStatsResponse;
+import com.mtfm.deadman.notification.models.response.NotificationSentResponse;
 import com.mtfm.deadman.security.LoginUser;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -43,7 +43,7 @@ public class NotificationSendController {
     @PostMapping("/send")
     @PreAuthorize("hasAuthority('notification:send')")
     @RequireAuth(AuthRealm.ADMIN)
-    public Result<NotificationSendResultVO> send(
+    public Result<NotificationSendResultResponse> send(
             @AuthenticationPrincipal LoginUser loginUser, @Valid @RequestBody SendNotificationRequest request) {
         return Result.ok(notificationSendService.send(loginUser.getUserId(), request));
     }
@@ -54,7 +54,7 @@ public class NotificationSendController {
     @PostMapping("/drafts")
     @PreAuthorize("hasAuthority('notification:send')")
     @RequireAuth(AuthRealm.ADMIN)
-    public Result<NotificationDraftVO> createDraft(
+    public Result<NotificationDraftResponse> createDraft(
             @AuthenticationPrincipal LoginUser loginUser,
             @Valid @RequestBody SaveNotificationDraftRequest request) {
         return Result.ok(notificationSendService.createDraft(loginUser.getUserId(), request));
@@ -66,7 +66,7 @@ public class NotificationSendController {
     @PutMapping("/drafts/{id}")
     @PreAuthorize("hasAuthority('notification:send')")
     @RequireAuth(AuthRealm.ADMIN)
-    public Result<NotificationDraftVO> updateDraft(
+    public Result<NotificationDraftResponse> updateDraft(
             @AuthenticationPrincipal LoginUser loginUser,
             @PathVariable("id") Long id,
             @Valid @RequestBody SaveNotificationDraftRequest request) {
@@ -79,7 +79,7 @@ public class NotificationSendController {
     @GetMapping("/drafts")
     @PreAuthorize("hasAuthority('notification:send')")
     @RequireAuth(AuthRealm.ADMIN)
-    public Result<PageVO<NotificationDraftVO>> pageDrafts(
+    public Result<PageResponse<NotificationDraftResponse>> pageDrafts(
             @AuthenticationPrincipal LoginUser loginUser, @Valid NotificationDraftPageQuery query) {
         return Result.ok(notificationSendService.pageDrafts(loginUser.getUserId(), query));
     }
@@ -90,7 +90,7 @@ public class NotificationSendController {
     @GetMapping("/drafts/{id}")
     @PreAuthorize("hasAuthority('notification:send')")
     @RequireAuth(AuthRealm.ADMIN)
-    public Result<NotificationDraftVO> getDraft(
+    public Result<NotificationDraftResponse> getDraft(
             @AuthenticationPrincipal LoginUser loginUser, @PathVariable("id") Long id) {
         return Result.ok(notificationSendService.getDraft(loginUser.getUserId(), id));
     }
@@ -113,7 +113,7 @@ public class NotificationSendController {
     @PostMapping("/drafts/{id}/send")
     @PreAuthorize("hasAuthority('notification:send')")
     @RequireAuth(AuthRealm.ADMIN)
-    public Result<NotificationSendResultVO> sendDraft(
+    public Result<NotificationSendResultResponse> sendDraft(
             @AuthenticationPrincipal LoginUser loginUser,
             @PathVariable("id") Long id,
             @Valid @RequestBody SendNotificationRequest request) {
@@ -125,7 +125,7 @@ public class NotificationSendController {
      */
     @GetMapping("/sent")
     @PreAuthorize("hasAuthority('notification:sent:read')")
-    public Result<PageVO<NotificationSentVO>> pageSent(@Valid NotificationSentPageQuery query) {
+    public Result<PageResponse<NotificationSentResponse>> pageSent(@Valid NotificationSentPageQuery query) {
         return Result.ok(notificationSendService.pageSent(query));
     }
 
@@ -134,7 +134,7 @@ public class NotificationSendController {
      */
     @GetMapping("/sent/stats")
     @PreAuthorize("hasAuthority('notification:sent:read')")
-    public Result<NotificationSentStatsVO> sentStats() {
+    public Result<NotificationSentStatsResponse> sentStats() {
         return Result.ok(notificationSendService.stats());
     }
 }

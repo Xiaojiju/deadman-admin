@@ -3,7 +3,7 @@ package com.mtfm.deadman.component.client.auth.provider;
 import com.mtfm.deadman.common.enums.UserStatus;
 import com.mtfm.deadman.component.client.auth.ClientLoginUser;
 import com.mtfm.deadman.component.client.auth.token.ClientUsernamePasswordAuthenticationToken;
-import com.mtfm.deadman.component.client.dto.ClientLoginPasswordRequest;
+import com.mtfm.deadman.component.client.models.request.ClientLoginPasswordRequest;
 import com.mtfm.deadman.component.client.entity.ClientUserAccount;
 import com.mtfm.deadman.component.client.entity.ClientUserBase;
 import com.mtfm.deadman.component.client.service.ClientUserAccountService;

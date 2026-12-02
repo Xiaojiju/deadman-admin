@@ -68,7 +68,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ResultCreateOpenAppResultVO'
+                $ref: '#/components/schemas/ResultCreateOpenAppResultResponse'
         '401':
           $ref: '../_shared/components.yaml#/components/responses/Unauthorized'
         '403':
@@ -96,7 +96,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ResultOpenAppSummaryVO'
+                $ref: '#/components/schemas/ResultOpenAppSummaryResponse'
         '401':
           $ref: '../_shared/components.yaml#/components/responses/Unauthorized'
         '403':
@@ -138,7 +138,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ResultRotateOpenAppSecretResultVO'
+                $ref: '#/components/schemas/ResultRotateOpenAppSecretResultResponse'
         '401':
           $ref: '../_shared/components.yaml#/components/responses/Unauthorized'
         '403':
@@ -174,7 +174,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ResultOpenOAuthTokenVO'
+                $ref: '#/components/schemas/ResultOpenOAuthTokenResponse'
               example:
                 code: 0
                 msg: success
@@ -272,7 +272,7 @@ components:
         tokenTtlSec:
           type: integer
 
-    OpenAppSummaryVO:
+    OpenAppSummaryResponse:
       type: object
       properties:
         id:
@@ -308,7 +308,7 @@ components:
           type: string
           format: date-time
 
-    CreateOpenAppResultVO:
+    CreateOpenAppResultResponse:
       type: object
       properties:
         appId:
@@ -327,7 +327,7 @@ components:
           items:
             type: string
 
-    RotateOpenAppSecretResultVO:
+    RotateOpenAppSecretResultResponse:
       type: object
       properties:
         appId:
@@ -354,7 +354,7 @@ components:
           type: string
           description: 用户申请的 auth_code
 
-    OpenAuthSubjectVO:
+    OpenAuthSubjectResponse:
       type: object
       properties:
         realm:
@@ -370,7 +370,7 @@ components:
           type: string
           description: 用户对外编码
 
-    OpenOAuthTokenVO:
+    OpenOAuthTokenResponse:
       type: object
       description: Token 字段使用 snake_case（OAuth 惯例）
       properties:
@@ -388,7 +388,7 @@ components:
           type: string
           description: 空格分隔的 scope 字符串
         subject:
-          $ref: '#/components/schemas/OpenAuthSubjectVO'
+          $ref: '#/components/schemas/OpenAuthSubjectResponse'
 
     ResultOpenAppSummaryList:
       allOf:
@@ -398,39 +398,39 @@ components:
             data:
               type: array
               items:
-                $ref: '#/components/schemas/OpenAppSummaryVO'
+                $ref: '#/components/schemas/OpenAppSummaryResponse'
 
-    ResultOpenAppSummaryVO:
+    ResultOpenAppSummaryResponse:
       allOf:
         - $ref: '../_shared/components.yaml#/components/schemas/ResultBase'
         - type: object
           properties:
             data:
-              $ref: '#/components/schemas/OpenAppSummaryVO'
+              $ref: '#/components/schemas/OpenAppSummaryResponse'
 
-    ResultCreateOpenAppResultVO:
+    ResultCreateOpenAppResultResponse:
       allOf:
         - $ref: '../_shared/components.yaml#/components/schemas/ResultBase'
         - type: object
           properties:
             data:
-              $ref: '#/components/schemas/CreateOpenAppResultVO'
+              $ref: '#/components/schemas/CreateOpenAppResultResponse'
 
-    ResultRotateOpenAppSecretResultVO:
+    ResultRotateOpenAppSecretResultResponse:
       allOf:
         - $ref: '../_shared/components.yaml#/components/schemas/ResultBase'
         - type: object
           properties:
             data:
-              $ref: '#/components/schemas/RotateOpenAppSecretResultVO'
+              $ref: '#/components/schemas/RotateOpenAppSecretResultResponse'
 
-    ResultOpenOAuthTokenVO:
+    ResultOpenOAuthTokenResponse:
       allOf:
         - $ref: '../_shared/components.yaml#/components/schemas/ResultBase'
         - type: object
           properties:
             data:
-              $ref: '#/components/schemas/OpenOAuthTokenVO'
+              $ref: '#/components/schemas/OpenOAuthTokenResponse'
 
     ResultVoid:
       allOf:

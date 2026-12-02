@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.mtfm.deadman.common.result.Result;
-import com.mtfm.deadman.plugin.logistics.dto.LogisticsApiRequests;
+import com.mtfm.deadman.plugin.logistics.models.request.LogisticsApiRequests;
 import com.mtfm.deadman.plugin.logistics.service.LogisticsService;
 import com.mtfm.deadman.plugin.logistics.spi.carrier.LogisticsCarrierDetectResult;
 import com.mtfm.deadman.plugin.logistics.spi.ship.LogisticsConsumerShipCancelResult;
@@ -24,7 +24,7 @@ import com.mtfm.deadman.plugin.logistics.spi.track.LogisticsSubscribeResult;
 import com.mtfm.deadman.plugin.logistics.spi.track.LogisticsTrackQueryContext;
 import com.mtfm.deadman.plugin.logistics.spi.track.LogisticsTrackQueryResult;
 import com.mtfm.deadman.plugin.logistics.spi.waybill.LogisticsWaybillCancelResult;
-import com.mtfm.deadman.plugin.logistics.vo.LogisticsCarrierOptionVO;
+import com.mtfm.deadman.plugin.logistics.models.response.LogisticsCarrierOptionResponse;
 import com.mtfm.deadman.plugin.logistics.spi.waybill.LogisticsWaybillOrderResult;
 
 import jakarta.validation.Valid;
@@ -59,7 +59,7 @@ public class LogisticsController {
      */
     @GetMapping("/carriers")
     @PreAuthorize("hasAuthority(T(com.mtfm.deadman.plugin.logistics.permission.LogisticsPermissions).CARRIER_LIST)")
-    public Result<List<LogisticsCarrierOptionVO>> listCarriers(
+    public Result<List<LogisticsCarrierOptionResponse>> listCarriers(
             @RequestParam(value = "providerId", required = false) String providerId) {
         return Result.ok(logisticsService.listCarriers(providerId));
     }

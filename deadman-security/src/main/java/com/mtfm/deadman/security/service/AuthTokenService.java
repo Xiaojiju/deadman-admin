@@ -4,7 +4,7 @@ import com.mtfm.deadman.security.constants.AdminAuthConstants;
 import com.mtfm.deadman.security.token.AuthTokenIssueProvider;
 import com.mtfm.deadman.security.token.AuthTokenIssueProviderRegistry;
 import com.mtfm.deadman.security.token.AuthTokenSubject;
-import com.mtfm.deadman.security.vo.auth.AuthTokenVO;
+import com.mtfm.deadman.security.models.response.auth.AuthTokenResponse;
 import com.mtfm.deadman.system.entity.UserBase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -25,7 +25,7 @@ public class AuthTokenService {
      * @param subject 令牌主体
      * @return 双令牌视图
      */
-    public AuthTokenVO issue(String realm, AuthTokenSubject subject) {
+    public AuthTokenResponse issue(String realm, AuthTokenSubject subject) {
         return providerRegistry.require(realm).issue(subject);
     }
 
@@ -35,7 +35,7 @@ public class AuthTokenService {
      * @param userBase 用户基础信息
      * @return 双令牌视图
      */
-    public AuthTokenVO issue(UserBase userBase) {
+    public AuthTokenResponse issue(UserBase userBase) {
         return issue(
                 AdminAuthConstants.JWT_REALM,
                 new AuthTokenSubject(userBase.getId(), userBase.getUserCode(), userBase.getNickname()));
@@ -48,7 +48,7 @@ public class AuthTokenService {
      * @param refreshToken Refresh Token
      * @return 新的双令牌视图
      */
-    public AuthTokenVO refresh(String realm, String refreshToken) {
+    public AuthTokenResponse refresh(String realm, String refreshToken) {
         return providerRegistry.require(realm).refresh(refreshToken);
     }
 

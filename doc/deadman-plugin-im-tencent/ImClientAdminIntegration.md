@@ -161,7 +161,7 @@ SecretKey **仅留在后端**；前端只用返回的 UserSig 调用腾讯云 TI
 |------|------|------|------|
 | GET | `/client/api/im/credential` | 用户端 JWT | 为当前登录 C 端用户签发 IM 凭证 |
 
-**响应 `data`（`ImCredentialVO`）：**
+**响应 `data`（`ImCredentialResponse`）：**
 
 | 字段 | 类型 | 说明 |
 |------|------|------|
@@ -204,7 +204,7 @@ Authorization: Bearer {clientAccessToken}
 | `realm` | 是 | 用户域，如 `client`、`admin` |
 | `subjectId` | 是 | 域内稳定主键（userCode） |
 
-**响应 `data`（`ImUserLookupVO`）：** `realmId`、`subjectId`、`imUserId`
+**响应 `data`（`ImUserLookupResponse`）：** `realmId`、`subjectId`、`imUserId`
 
 典型客服场景：管理端先 `lookup?realm=client&subjectId=CL20260001` 得到对端 `imUserId`，再用自身 credential 登录 TIM 后发起单聊。
 

@@ -4,15 +4,15 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mtfm.deadman.common.enums.AccountType;
 import com.mtfm.deadman.common.enums.UserStatus;
-import com.mtfm.deadman.common.page.PageVO;
+import com.mtfm.deadman.common.page.PageResponse;
 import com.mtfm.deadman.component.client.constants.ClientAuthConstants;
-import com.mtfm.deadman.component.client.dto.ClientUserAdminPageQuery;
+import com.mtfm.deadman.component.client.models.params.ClientUserAdminPageQuery;
 import com.mtfm.deadman.component.client.entity.ClientUserAccount;
 import com.mtfm.deadman.component.client.entity.ClientUserBase;
 import com.mtfm.deadman.component.client.entity.ClientUserPassword;
-import com.mtfm.deadman.component.client.vo.ClientUserAccountBindingVO;
-import com.mtfm.deadman.component.client.vo.ClientUserAdminDetailVO;
-import com.mtfm.deadman.component.client.vo.ClientUserAdminSummaryVO;
+import com.mtfm.deadman.component.client.models.response.ClientUserAccountBindingResponse;
+import com.mtfm.deadman.component.client.models.response.ClientUserAdminDetailResponse;
+import com.mtfm.deadman.component.client.models.response.ClientUserAdminSummaryResponse;
 import com.mtfm.deadman.security.token.AuthTokenIssueProviderRegistry;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -42,7 +42,7 @@ public class ClientUserAdminService {
      * @param query 查询条件
      * @return 分页结果
      */
-    public PageVO<ClientUserAdminSummaryVO> pageUsers(ClientUserAdminPageQuery query) {
+    public PageResponse<ClientUserAdminSummaryResponse> pageUsers(ClientUserAdminPageQuery query) {
         LambdaQueryWrapper<ClientUserBase> wrapper =
             new LambdaQueryWrapper<ClientUserBase>().orderByDesc(ClientUserBase::getCreateTime);
         if (query.getStatus() != null) {
@@ -67,19 +67,19 @@ public class ClientUserAdminService {
             clientUserService.page(new Page<>(query.resolvedCurrent(), query.resolvedSize()), wrapper);
         List<ClientUserBase> records = page.getRecords();
         if (records.isEmpty()) {
-            return PageVO.of(List.of(), page.getTotal(), query);
+            return PageResponse.of(List.of(), page.getTotal(), query);
         }
 
         List<Long> userIds = records.stream().map(ClientUserBase::getId).toList();
         Map<Long, String> usernames = loadPrimaryUsernames(userIds);
         Map<Long, String> phones = clientUserAccountService.loadPhonesByUserIds(userIds);
 
-        List<ClientUserAdminSummaryVO> items = records.stream()
-            .map(user -> new ClientUserAdminSummaryVO(user.getId(), user.getUserCode(), usernames.get(user.getId()),
+        List<ClientUserAdminSummaryResponse> items = records.stream()
+            .map(user -> new ClientUserAdminSummaryResponse(user.getId(), user.getUserCode(), usernames.get(user.getId()),
                 user.getNickname(), user.getAvatarFileId(), phones.get(user.getId()), user.getStatus(),
                 user.getCreateTime()))
             .toList();
-        return PageVO.of(items, page.getTotal(), query);
+        return PageResponse.of(items, page.getTotal(), query);
     }
 
     /**
@@ -88,7 +88,7 @@ public class ClientUserAdminService {
      * @param userId 用户 ID
      * @return 详情
      */
-    public ClientUserAdminDetailVO getUserDetail(Long userId) {
+    public ClientUserAdminDetailResponse getUserDetail(Long userId) {
         ClientUserBase user = clientUserService.requireById(userId);
         return toDetail(user);
     }
@@ -100,7 +100,7 @@ public class ClientUserAdminService {
      * @return 更新后详情
      */
     @Transactional(rollbackFor = Exception.class)
-    public ClientUserAdminDetailVO disableUser(Long userId) {
+    public ClientUserAdminDetailResponse disableUser(Long userId) {
         ClientUserBase user = clientUserService.requireById(userId);
         if (user.getStatus() != null && user.getStatus() == UserStatus.DISABLED.getValue()) {
             return toDetail(user);
@@ -127,15 +127,15 @@ public class ClientUserAdminService {
         invalidateSessions(userId);
     }
 
-    private ClientUserAdminDetailVO toDetail(ClientUserBase user) {
+    private ClientUserAdminDetailResponse toDetail(ClientUserBase user) {
         String username = loadPrimaryUsernames(List.of(user.getId())).get(user.getId());
         String phone = clientUserAccountService.findPhoneByUserId(user.getId());
-        List<ClientUserAccountBindingVO> accounts = clientUserAccountService
+        List<ClientUserAccountBindingResponse> accounts = clientUserAccountService
             .list(new LambdaQueryWrapper<ClientUserAccount>().eq(ClientUserAccount::getUserId, user.getId())).stream()
-            .map(account -> new ClientUserAccountBindingVO(account.getAccountType(), account.getAccountIdentifier(),
+            .map(account -> new ClientUserAccountBindingResponse(account.getAccountType(), account.getAccountIdentifier(),
                 account.getOauthProvider(), account.getVerified(), account.getStatus()))
             .toList();
-        return new ClientUserAdminDetailVO(user.getId(), user.getUserCode(), username, user.getNickname(),
+        return new ClientUserAdminDetailResponse(user.getId(), user.getUserCode(), username, user.getNickname(),
             user.getAvatarFileId(), phone, user.getStatus(), accounts, user.getCreateTime(), user.getUpdateTime());
     }
 

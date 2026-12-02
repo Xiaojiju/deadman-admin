@@ -1,7 +1,7 @@
 package com.mtfm.deadman.component.client.config;
 
 import com.mtfm.deadman.core.component.DeadmanComponentDescriptor;
-import com.mtfm.deadman.core.component.vo.DeadmanComponentUiHints;
+import com.mtfm.deadman.core.component.models.response.DeadmanComponentUiHints;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

@@ -121,7 +121,7 @@ OAuth 写入 `client_user_account`：`account_type=OAUTH`，`oauth_provider=wech
 
 ### 5.1 登录成功（已绑定）
 
-返回 `AuthTokenVO`：`accessToken`、`tokenType`、`expiresIn`；同时 Set-Cookie 写入 Refresh Token。
+返回 `AuthTokenResponse`：`accessToken`、`tokenType`、`expiresIn`；同时 Set-Cookie 写入 Refresh Token。
 
 ### 5.2 待绑定
 

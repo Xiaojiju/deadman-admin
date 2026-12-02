@@ -23,11 +23,11 @@ import com.mtfm.deadman.plugin.pay.wechat.client.model.PayScoreServiceOrderRespo
 import com.mtfm.deadman.plugin.pay.wechat.config.WechatPayPluginProperties;
 import com.mtfm.deadman.plugin.pay.wechat.config.WechatPayProviderBindingProperties;
 import com.mtfm.deadman.plugin.pay.wechat.constant.WechatPayProviderIds;
-import com.mtfm.deadman.plugin.pay.wechat.vo.WechatPayScoreCancelCommand;
-import com.mtfm.deadman.plugin.pay.wechat.vo.WechatPayScoreCompleteCommand;
-import com.mtfm.deadman.plugin.pay.wechat.vo.WechatPayScoreCreateCommand;
-import com.mtfm.deadman.plugin.pay.wechat.vo.WechatPayScoreParseResult;
-import com.mtfm.deadman.plugin.pay.wechat.vo.WechatPayScorePermissionCommand;
+import com.mtfm.deadman.plugin.pay.wechat.models.response.WechatPayScoreCancelCommand;
+import com.mtfm.deadman.plugin.pay.wechat.models.response.WechatPayScoreCompleteCommand;
+import com.mtfm.deadman.plugin.pay.wechat.models.response.WechatPayScoreCreateCommand;
+import com.mtfm.deadman.plugin.pay.wechat.models.response.WechatPayScoreParseResult;
+import com.mtfm.deadman.plugin.pay.wechat.models.response.WechatPayScorePermissionCommand;
 
 import lombok.RequiredArgsConstructor;
 import com.mtfm.deadman.plugin.pay.support.WechatPayErrorCodes;

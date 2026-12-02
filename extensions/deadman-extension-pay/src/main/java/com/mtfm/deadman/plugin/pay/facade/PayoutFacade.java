@@ -7,12 +7,12 @@ import com.mtfm.deadman.common.exception.BusinessException;
 import com.mtfm.deadman.common.result.ResultCode;
 import com.mtfm.deadman.plugin.pay.constant.PlatformFundAccountType;
 import com.mtfm.deadman.plugin.pay.constant.PlatformFundBizScene;
-import com.mtfm.deadman.plugin.pay.dto.transfer.CreateTransferRequest;
+import com.mtfm.deadman.plugin.pay.models.request.transfer.CreateTransferRequest;
 import com.mtfm.deadman.plugin.pay.service.PlatformFundLedgerService;
 import com.mtfm.deadman.plugin.pay.service.TransferService;
 import com.mtfm.deadman.plugin.pay.spi.common.ChannelNotifyContext;
-import com.mtfm.deadman.plugin.pay.vo.transfer.TransferBatchVO;
-import com.mtfm.deadman.plugin.pay.vo.transfer.TransferBillVO;
+import com.mtfm.deadman.plugin.pay.models.response.transfer.TransferBatchResponse;
+import com.mtfm.deadman.plugin.pay.models.response.transfer.TransferBillResponse;
 
 import lombok.RequiredArgsConstructor;
 
@@ -34,7 +34,7 @@ public class PayoutFacade {
      * @param request 转账请求
      * @return 批次视图
      */
-    public TransferBatchVO createPayout(CreateTransferRequest request) {
+    public TransferBatchResponse createPayout(CreateTransferRequest request) {
         PlatformFundLedgerService.assertAccount(
                 PlatformFundBizScene.PAYOUT_TO_WALLET, PlatformFundAccountType.OPERATION);
         if (request == null || !StringUtils.hasText(request.bizOrderNo())) {
@@ -49,7 +49,7 @@ public class PayoutFacade {
      * @param batchNo 批次号
      * @return 批次视图
      */
-    public TransferBatchVO getBatch(String batchNo) {
+    public TransferBatchResponse getBatch(String batchNo) {
         return transferService.getBatch(batchNo);
     }
 
@@ -69,7 +69,7 @@ public class PayoutFacade {
      * @param outBillNo 平台转账单号
      * @return 明细视图
      */
-    public TransferBillVO syncBillFromChannel(String outBillNo) {
+    public TransferBillResponse syncBillFromChannel(String outBillNo) {
         return transferService.syncBillFromChannel(outBillNo);
     }
 

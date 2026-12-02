@@ -15,14 +15,14 @@ import com.mtfm.deadman.plugin.pay.spi.profitsharing.ProfitSharingReceiver;
 import com.mtfm.deadman.plugin.pay.spi.profitsharing.ProfitSharingReturnRequest;
 import com.mtfm.deadman.plugin.pay.spi.profitsharing.ProfitSharingReturnResult;
 import com.mtfm.deadman.plugin.pay.wechat.client.WechatPayApiGateway;
-import com.mtfm.deadman.plugin.pay.wechat.vo.WechatAddProfitSharingReceiverCommand;
-import com.mtfm.deadman.plugin.pay.wechat.vo.WechatProfitSharingCreateCommand;
-import com.mtfm.deadman.plugin.pay.wechat.vo.WechatProfitSharingCreateResult;
-import com.mtfm.deadman.plugin.pay.wechat.vo.WechatProfitSharingFinishCommand;
-import com.mtfm.deadman.plugin.pay.wechat.vo.WechatProfitSharingQueryResult;
-import com.mtfm.deadman.plugin.pay.wechat.vo.WechatProfitSharingReceiverCommand;
-import com.mtfm.deadman.plugin.pay.wechat.vo.WechatProfitSharingReturnCommand;
-import com.mtfm.deadman.plugin.pay.wechat.vo.WechatProfitSharingReturnResult;
+import com.mtfm.deadman.plugin.pay.wechat.models.response.WechatAddProfitSharingReceiverCommand;
+import com.mtfm.deadman.plugin.pay.wechat.models.response.WechatProfitSharingCreateCommand;
+import com.mtfm.deadman.plugin.pay.wechat.models.response.WechatProfitSharingCreateResult;
+import com.mtfm.deadman.plugin.pay.wechat.models.response.WechatProfitSharingFinishCommand;
+import com.mtfm.deadman.plugin.pay.wechat.models.response.WechatProfitSharingQueryResult;
+import com.mtfm.deadman.plugin.pay.wechat.models.response.WechatProfitSharingReceiverCommand;
+import com.mtfm.deadman.plugin.pay.wechat.models.response.WechatProfitSharingReturnCommand;
+import com.mtfm.deadman.plugin.pay.wechat.models.response.WechatProfitSharingReturnResult;
 
 import lombok.RequiredArgsConstructor;
 

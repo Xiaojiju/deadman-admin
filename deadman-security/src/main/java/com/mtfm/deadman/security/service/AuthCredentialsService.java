@@ -3,9 +3,9 @@ package com.mtfm.deadman.security.service;
 import com.mtfm.deadman.common.event.user.UserCreatedEvent;
 import com.mtfm.deadman.common.event.user.UserCreationSource;
 import com.mtfm.deadman.common.spi.UserRoleAssignment;
-import com.mtfm.deadman.security.dto.auth.ChangePasswordRequest;
-import com.mtfm.deadman.security.dto.auth.RegisterRequest;
-import com.mtfm.deadman.security.vo.auth.RegisterResultVO;
+import com.mtfm.deadman.security.models.request.auth.ChangePasswordRequest;
+import com.mtfm.deadman.security.models.request.auth.RegisterRequest;
+import com.mtfm.deadman.security.models.response.auth.RegisterResultResponse;
 import com.mtfm.deadman.system.entity.UserBase;
 import com.mtfm.deadman.system.service.UserAccountService;
 import com.mtfm.deadman.system.service.UserBaseService;
@@ -37,13 +37,13 @@ public class AuthCredentialsService {
      * @return 注册结果
      */
     @Transactional(rollbackFor = Exception.class)
-    public RegisterResultVO register(RegisterRequest request) {
+    public RegisterResultResponse register(RegisterRequest request) {
         UserBase userBase = userBaseService.createActive(request.username(), request.nickname(), null);
         userAccountService.createLoginAccount(userBase.getId(), request.username(), null);
         userPasswordService.createPassword(userBase.getId(), request.password());
         userRoleAssignment.assignDefaultUserRole(userBase.getId());
         eventPublisher.publishEvent(new UserCreatedEvent(userBase.getId(), UserCreationSource.REGISTER));
-        return new RegisterResultVO(userBase.getUserCode(), userBase.getNickname());
+        return new RegisterResultResponse(userBase.getUserCode(), userBase.getNickname());
     }
 
     /**

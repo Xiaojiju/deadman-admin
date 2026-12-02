@@ -3,7 +3,7 @@ package com.mtfm.deadman.component.openauth.service;
 import com.mtfm.deadman.common.exception.BusinessException;
 import com.mtfm.deadman.common.result.ResultCode;
 import com.mtfm.deadman.component.openauth.constant.OpenAuthConstants;
-import com.mtfm.deadman.component.openauth.dto.OpenOAuthTokenRequest;
+import com.mtfm.deadman.component.openauth.models.request.OpenOAuthTokenRequest;
 import com.mtfm.deadman.component.openauth.entity.OpenApp;
 import com.mtfm.deadman.component.openauth.manager.OpenAuthSpiRegistry;
 import com.mtfm.deadman.component.openauth.spi.OpenAuthScope;
@@ -15,9 +15,9 @@ import com.mtfm.deadman.component.openauth.token.OpenTokenIssueResult;
 import com.mtfm.deadman.component.openauth.token.OpenTokenIssuer;
 import com.mtfm.deadman.component.openauth.util.OpenAuthCredentialGenerator;
 import com.mtfm.deadman.component.openauth.util.OpenAuthTextSupport;
-import com.mtfm.deadman.component.openauth.vo.OpenAuthCodeVO;
-import com.mtfm.deadman.component.openauth.vo.OpenAuthSubjectVO;
-import com.mtfm.deadman.component.openauth.vo.OpenOAuthTokenVO;
+import com.mtfm.deadman.component.openauth.models.response.OpenAuthCodeResponse;
+import com.mtfm.deadman.component.openauth.models.response.OpenAuthSubjectResponse;
+import com.mtfm.deadman.component.openauth.models.response.OpenOAuthTokenResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
@@ -43,7 +43,7 @@ public class OpenAuthFacadeService {
      * @param appId          目标应用 AppId
      * @return 授权码
      */
-    public OpenAuthCodeVO issueAuthCode(String realm, Authentication authentication, String appId) {
+    public OpenAuthCodeResponse issueAuthCode(String realm, Authentication authentication, String appId) {
         OpenApp app = openAppAdminService.requireEnabledByAppId(appId);
         validateRealm(app, realm);
         OpenAuthSubject subject = openAuthSpiRegistry.resolveSubject(realm, authentication);
@@ -51,7 +51,7 @@ public class OpenAuthFacadeService {
         String code = OpenAuthCredentialGenerator.generateAuthCode();
         long ttlSeconds = app.getCodeTtlSec() == null ? 300 : app.getCodeTtlSec();
         authCodeStore.save(code, AuthCodePayload.of(app.getAppId(), realm, subject, scope), ttlSeconds);
-        return new OpenAuthCodeVO(code, (int) ttlSeconds, app.getAppId());
+        return new OpenAuthCodeResponse(code, (int) ttlSeconds, app.getAppId());
     }
 
     /**
@@ -60,7 +60,7 @@ public class OpenAuthFacadeService {
      * @param request 兑换请求
      * @return access_token
      */
-    public OpenOAuthTokenVO exchangeToken(OpenOAuthTokenRequest request) {
+    public OpenOAuthTokenResponse exchangeToken(OpenOAuthTokenRequest request) {
         if (!OpenAuthConstants.GRANT_TYPE_AUTHORIZATION_CODE.equals(request.grantType())) {
             throw new BusinessException(ResultCode.BAD_REQUEST, "不支持的 grant_type");
         }
@@ -84,12 +84,12 @@ public class OpenAuthFacadeService {
                 payload.permissions(),
                 payload.extensions(),
                 ttlSeconds));
-        return new OpenOAuthTokenVO(
+        return new OpenOAuthTokenResponse(
                 token.accessToken(),
                 "Bearer",
                 token.expiresIn(),
                 token.scope(),
-                new OpenAuthSubjectVO(
+                new OpenAuthSubjectResponse(
                         payload.realm(),
                         payload.subject().subjectType(),
                         payload.subject().subjectId(),

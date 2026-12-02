@@ -1,6 +1,6 @@
 package com.mtfm.deadman.core.component;
 
-import com.mtfm.deadman.core.component.vo.DeadmanComponentUiHints;
+import com.mtfm.deadman.core.component.models.response.DeadmanComponentUiHints;
 
 /**
  * 已装配组件描述符。

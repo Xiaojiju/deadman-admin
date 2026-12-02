@@ -60,7 +60,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ResultPositionVO'
+                $ref: '#/components/schemas/ResultPositionResponse'
         '401':
           $ref: '../_shared/components.yaml#/components/responses/Unauthorized'
         '403':
@@ -88,7 +88,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ResultPositionVO'
+                $ref: '#/components/schemas/ResultPositionResponse'
         '401':
           $ref: '../_shared/components.yaml#/components/responses/Unauthorized'
         '403':
@@ -112,7 +112,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ResultPositionVO'
+                $ref: '#/components/schemas/ResultPositionResponse'
         '401':
           $ref: '../_shared/components.yaml#/components/responses/Unauthorized'
         '403':
@@ -180,7 +180,7 @@ components:
           type: integer
           description: 0-禁用 1-启用
 
-    PositionVO:
+    PositionResponse:
       type: object
       properties:
         id:
@@ -206,13 +206,13 @@ components:
           type: string
           format: date-time
 
-    ResultPositionVO:
+    ResultPositionResponse:
       allOf:
         - $ref: '../_shared/components.yaml#/components/schemas/ResultBase'
         - type: object
           properties:
             data:
-              $ref: '#/components/schemas/PositionVO'
+              $ref: '#/components/schemas/PositionResponse'
 
     ResultPositionList:
       allOf:
@@ -222,4 +222,4 @@ components:
             data:
               type: array
               items:
-                $ref: '#/components/schemas/PositionVO'
+                $ref: '#/components/schemas/PositionResponse'

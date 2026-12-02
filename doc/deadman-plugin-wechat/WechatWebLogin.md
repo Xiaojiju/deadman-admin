@@ -199,11 +199,11 @@ sequenceDiagram
     WX-->>FE: 重定向 redirect-uri?code&state
     FE->>API: POST /client/api/auth/login/wechat-web {code, state}
     alt 已绑定 openid
-        API-->>FE: AuthTokenVO (accessToken)
+        API-->>FE: AuthTokenResponse (accessToken)
     else 未绑定
         API-->>FE: { needBind: true, bindToken }
         FE->>API: POST .../wechat-web/bind 或 /register
-        API-->>FE: AuthTokenVO
+        API-->>FE: AuthTokenResponse
     end
 ```
 

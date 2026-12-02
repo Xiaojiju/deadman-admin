@@ -48,7 +48,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ResultRoleDetailVO'
+                $ref: '#/components/schemas/ResultRoleDetailResponse'
         '401':
           $ref: '../_shared/components.yaml#/components/responses/Unauthorized'
         '403':
@@ -70,7 +70,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ResultRoleDetailVO'
+                $ref: '#/components/schemas/ResultRoleDetailResponse'
         '401':
           $ref: '../_shared/components.yaml#/components/responses/Unauthorized'
         '403':
@@ -94,7 +94,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ResultRoleDetailVO'
+                $ref: '#/components/schemas/ResultRoleDetailResponse'
         '401':
           $ref: '../_shared/components.yaml#/components/responses/Unauthorized'
         '403':
@@ -140,7 +140,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ResultRoleDetailVO'
+                $ref: '#/components/schemas/ResultRoleDetailResponse'
         '401':
           $ref: '../_shared/components.yaml#/components/responses/Unauthorized'
         '403':
@@ -168,7 +168,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ResultRoleDetailVO'
+                $ref: '#/components/schemas/ResultRoleDetailResponse'
         '401':
           $ref: '../_shared/components.yaml#/components/responses/Unauthorized'
         '403':
@@ -180,7 +180,7 @@ components:
       $ref: '../_shared/components.yaml#/components/securitySchemes/BearerAuth'
 
   schemas:
-    RoleSummaryVO:
+    RoleSummaryResponse:
       type: object
       properties:
         id:
@@ -207,9 +207,9 @@ components:
           pattern: '^\d+$'
           description: 权限点数量；SUPER_ADMIN 为全部目录数量（仅列表摘要）
 
-    RoleDetailVO:
+    RoleDetailResponse:
       allOf:
-        - $ref: '#/components/schemas/RoleSummaryVO'
+        - $ref: '#/components/schemas/RoleSummaryResponse'
         - type: object
           properties:
             permissionCodes:
@@ -277,13 +277,13 @@ components:
             type: string
             minLength: 1
 
-    ResultRoleDetailVO:
+    ResultRoleDetailResponse:
       allOf:
         - $ref: '../_shared/components.yaml#/components/schemas/ResultBase'
         - type: object
           properties:
             data:
-              $ref: '#/components/schemas/RoleDetailVO'
+              $ref: '#/components/schemas/RoleDetailResponse'
 
     ResultRoleSummaryList:
       allOf:
@@ -293,7 +293,7 @@ components:
             data:
               type: array
               items:
-                $ref: '#/components/schemas/RoleSummaryVO'
+                $ref: '#/components/schemas/RoleSummaryResponse'
 
     ResultVoid:
       allOf:

@@ -24,9 +24,9 @@ import com.mtfm.deadman.plugin.pay.wechat.client.WechatPayJsapiPrepayResult;
 import com.mtfm.deadman.plugin.pay.wechat.config.WechatPayPluginProperties;
 import com.mtfm.deadman.plugin.pay.wechat.config.WechatPayProviderBindingProperties;
 import com.mtfm.deadman.plugin.pay.wechat.constant.WechatPayChannelParams;
-import com.mtfm.deadman.plugin.pay.wechat.vo.WechatJsapiPrepayCommand;
-import com.mtfm.deadman.plugin.pay.wechat.vo.WechatPayNotifyParseResult;
-import com.mtfm.deadman.plugin.pay.wechat.vo.WechatPayRequestPaymentParams;
+import com.mtfm.deadman.plugin.pay.wechat.models.response.WechatJsapiPrepayCommand;
+import com.mtfm.deadman.plugin.pay.wechat.models.response.WechatPayNotifyParseResult;
+import com.mtfm.deadman.plugin.pay.wechat.models.params.WechatPayRequestPaymentParams;
 
 /**
  * 微信 JSAPI PaymentProvider 单元测试（Mock 网关）。

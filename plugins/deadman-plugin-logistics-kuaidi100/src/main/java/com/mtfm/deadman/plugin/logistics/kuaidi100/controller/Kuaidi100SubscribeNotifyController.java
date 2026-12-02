@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.mtfm.deadman.plugin.logistics.kuaidi100.constant.Kuaidi100ProviderIds;
-import com.mtfm.deadman.plugin.logistics.kuaidi100.vo.Kuaidi100SubscribeNotifyAck;
+import com.mtfm.deadman.plugin.logistics.kuaidi100.models.response.Kuaidi100SubscribeNotifyAck;
 import com.mtfm.deadman.plugin.logistics.service.LogisticsService;
 
 import lombok.RequiredArgsConstructor;

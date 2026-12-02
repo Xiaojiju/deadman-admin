@@ -1,12 +1,12 @@
 package com.mtfm.deadman.component.openauth.controller;
 
 import com.mtfm.deadman.common.result.Result;
-import com.mtfm.deadman.component.openauth.dto.CreateOpenAppRequest;
-import com.mtfm.deadman.component.openauth.dto.UpdateOpenAppRequest;
+import com.mtfm.deadman.component.openauth.models.request.CreateOpenAppRequest;
+import com.mtfm.deadman.component.openauth.models.request.UpdateOpenAppRequest;
 import com.mtfm.deadman.component.openauth.service.OpenAppAdminService;
-import com.mtfm.deadman.component.openauth.vo.CreateOpenAppResultVO;
-import com.mtfm.deadman.component.openauth.vo.OpenAppSummaryVO;
-import com.mtfm.deadman.component.openauth.vo.RotateOpenAppSecretResultVO;
+import com.mtfm.deadman.component.openauth.models.response.CreateOpenAppResultResponse;
+import com.mtfm.deadman.component.openauth.models.response.OpenAppSummaryResponse;
+import com.mtfm.deadman.component.openauth.models.response.RotateOpenAppSecretResultResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -38,7 +38,7 @@ public class OpenAppAdminController {
      */
     @GetMapping
     @PreAuthorize("hasAuthority(T(com.mtfm.deadman.component.openauth.permission.OpenAuthPermissions).LIST_READ)")
-    public Result<List<OpenAppSummaryVO>> list() {
+    public Result<List<OpenAppSummaryResponse>> list() {
         return Result.ok(openAppAdminService.listApps());
     }
 
@@ -50,7 +50,7 @@ public class OpenAppAdminController {
      */
     @PostMapping
     @PreAuthorize("hasAuthority(T(com.mtfm.deadman.component.openauth.permission.OpenAuthPermissions).CREATE)")
-    public Result<CreateOpenAppResultVO> create(@Valid @RequestBody CreateOpenAppRequest request) {
+    public Result<CreateOpenAppResultResponse> create(@Valid @RequestBody CreateOpenAppRequest request) {
         return Result.ok(openAppAdminService.createApp(request));
     }
 
@@ -63,7 +63,7 @@ public class OpenAppAdminController {
      */
     @PutMapping("/{id}")
     @PreAuthorize("hasAuthority(T(com.mtfm.deadman.component.openauth.permission.OpenAuthPermissions).UPDATE)")
-    public Result<OpenAppSummaryVO> update(@PathVariable Long id, @Valid @RequestBody UpdateOpenAppRequest request) {
+    public Result<OpenAppSummaryResponse> update(@PathVariable Long id, @Valid @RequestBody UpdateOpenAppRequest request) {
         return Result.ok(openAppAdminService.updateApp(id, request));
     }
 
@@ -75,7 +75,7 @@ public class OpenAppAdminController {
      */
     @PostMapping("/{id}/rotate-secret")
     @PreAuthorize("hasAuthority(T(com.mtfm.deadman.component.openauth.permission.OpenAuthPermissions).SECRET_ROTATE)")
-    public Result<RotateOpenAppSecretResultVO> rotateSecret(@PathVariable Long id) {
+    public Result<RotateOpenAppSecretResultResponse> rotateSecret(@PathVariable Long id) {
         return Result.ok(openAppAdminService.rotateSecret(id));
     }
 

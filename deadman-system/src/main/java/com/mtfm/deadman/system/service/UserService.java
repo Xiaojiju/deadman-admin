@@ -7,12 +7,12 @@ import com.mtfm.deadman.common.exception.BusinessException;
 import com.mtfm.deadman.common.result.ResultCode;
 import com.mtfm.deadman.system.domain.department.DepartmentOperations;
 import com.mtfm.deadman.system.domain.position.UserPositionOperations;
-import com.mtfm.deadman.system.dto.user.UpdateUserRequest;
+import com.mtfm.deadman.system.models.request.user.UpdateUserRequest;
 import com.mtfm.deadman.system.entity.UserAccount;
 import com.mtfm.deadman.system.entity.UserBase;
 import com.mtfm.deadman.system.mapper.SysUserRoleMapper;
-import com.mtfm.deadman.system.vo.user.UserAccountBindingVO;
-import com.mtfm.deadman.system.vo.user.UserProfileVO;
+import com.mtfm.deadman.system.models.response.user.UserAccountBindingResponse;
+import com.mtfm.deadman.system.models.response.user.UserProfileResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
@@ -43,12 +43,12 @@ public class UserService {
      * @return 用户资料
      */
     @Cacheable(value = CacheNames.USER_PROFILE, key = "#userCode")
-    public UserProfileVO getProfileByUserCode(String userCode) {
+    public UserProfileResponse getProfileByUserCode(String userCode) {
         UserBase userBase = userBaseService.findByUserCode(userCode);
         if (userBase == null) {
             throw new BusinessException(ResultCode.USER_NOT_FOUND);
         }
-        return toProfileVO(userBase);
+        return toProfileResponse(userBase);
     }
 
     /**
@@ -82,7 +82,7 @@ public class UserService {
      */
     @Transactional(rollbackFor = Exception.class)
     @CacheEvict(value = CacheNames.USER_PROFILE, key = "#userCode")
-    public UserProfileVO updateProfileByUserCode(String userCode, UpdateUserRequest request) {
+    public UserProfileResponse updateProfileByUserCode(String userCode, UpdateUserRequest request) {
         UserBase user = userBaseService.findByUserCode(userCode);
         if (user == null) {
             throw new BusinessException(ResultCode.USER_NOT_FOUND);
@@ -104,7 +104,7 @@ public class UserService {
         if (changed) {
             userBaseService.update(user);
         }
-        return toProfileVO(user);
+        return toProfileResponse(user);
     }
 
     /**
@@ -121,10 +121,10 @@ public class UserService {
         }
     }
 
-    private UserProfileVO toProfileVO(UserBase userBase) {
+    private UserProfileResponse toProfileResponse(UserBase userBase) {
         List<UserAccount> accountEntities = userAccountService.listByUserId(userBase.getId());
 
-        List<UserAccountBindingVO> accounts = accountEntities.stream().map(this::toAccountBinding).toList();
+        List<UserAccountBindingResponse> accounts = accountEntities.stream().map(this::toAccountBinding).toList();
         String username = accountEntities.stream()
                 .filter(a -> AccountType.USERNAME.getCode().equals(a.getAccountType()))
                 .map(UserAccount::getAccountIdentifier)
@@ -133,7 +133,7 @@ public class UserService {
         String phone = userAccountService.findPhoneByUserId(userBase.getId());
         List<String> roleCodes = sysUserRoleMapper.selectRoleCodesByUserId(userBase.getId());
 
-        return UserProfileVO.builder()
+        return UserProfileResponse.builder()
                 .userCode(userBase.getUserCode())
                 .username(username)
                 .nickname(userBase.getNickname())
@@ -151,8 +151,8 @@ public class UserService {
                 .build();
     }
 
-    private UserAccountBindingVO toAccountBinding(UserAccount account) {
-        return new UserAccountBindingVO(
+    private UserAccountBindingResponse toAccountBinding(UserAccount account) {
+        return new UserAccountBindingResponse(
                 account.getAccountType(),
                 account.getAccountIdentifier(),
                 account.getOauthProvider(),

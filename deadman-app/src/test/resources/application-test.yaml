@@ -17,6 +17,7 @@ spring:
         - optional:classpath:db/identity/schema-h2.sql
         - optional:classpath:db/open-auth/schema-h2.sql
         - classpath:db/file/schema-h2.sql
+        - classpath:db/workflow/schema-h2.sql
 
 deadman:
   jwt:
@@ -32,10 +33,17 @@ deadman:
     file:
       enabled: true
       default-provider: local
+    workflow:
+      enabled: true
     storage-local:
       enabled: true
       base-path: ${java.io.tmpdir}/deadman-test-files
+  support:
+    admin-workflow:
+      enabled: true
   component:
+    process:
+      enabled: true
     client:
       enabled: true
       jwt:

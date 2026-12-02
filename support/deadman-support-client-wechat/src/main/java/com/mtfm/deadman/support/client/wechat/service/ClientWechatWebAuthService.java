@@ -3,7 +3,7 @@ package com.mtfm.deadman.support.client.wechat.service;
 import com.mtfm.deadman.common.exception.BusinessException;
 import com.mtfm.deadman.common.result.ResultCode;
 import com.mtfm.deadman.component.client.auth.ClientLoginUser;
-import com.mtfm.deadman.component.client.dto.ClientRegisterRequest;
+import com.mtfm.deadman.component.client.models.request.ClientRegisterRequest;
 import com.mtfm.deadman.component.client.entity.ClientUserAccount;
 import com.mtfm.deadman.component.client.entity.ClientUserBase;
 import com.mtfm.deadman.plugin.wechat.login.credential.WechatWebLoginCredential;

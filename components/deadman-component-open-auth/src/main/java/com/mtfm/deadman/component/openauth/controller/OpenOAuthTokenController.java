@@ -1,9 +1,9 @@
 package com.mtfm.deadman.component.openauth.controller;
 
 import com.mtfm.deadman.common.result.Result;
-import com.mtfm.deadman.component.openauth.dto.OpenOAuthTokenRequest;
+import com.mtfm.deadman.component.openauth.models.request.OpenOAuthTokenRequest;
 import com.mtfm.deadman.component.openauth.service.OpenAuthFacadeService;
-import com.mtfm.deadman.component.openauth.vo.OpenOAuthTokenVO;
+import com.mtfm.deadman.component.openauth.models.response.OpenOAuthTokenResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -28,7 +28,7 @@ public class OpenOAuthTokenController {
      * @return access_token 及主体信息
      */
     @PostMapping("/token")
-    public Result<OpenOAuthTokenVO> token(@Valid @RequestBody OpenOAuthTokenRequest request) {
+    public Result<OpenOAuthTokenResponse> token(@Valid @RequestBody OpenOAuthTokenRequest request) {
         return Result.ok(openAuthFacadeService.exchangeToken(request));
     }
 }

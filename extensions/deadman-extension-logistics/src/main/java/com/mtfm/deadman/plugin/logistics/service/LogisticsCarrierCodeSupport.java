@@ -8,7 +8,7 @@ import org.springframework.util.StringUtils;
 import com.mtfm.deadman.plugin.logistics.manager.LogisticsCarrierCodeRegistry;
 import com.mtfm.deadman.plugin.logistics.spi.carrier.LogisticsCarrierDetectResult;
 import com.mtfm.deadman.plugin.logistics.spi.carrier.LogisticsCarriers;
-import com.mtfm.deadman.plugin.logistics.vo.LogisticsCarrierOptionVO;
+import com.mtfm.deadman.plugin.logistics.models.response.LogisticsCarrierOptionResponse;
 import com.mtfm.deadman.plugin.logistics.spi.ship.LogisticsConsumerShipCancelContext;
 import com.mtfm.deadman.plugin.logistics.spi.ship.LogisticsConsumerShipOrderContext;
 import com.mtfm.deadman.plugin.logistics.spi.ship.LogisticsConsumerShipPriceContext;
@@ -38,9 +38,9 @@ public class LogisticsCarrierCodeSupport {
      * @param providerId Provider 标识
      * @return 统一编码与展示名称列表
      */
-    public List<LogisticsCarrierOptionVO> listCarrierOptions(String providerId) {
+    public List<LogisticsCarrierOptionResponse> listCarrierOptions(String providerId) {
         return logisticsCarrierCodeRegistry.listUnifiedCodes(providerId).stream()
-                .map(code -> new LogisticsCarrierOptionVO(code, LogisticsCarriers.displayName(code)))
+                .map(code -> new LogisticsCarrierOptionResponse(code, LogisticsCarriers.displayName(code)))
                 .toList();
     }
 

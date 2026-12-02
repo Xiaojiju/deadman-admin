@@ -10,7 +10,7 @@ import com.mtfm.deadman.common.enums.UserStatus;
 import com.mtfm.deadman.common.exception.BusinessException;
 import com.mtfm.deadman.component.client.auth.ClientLoginUser;
 import com.mtfm.deadman.component.client.service.ClientUserService;
-import com.mtfm.deadman.component.client.vo.ClientUserProfileVO;
+import com.mtfm.deadman.component.client.models.response.ClientUserProfileResponse;
 import com.mtfm.deadman.plugin.file.service.FileService;
 import com.mtfm.deadman.plugin.im.tencent.spi.ImSubject;
 import com.mtfm.deadman.plugin.im.tencent.spi.ImUserProfileSource;
@@ -65,7 +65,7 @@ public class ClientImUserRealmBridge implements ImUserRealmBridge {
         if (!ClientImRealmConstants.REALM_ID.equals(subject.realmId())) {
             throw new BusinessException(ImErrorCodes.IM_REALM_UNKNOWN, "非 client 用户域：" + subject.realmId());
         }
-        ClientUserProfileVO profile = clientUserService.getProfileByUserCode(subject.subjectId());
+        ClientUserProfileResponse profile = clientUserService.getProfileByUserCode(subject.subjectId());
         boolean enabled = profile.status() != null && profile.status() == UserStatus.ACTIVE.getValue();
         Long avatarFileId = profile.avatarFileId();
         String faceUrl = resolveFaceUrl(avatarFileId);

@@ -1,6 +1,6 @@
 package com.mtfm.deadman.plugin.pay.wechat.client;
 
-import com.mtfm.deadman.plugin.pay.wechat.vo.WechatPayRequestPaymentParams;
+import com.mtfm.deadman.plugin.pay.wechat.models.params.WechatPayRequestPaymentParams;
 
 /**
  * 微信 JSAPI 预下单结果。

@@ -22,8 +22,8 @@ import com.mtfm.deadman.plugin.im.tencent.spi.ImUserProfileSource;
 import com.mtfm.deadman.plugin.im.tencent.spi.ImUserRealmBridge;
 import com.mtfm.deadman.plugin.im.tencent.util.ImFaceUrlSupport;
 import com.mtfm.deadman.plugin.im.tencent.util.ImUserIdFormatter;
-import com.mtfm.deadman.plugin.im.tencent.vo.ImCredentialVO;
-import com.mtfm.deadman.plugin.im.tencent.vo.ImUserLookupVO;
+import com.mtfm.deadman.plugin.im.tencent.models.response.ImCredentialResponse;
+import com.mtfm.deadman.plugin.im.tencent.models.response.ImUserLookupResponse;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -52,7 +52,7 @@ public class ImService {
      * @return 登录凭证
      */
     @Transactional(rollbackFor = Exception.class)
-    public ImCredentialVO issueCredential(ImSubject subject) {
+    public ImCredentialResponse issueCredential(ImSubject subject) {
         validateSubject(subject);
         properties.requireProductionConfig();
         ImUserRealmBridge bridge = bridgeRegistry.require(subject.realmId());
@@ -64,7 +64,7 @@ public class ImService {
         syncIfNeeded(account, profile);
         String userSig = tencentImApiGateway.generateUserSig(account.getImUserId());
         long sdkAppId = properties.getSdkAppId() == null ? 0L : properties.getSdkAppId();
-        return ImCredentialVO.of(sdkAppId, account.getImUserId(), userSig, properties.getUserSigExpireSeconds());
+        return ImCredentialResponse.of(sdkAppId, account.getImUserId(), userSig, properties.getUserSigExpireSeconds());
     }
 
     /**
@@ -74,7 +74,7 @@ public class ImService {
      * @return 登录凭证
      */
     @Transactional(rollbackFor = Exception.class)
-    public ImCredentialVO issueCredentialForCurrentUser(String realmId) {
+    public ImCredentialResponse issueCredentialForCurrentUser(String realmId) {
         ImUserRealmBridge bridge = bridgeRegistry.require(realmId);
         ImSubject subject = bridge.resolveCurrentSubject()
                 .orElseThrow(() -> new BusinessException(ResultCode.UNAUTHORIZED, "未登录或无法解析 IM 用户主体"));
@@ -106,7 +106,7 @@ public class ImService {
      * @return 映射结果
      */
     @Transactional(readOnly = true)
-    public ImUserLookupVO lookupImUser(String realmId, String subjectId) {
+    public ImUserLookupResponse lookupImUser(String realmId, String subjectId) {
         validateSubject(new ImSubject(realmId, subjectId));
         ImUserAccount account = imUserAccountMapper.selectOne(new LambdaQueryWrapper<ImUserAccount>()
                 .eq(ImUserAccount::getRealmId, realmId)
@@ -114,7 +114,7 @@ public class ImService {
         if (account == null) {
             throw ImMessages.of(ImErrorCodes.IM_USER_NOT_FOUND);
         }
-        return new ImUserLookupVO(realmId, subjectId, account.getImUserId());
+        return new ImUserLookupResponse(realmId, subjectId, account.getImUserId());
     }
 
     private ImUserAccount ensureAccount(ImSubject subject, ImUserProfileSource profile) {

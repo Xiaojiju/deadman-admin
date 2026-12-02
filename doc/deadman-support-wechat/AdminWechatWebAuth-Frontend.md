@@ -70,7 +70,7 @@ flowchart TD
     C --> D[重定向 admin 回调页?code&state]
     D --> E[POST /api/auth/login/wechat-web]
     E --> F{响应}
-    F -->|AuthTokenVO| G[存 admin token，进后台]
+    F -->|AuthTokenResponse| G[存 admin token，进后台]
     F -->|needBind| H[绑定页：用户名+密码]
     H --> I[POST /api/auth/wechat-web/bind]
     I --> G
@@ -87,28 +87,28 @@ interface Result<T> {
   data: T
 }
 
-interface WechatWebInitiateVO {
+interface WechatWebInitiateResponse {
   loginKind: 'wechat-web'
   authorizeUrl: string
   state: string
   stateExpiresInSeconds: number
 }
 
-interface AuthTokenVO {
+interface AuthTokenResponse {
   accessToken: string
   tokenType: 'Bearer'
   expiresIn: number
 }
 
-interface WechatPendingBindVO {
+interface WechatPendingBindResponse {
   bindToken: string
   expiresIn: number
   needBind: true
 }
 
-type AdminWechatWebLoginResult = AuthTokenVO | WechatPendingBindVO
+type AdminWechatWebLoginResult = AuthTokenResponse | WechatPendingBindResponse
 
-function isPendingBind(data: AdminWechatWebLoginResult): data is WechatPendingBindVO {
+function isPendingBind(data: AdminWechatWebLoginResult): data is WechatPendingBindResponse {
   return 'needBind' in data && data.needBind === true
 }
 ```
@@ -160,7 +160,7 @@ Content-Type: application/json
 }
 ```
 
-**已绑定** — 返回 `AuthTokenVO`，Cookie 写入 `deadman_refresh_token`。
+**已绑定** — 返回 `AuthTokenResponse`，Cookie 写入 `deadman_refresh_token`。
 
 **未绑定** — 返回 `{ needBind: true, bindToken, expiresIn }`，跳转绑定页。
 
@@ -179,7 +179,7 @@ Content-Type: application/json
 }
 ```
 
-成功返回 `AuthTokenVO`。管理端**没有** `.../wechat-web/register` 接口。
+成功返回 `AuthTokenResponse`。管理端**没有** `.../wechat-web/register` 接口。
 
 ---
 

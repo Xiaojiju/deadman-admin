@@ -5,7 +5,7 @@ import com.mtfm.deadman.common.result.ResultCode;
 import com.mtfm.deadman.plugin.wechat.login.credential.WechatLoginCredential;
 import com.mtfm.deadman.plugin.wechat.login.credential.WechatMiniprogramLoginCredential;
 import com.mtfm.deadman.plugin.wechat.login.credential.WechatWebLoginCredential;
-import com.mtfm.deadman.plugin.wechat.login.dto.WechatLoginResolveRequest;
+import com.mtfm.deadman.plugin.wechat.login.models.request.WechatLoginResolveRequest;
 import com.mtfm.deadman.plugin.wechat.login.initiate.WechatLoginInitiateResult;
 import com.mtfm.deadman.plugin.wechat.login.session.WechatLoginSession;
 import com.mtfm.deadman.plugin.wechat.login.spi.WechatLoginInitiator;

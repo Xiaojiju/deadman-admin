@@ -1,7 +1,7 @@
 package com.mtfm.deadman.plugin.wechat.miniprogram.client;
 
-import com.mtfm.deadman.plugin.wechat.miniprogram.dto.WechatFaceCertInfo;
-import com.mtfm.deadman.plugin.wechat.miniprogram.dto.WechatUnlimitedQrCodeRequest;
+import com.mtfm.deadman.plugin.wechat.miniprogram.models.request.WechatFaceCertInfo;
+import com.mtfm.deadman.plugin.wechat.miniprogram.models.request.WechatUnlimitedQrCodeRequest;
 
 /**
  * 微信小程序开放接口客户端。

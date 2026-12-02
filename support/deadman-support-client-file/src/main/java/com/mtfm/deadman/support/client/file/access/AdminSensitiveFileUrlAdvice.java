@@ -12,8 +12,8 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseBodyAdvice;
 
 import com.mtfm.deadman.common.result.Result;
 import com.mtfm.deadman.plugin.file.controller.FileController;
-import com.mtfm.deadman.plugin.file.vo.FileAccessUrlVO;
-import com.mtfm.deadman.plugin.file.vo.FileMetadataVO;
+import com.mtfm.deadman.plugin.file.models.response.FileAccessUrlResponse;
+import com.mtfm.deadman.plugin.file.models.response.FileMetadataResponse;
 
 import lombok.RequiredArgsConstructor;
 
@@ -44,11 +44,11 @@ public class AdminSensitiveFileUrlAdvice implements ResponseBodyAdvice<Object> {
     }
 
     private Object sign(Object data) {
-        if (data instanceof FileAccessUrlVO url) {
-            return new FileAccessUrlVO(url.fileId(), policy.signIfSensitive(url.accessUrl()), url.providerId());
+        if (data instanceof FileAccessUrlResponse url) {
+            return new FileAccessUrlResponse(url.fileId(), policy.signIfSensitive(url.accessUrl()), url.providerId());
         }
-        if (data instanceof FileMetadataVO meta) {
-            return new FileMetadataVO(meta.id(), meta.fileCode(), meta.originalFilename(), meta.contentType(),
+        if (data instanceof FileMetadataResponse meta) {
+            return new FileMetadataResponse(meta.id(), meta.fileCode(), meta.originalFilename(), meta.contentType(),
                 meta.sizeBytes(), meta.providerId(), policy.signIfSensitive(meta.accessUrl()), meta.bizType(),
                 meta.uploaderUserId(), meta.createTime());
         }

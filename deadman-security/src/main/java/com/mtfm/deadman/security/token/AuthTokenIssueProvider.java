@@ -1,7 +1,7 @@
 package com.mtfm.deadman.security.token;
 
 import com.mtfm.deadman.security.jwt.RealmJwtSupport;
-import com.mtfm.deadman.security.vo.auth.AuthTokenVO;
+import com.mtfm.deadman.security.models.response.auth.AuthTokenResponse;
 
 /**
  * 按端（realm）签发与刷新 JWT 的扩展点；可替换为自定义实现或在特定条件下切换策略。
@@ -21,7 +21,7 @@ public interface AuthTokenIssueProvider {
      * @param subject 令牌主体
      * @return 双令牌视图
      */
-    AuthTokenVO issue(AuthTokenSubject subject);
+    AuthTokenResponse issue(AuthTokenSubject subject);
 
     /**
      * 使用 Refresh Token 轮换签发全新双令牌。
@@ -29,7 +29,7 @@ public interface AuthTokenIssueProvider {
      * @param refreshToken Refresh Token
      * @return 新的双令牌视图
      */
-    AuthTokenVO refresh(String refreshToken);
+    AuthTokenResponse refresh(String refreshToken);
 
     /**
      * 该端 JWT 运行时支撑（解析、会话存储等）。

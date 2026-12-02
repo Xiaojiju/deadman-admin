@@ -3,7 +3,7 @@ package com.mtfm.deadman.plugin.wechat.login.controller;
 import com.mtfm.deadman.common.result.Result;
 import com.mtfm.deadman.plugin.wechat.login.WechatLoginApiConstants;
 import com.mtfm.deadman.plugin.wechat.login.WechatLoginService;
-import com.mtfm.deadman.plugin.wechat.login.dto.WechatLoginResolveRequest;
+import com.mtfm.deadman.plugin.wechat.login.models.request.WechatLoginResolveRequest;
 import com.mtfm.deadman.plugin.wechat.login.initiate.WechatLoginInitiateResult;
 import com.mtfm.deadman.plugin.wechat.login.session.WechatLoginSession;
 import jakarta.validation.Valid;

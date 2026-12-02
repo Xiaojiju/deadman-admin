@@ -1,7 +1,7 @@
 package com.mtfm.deadman.core.component;
 
 import com.mtfm.deadman.common.result.Result;
-import com.mtfm.deadman.core.component.vo.DeadmanComponentVO;
+import com.mtfm.deadman.core.component.models.response.DeadmanComponentResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
@@ -50,7 +50,7 @@ public class DeadmanComponentController {
      * @return 组件目录
      */
     @GetMapping
-    public Result<List<DeadmanComponentVO>> listComponents() {
+    public Result<List<DeadmanComponentResponse>> listComponents() {
         return Result.ok(deadmanComponentCatalogService.listComponents());
     }
 }

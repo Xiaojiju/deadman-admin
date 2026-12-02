@@ -24,7 +24,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ResultClientUserProfileVO'
+                $ref: '#/components/schemas/ResultClientUserProfileResponse'
         '401':
           $ref: '../_shared/components.yaml#/components/responses/Unauthorized'
     put:
@@ -48,7 +48,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ResultClientUserProfileVO'
+                $ref: '#/components/schemas/ResultClientUserProfileResponse'
         '401':
           $ref: '../_shared/components.yaml#/components/responses/Unauthorized'
 
@@ -72,7 +72,7 @@ components:
           nullable: true
           description: 头像 URL；传空串可清空
 
-    ClientUserProfileVO:
+    ClientUserProfileResponse:
       type: object
       properties:
         userCode:
@@ -89,10 +89,10 @@ components:
           type: integer
           description: 0-禁用 1-正常
 
-    ResultClientUserProfileVO:
+    ResultClientUserProfileResponse:
       allOf:
         - $ref: '../_shared/components.yaml#/components/schemas/ResultBase'
         - type: object
           properties:
             data:
-              $ref: '#/components/schemas/ClientUserProfileVO'
+              $ref: '#/components/schemas/ClientUserProfileResponse'

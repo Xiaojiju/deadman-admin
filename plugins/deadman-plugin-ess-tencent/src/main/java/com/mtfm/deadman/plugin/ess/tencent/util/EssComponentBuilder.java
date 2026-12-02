@@ -2,7 +2,7 @@ package com.mtfm.deadman.plugin.ess.tencent.util;
 
 import org.springframework.util.StringUtils;
 
-import com.mtfm.deadman.plugin.ess.tencent.dto.EssSignComponentCommand;
+import com.mtfm.deadman.plugin.ess.tencent.models.request.EssSignComponentCommand;
 import com.tencentcloudapi.ess.v20201111.models.Component;
 
 /**

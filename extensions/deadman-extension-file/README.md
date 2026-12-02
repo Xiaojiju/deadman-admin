@@ -109,7 +109,7 @@ sequenceDiagram
     Svc->>Prov: store(context)
     Prov-->>Svc: StoredFileRef
     Svc->>DB: INSERT 元数据
-    Svc-->>Client: FileMetadataVO
+    Svc-->>Client: FileMetadataResponse
 ```
 
 ### 下载时序
@@ -191,7 +191,7 @@ OpenAPI：[FileController.yaml](../../doc/deadman-plugin-file/FileController.yam
 ```java
 @Autowired FileService fileService;
 
-FileMetadataVO metadata = fileService.upload(file, "avatar", userId);
+FileMetadataResponse metadata = fileService.upload(file, "avatar", userId);
 // metadata.accessUrl() → 公开访问地址（若 Provider 支持）
 ```
 

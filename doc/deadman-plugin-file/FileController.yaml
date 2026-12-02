@@ -47,7 +47,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ResultFileMetadataVO'
+                $ref: '#/components/schemas/ResultFileMetadataResponse'
         '401':
           $ref: '../_shared/components.yaml#/components/responses/Unauthorized'
         '403':
@@ -111,7 +111,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ResultFileMetadataVO'
+                $ref: '#/components/schemas/ResultFileMetadataResponse'
         '401':
           $ref: '../_shared/components.yaml#/components/responses/Unauthorized'
         '403':
@@ -229,7 +229,7 @@ components:
           description: 存储 Provider 标识，为空时使用默认 Provider
           example: local
 
-    FileMetadataVO:
+    FileMetadataResponse:
       type: object
       description: 文件元数据
       properties:
@@ -274,13 +274,13 @@ components:
           format: date-time
           description: 创建时间
 
-    ResultFileMetadataVO:
+    ResultFileMetadataResponse:
       allOf:
         - $ref: '../_shared/components.yaml#/components/schemas/ResultBase'
         - type: object
           properties:
             data:
-              $ref: '#/components/schemas/FileMetadataVO'
+              $ref: '#/components/schemas/FileMetadataResponse'
 
     ResultStringList:
       allOf:

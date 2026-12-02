@@ -8,8 +8,8 @@ import com.mtfm.deadman.system.entity.UserBase;
 import com.mtfm.deadman.system.mapper.SysUserRoleMapper;
 import com.mtfm.deadman.system.service.UserAdminViewAssembler;
 import com.mtfm.deadman.system.service.UserBaseService;
-import com.mtfm.deadman.system.vo.org.OrgRefVO;
-import com.mtfm.deadman.system.vo.role.RoleUserVO;
+import com.mtfm.deadman.system.models.response.org.OrgRefResponse;
+import com.mtfm.deadman.system.models.response.role.RoleUserResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -34,7 +34,7 @@ public class DefaultRoleMemberViewComponent implements RoleMemberViewComponent {
     private final UserPositionOperations userPositionOperations;
 
     @Override
-    public List<RoleUserVO> list(Long roleId) {
+    public List<RoleUserResponse> list(Long roleId) {
         roleCrudService.require(roleId);
         List<SysUserRole> links = sysUserRoleMapper.selectList(new LambdaQueryWrapper<SysUserRole>()
                 .eq(SysUserRole::getRoleId, roleId)
@@ -51,16 +51,16 @@ public class DefaultRoleMemberViewComponent implements RoleMemberViewComponent {
         Map<Long, UserBase> users = userBaseService.listByIds(userIds).stream()
                 .collect(Collectors.toMap(UserBase::getId, user -> user, (a, b) -> a));
         Map<Long, String> usernames = userAdminViewAssembler.loadPrimaryUsernames(userIds);
-        Map<Long, OrgRefVO> primaryDepts = departmentOperations.loadPrimaryDepartmentRefsByUserIds(userIds);
+        Map<Long, OrgRefResponse> primaryDepts = departmentOperations.loadPrimaryDepartmentRefsByUserIds(userIds);
         Map<Long, String> primaryPositions = userPositionOperations.loadPrimaryPositionNamesByUserIds(userIds);
-        List<RoleUserVO> result = new ArrayList<>(uniqueByUser.size());
+        List<RoleUserResponse> result = new ArrayList<>(uniqueByUser.size());
         for (SysUserRole link : uniqueByUser.values()) {
             UserBase user = users.get(link.getUserId());
             if (user == null) {
                 continue;
             }
-            OrgRefVO primaryDept = primaryDepts.get(user.getId());
-            result.add(new RoleUserVO(
+            OrgRefResponse primaryDept = primaryDepts.get(user.getId());
+            result.add(new RoleUserResponse(
                     user.getId(),
                     user.getUserCode(),
                     usernames.get(user.getId()),

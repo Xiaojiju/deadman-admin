@@ -1,8 +1,8 @@
 package com.mtfm.deadman.plugin.ess.tencent.client;
 
-import com.mtfm.deadman.plugin.ess.tencent.dto.channel.EssChannelAgentCommand;
-import com.mtfm.deadman.plugin.ess.tencent.dto.channel.EssChannelApproverCommand;
-import com.mtfm.deadman.plugin.ess.tencent.dto.channel.EssFormFieldCommand;
+import com.mtfm.deadman.plugin.ess.tencent.models.request.channel.EssChannelAgentCommand;
+import com.mtfm.deadman.plugin.ess.tencent.models.request.channel.EssChannelApproverCommand;
+import com.mtfm.deadman.plugin.ess.tencent.models.request.channel.EssFormFieldCommand;
 import com.tencentcloudapi.essbasic.v20210526.models.Agent;
 import com.tencentcloudapi.essbasic.v20210526.models.ChannelCancelFlowResponse;
 import com.tencentcloudapi.essbasic.v20210526.models.FlowInfo;
@@ -70,7 +70,7 @@ public interface TencentEssbasicApiGateway {
      *                 </ul>
      * @return 控制台链接与激活状态
      */
-    com.mtfm.deadman.plugin.ess.tencent.vo.channel.CreateConsoleLoginUrlResult createConsoleLoginUrl(
+    com.mtfm.deadman.plugin.ess.tencent.models.response.channel.CreateConsoleLoginUrlResult createConsoleLoginUrl(
             EssChannelAgentCommand agent,
             String organizationName,
             String creditCode,
@@ -84,7 +84,7 @@ public interface TencentEssbasicApiGateway {
      * @param organizationOpenId 子客企业 OpenId
      * @return 子客状态，未找到时为 null
      */
-    com.mtfm.deadman.plugin.ess.tencent.vo.channel.ChannelOrganizationStatusVO describeChannelOrganization(
+    com.mtfm.deadman.plugin.ess.tencent.models.response.channel.ChannelOrganizationStatusResponse describeChannelOrganization(
             String organizationOpenId);
 
     /**
@@ -112,7 +112,7 @@ public interface TencentEssbasicApiGateway {
      * @return flowId
      */
     String channelCreateFlowByFiles(
-            com.mtfm.deadman.plugin.ess.tencent.dto.channel.ChannelCreateFlowByFilesCommand command);
+            com.mtfm.deadman.plugin.ess.tencent.models.request.channel.ChannelCreateFlowByFilesCommand command);
 
     /**
      * 根据配置 AppId 与代理命令构造 SDK Agent。

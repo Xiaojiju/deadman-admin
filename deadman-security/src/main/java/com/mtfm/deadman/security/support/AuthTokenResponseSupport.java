@@ -3,7 +3,7 @@ package com.mtfm.deadman.security.support;
 import com.mtfm.deadman.common.exception.BusinessException;
 import com.mtfm.deadman.common.result.Result;
 import com.mtfm.deadman.security.token.AuthTokenIssueProvider;
-import com.mtfm.deadman.security.vo.auth.AuthTokenVO;
+import com.mtfm.deadman.security.models.response.auth.AuthTokenResponse;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -35,7 +35,7 @@ public final class AuthTokenResponseSupport {
      * @throws IOException 写入失败
      */
     public static void writeTokenSuccess(
-            HttpServletResponse response, JsonMapper jsonMapper, AuthTokenVO token, AuthTokenIssueProvider provider)
+            HttpServletResponse response, JsonMapper jsonMapper, AuthTokenResponse token, AuthTokenIssueProvider provider)
             throws IOException {
         writeRefreshTokenCookie(
                 response,

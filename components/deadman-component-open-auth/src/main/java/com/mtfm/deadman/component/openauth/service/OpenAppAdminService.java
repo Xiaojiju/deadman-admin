@@ -5,15 +5,15 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.mtfm.deadman.common.exception.BusinessException;
 import com.mtfm.deadman.common.result.ResultCode;
 import com.mtfm.deadman.component.openauth.constant.OpenAuthConstants;
-import com.mtfm.deadman.component.openauth.dto.CreateOpenAppRequest;
-import com.mtfm.deadman.component.openauth.dto.UpdateOpenAppRequest;
+import com.mtfm.deadman.component.openauth.models.request.CreateOpenAppRequest;
+import com.mtfm.deadman.component.openauth.models.request.UpdateOpenAppRequest;
 import com.mtfm.deadman.component.openauth.entity.OpenApp;
 import com.mtfm.deadman.component.openauth.mapper.OpenAppMapper;
 import com.mtfm.deadman.component.openauth.util.OpenAuthCredentialGenerator;
 import com.mtfm.deadman.component.openauth.util.OpenAuthTextSupport;
-import com.mtfm.deadman.component.openauth.vo.CreateOpenAppResultVO;
-import com.mtfm.deadman.component.openauth.vo.OpenAppSummaryVO;
-import com.mtfm.deadman.component.openauth.vo.RotateOpenAppSecretResultVO;
+import com.mtfm.deadman.component.openauth.models.response.CreateOpenAppResultResponse;
+import com.mtfm.deadman.component.openauth.models.response.OpenAppSummaryResponse;
+import com.mtfm.deadman.component.openauth.models.response.RotateOpenAppSecretResultResponse;
 import com.mtfm.deadman.core.password.PasswordEncoderRegistry;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -39,7 +39,7 @@ public class OpenAppAdminService extends ServiceImpl<OpenAppMapper, OpenApp> {
      *
      * @return 应用列表
      */
-    public List<OpenAppSummaryVO> listApps() {
+    public List<OpenAppSummaryResponse> listApps() {
         return list(new LambdaQueryWrapper<OpenApp>().orderByDesc(OpenApp::getCreateTime)).stream()
                 .map(this::toSummary)
                 .toList();
@@ -52,7 +52,7 @@ public class OpenAppAdminService extends ServiceImpl<OpenAppMapper, OpenApp> {
      * @return 创建结果
      */
     @Transactional(rollbackFor = Exception.class)
-    public CreateOpenAppResultVO createApp(CreateOpenAppRequest request) {
+    public CreateOpenAppResultResponse createApp(CreateOpenAppRequest request) {
         String clientSecret = OpenAuthCredentialGenerator.generateClientSecret();
         PasswordEncoderRegistry.EncodedPassword encoded = encodeSecret(clientSecret);
         OpenApp app = OpenApp.builder()
@@ -68,7 +68,7 @@ public class OpenAppAdminService extends ServiceImpl<OpenAppMapper, OpenApp> {
                 .tokenTtlSec(resolvePositive(request.tokenTtlSec(), DEFAULT_TOKEN_TTL_SEC))
                 .build();
         save(app);
-        return new CreateOpenAppResultVO(
+        return new CreateOpenAppResultResponse(
                 app.getAppId(),
                 app.getAppName(),
                 clientSecret,
@@ -84,7 +84,7 @@ public class OpenAppAdminService extends ServiceImpl<OpenAppMapper, OpenApp> {
      * @return 更新后摘要
      */
     @Transactional(rollbackFor = Exception.class)
-    public OpenAppSummaryVO updateApp(Long id, UpdateOpenAppRequest request) {
+    public OpenAppSummaryResponse updateApp(Long id, UpdateOpenAppRequest request) {
         OpenApp app = requireApp(id);
         app.setAppName(request.appName().trim());
         app.setDescription(trimToNull(request.description()));
@@ -114,14 +114,14 @@ public class OpenAppAdminService extends ServiceImpl<OpenAppMapper, OpenApp> {
      * @return 新密钥（仅展示一次）
      */
     @Transactional(rollbackFor = Exception.class)
-    public RotateOpenAppSecretResultVO rotateSecret(Long id) {
+    public RotateOpenAppSecretResultResponse rotateSecret(Long id) {
         OpenApp app = requireApp(id);
         String clientSecret = OpenAuthCredentialGenerator.generateClientSecret();
         PasswordEncoderRegistry.EncodedPassword encoded = encodeSecret(clientSecret);
         app.setAppSecretHash(encoded.hash());
         app.setSecretEncoderId(encoded.encoderId());
         updateById(app);
-        return new RotateOpenAppSecretResultVO(app.getAppId(), clientSecret);
+        return new RotateOpenAppSecretResultResponse(app.getAppId(), clientSecret);
     }
 
     /**
@@ -171,8 +171,8 @@ public class OpenAppAdminService extends ServiceImpl<OpenAppMapper, OpenApp> {
         return app;
     }
 
-    private OpenAppSummaryVO toSummary(OpenApp app) {
-        return new OpenAppSummaryVO(
+    private OpenAppSummaryResponse toSummary(OpenApp app) {
+        return new OpenAppSummaryResponse(
                 app.getId(),
                 app.getAppId(),
                 app.getAppName(),

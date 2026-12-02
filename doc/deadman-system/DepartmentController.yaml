@@ -52,7 +52,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ResultDepartmentVO'
+                $ref: '#/components/schemas/ResultDepartmentResponse'
         '401':
           $ref: '../_shared/components.yaml#/components/responses/Unauthorized'
         '403':
@@ -100,7 +100,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ResultDepartmentVO'
+                $ref: '#/components/schemas/ResultDepartmentResponse'
         '401':
           $ref: '../_shared/components.yaml#/components/responses/Unauthorized'
         '403':
@@ -126,7 +126,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ResultDepartmentVO'
+                $ref: '#/components/schemas/ResultDepartmentResponse'
         '401':
           $ref: '../_shared/components.yaml#/components/responses/Unauthorized'
         '403':
@@ -242,7 +242,7 @@ components:
             format: int64
           description: 用户 ID 列表，覆盖该部门现有成员
 
-    DepartmentVO:
+    DepartmentResponse:
       type: object
       properties:
         id:
@@ -268,7 +268,7 @@ components:
           type: string
           format: date-time
 
-    DepartmentTreeVO:
+    DepartmentTreeResponse:
       type: object
       properties:
         id:
@@ -289,15 +289,15 @@ components:
         children:
           type: array
           items:
-            $ref: '#/components/schemas/DepartmentTreeVO'
+            $ref: '#/components/schemas/DepartmentTreeResponse'
 
-    ResultDepartmentVO:
+    ResultDepartmentResponse:
       allOf:
         - $ref: '../_shared/components.yaml#/components/schemas/ResultBase'
         - type: object
           properties:
             data:
-              $ref: '#/components/schemas/DepartmentVO'
+              $ref: '#/components/schemas/DepartmentResponse'
 
     ResultDepartmentList:
       allOf:
@@ -307,7 +307,7 @@ components:
             data:
               type: array
               items:
-                $ref: '#/components/schemas/DepartmentVO'
+                $ref: '#/components/schemas/DepartmentResponse'
 
     ResultDepartmentTreeList:
       allOf:
@@ -317,4 +317,4 @@ components:
             data:
               type: array
               items:
-                $ref: '#/components/schemas/DepartmentTreeVO'
+                $ref: '#/components/schemas/DepartmentTreeResponse'

@@ -11,13 +11,13 @@ import org.springframework.util.StringUtils;
 import com.mtfm.deadman.common.exception.BusinessException;
 import com.mtfm.deadman.common.result.ResultCode;
 import com.mtfm.deadman.plugin.ess.tencent.config.EssTencentPluginProperties;
-import com.mtfm.deadman.plugin.ess.tencent.dto.EssSignComponentCommand;
-import com.mtfm.deadman.plugin.ess.tencent.dto.channel.ChannelCreateFlowByFilesCommand;
-import com.mtfm.deadman.plugin.ess.tencent.dto.channel.EssChannelAgentCommand;
-import com.mtfm.deadman.plugin.ess.tencent.dto.channel.EssChannelApproverCommand;
-import com.mtfm.deadman.plugin.ess.tencent.dto.channel.EssFormFieldCommand;
-import com.mtfm.deadman.plugin.ess.tencent.vo.channel.ChannelOrganizationStatusVO;
-import com.mtfm.deadman.plugin.ess.tencent.vo.channel.CreateConsoleLoginUrlResult;
+import com.mtfm.deadman.plugin.ess.tencent.models.request.EssSignComponentCommand;
+import com.mtfm.deadman.plugin.ess.tencent.models.request.channel.ChannelCreateFlowByFilesCommand;
+import com.mtfm.deadman.plugin.ess.tencent.models.request.channel.EssChannelAgentCommand;
+import com.mtfm.deadman.plugin.ess.tencent.models.request.channel.EssChannelApproverCommand;
+import com.mtfm.deadman.plugin.ess.tencent.models.request.channel.EssFormFieldCommand;
+import com.mtfm.deadman.plugin.ess.tencent.models.response.channel.ChannelOrganizationStatusResponse;
+import com.mtfm.deadman.plugin.ess.tencent.models.response.channel.CreateConsoleLoginUrlResult;
 import com.tencentcloudapi.common.exception.TencentCloudSDKException;
 import com.tencentcloudapi.essbasic.v20210526.EssbasicClient;
 import com.tencentcloudapi.essbasic.v20210526.models.Agent;
@@ -221,7 +221,7 @@ public class TencentEssbasicApiGatewayImpl implements TencentEssbasicApiGateway 
      * {@inheritDoc}
      */
     @Override
-    public ChannelOrganizationStatusVO describeChannelOrganization(String organizationOpenId) {
+    public ChannelOrganizationStatusResponse describeChannelOrganization(String organizationOpenId) {
         if (!StringUtils.hasText(organizationOpenId)) {
             throw new BusinessException(ResultCode.BAD_REQUEST, "子客企业 OpenId 不能为空");
         }
@@ -239,7 +239,7 @@ public class TencentEssbasicApiGatewayImpl implements TencentEssbasicApiGateway 
                 return null;
             }
             ChannelOrganizationInfo info = infos[0];
-            return new ChannelOrganizationStatusVO(
+            return new ChannelOrganizationStatusResponse(
                 info.getOrganizationOpenId(),
                 info.getOrganizationName(),
                 info.getActiveStatus(),

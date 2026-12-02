@@ -14,6 +14,7 @@
 | [deadman-support-client-im](#deadman-support-client-im) | `deadman.support.client-im` | 用户端与腾讯云 IM 桥接：C 端 UserSig 签发 |
 | deadman-support-client-sms | `deadman.plugin.sms-login` | 用户端与短信验证码登录桥接：`POST /client/api/auth/sms/send` 发送登录验证码，未注册手机号自动开通 |
 | [deadman-support-admin-im](#deadman-support-admin-im) | `deadman.support.admin-im` | 管理端与腾讯云 IM 桥接：UserSig 签发与用户映射查询 |
+| deadman-support-admin-workflow | `deadman.support.admin-workflow` | 管理端与 workflow 扩展桥接：ROLE 审批人解析（依赖 system） |
 
 完整接入说明（架构、接口、前端对接）：[ImClientAdminIntegration.md](../doc/deadman-plugin-im-tencent/ImClientAdminIntegration.md)
 

@@ -51,7 +51,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ResultOpenAuthCodeVO'
+                $ref: '#/components/schemas/ResultOpenAuthCodeResponse'
               example:
                 code: 0
                 msg: success
@@ -83,7 +83,7 @@ components:
           type: string
           description: 目标开放应用 AppId（管理端创建）
 
-    OpenAuthCodeVO:
+    OpenAuthCodeResponse:
       type: object
       properties:
         code:
@@ -96,10 +96,10 @@ components:
           type: string
           description: 目标应用 AppId
 
-    ResultOpenAuthCodeVO:
+    ResultOpenAuthCodeResponse:
       allOf:
         - $ref: '../_shared/components.yaml#/components/schemas/ResultBase'
         - type: object
           properties:
             data:
-              $ref: '#/components/schemas/OpenAuthCodeVO'
+              $ref: '#/components/schemas/OpenAuthCodeResponse'

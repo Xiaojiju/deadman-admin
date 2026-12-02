@@ -2,7 +2,7 @@ package com.mtfm.deadman.support.client.wechat.service;
 
 import com.mtfm.deadman.common.enums.UserStatus;
 import com.mtfm.deadman.component.client.auth.ClientLoginUser;
-import com.mtfm.deadman.component.client.dto.ClientRegisterRequest;
+import com.mtfm.deadman.component.client.models.request.ClientRegisterRequest;
 import com.mtfm.deadman.component.client.entity.ClientUserAccount;
 import com.mtfm.deadman.component.client.entity.ClientUserBase;
 import com.mtfm.deadman.component.client.service.ClientAuthCredentialsService;

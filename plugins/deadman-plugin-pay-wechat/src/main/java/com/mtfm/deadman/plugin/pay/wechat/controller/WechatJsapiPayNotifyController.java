@@ -11,7 +11,7 @@ import com.mtfm.deadman.plugin.pay.wechat.config.WechatPayProviderBindingPropert
 import com.mtfm.deadman.plugin.pay.wechat.constant.WechatPayProviderIds;
 import com.mtfm.deadman.plugin.pay.wechat.provider.WechatJsapiPaymentProvider;
 import com.mtfm.deadman.plugin.pay.wechat.util.WechatPayNotifyHttpUtils;
-import com.mtfm.deadman.plugin.pay.wechat.vo.WechatPayNotifyAck;
+import com.mtfm.deadman.plugin.pay.wechat.models.response.WechatPayNotifyAck;
 
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;

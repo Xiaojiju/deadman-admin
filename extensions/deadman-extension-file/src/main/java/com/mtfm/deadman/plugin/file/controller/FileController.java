@@ -21,11 +21,11 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.mtfm.deadman.common.result.Result;
-import com.mtfm.deadman.plugin.file.dto.ResolveFileUrlsRequest;
+import com.mtfm.deadman.plugin.file.models.request.ResolveFileUrlsRequest;
 import com.mtfm.deadman.plugin.file.service.FileService;
-import com.mtfm.deadman.plugin.file.vo.FileAccessUrlVO;
-import com.mtfm.deadman.plugin.file.vo.FileDownloadResource;
-import com.mtfm.deadman.plugin.file.vo.FileMetadataVO;
+import com.mtfm.deadman.plugin.file.models.response.FileAccessUrlResponse;
+import com.mtfm.deadman.plugin.file.models.response.FileDownloadResource;
+import com.mtfm.deadman.plugin.file.models.response.FileMetadataResponse;
 import com.mtfm.deadman.security.LoginUser;
 
 import jakarta.validation.Valid;
@@ -52,7 +52,7 @@ public class FileController {
      */
     @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasAuthority(T(com.mtfm.deadman.plugin.file.permission.FilePermissions).UPLOAD)")
-    public Result<FileMetadataVO> upload(
+    public Result<FileMetadataResponse> upload(
             @RequestParam("file") MultipartFile file,
             @RequestParam("bizType") String bizType,
             @RequestParam(value = "providerId", required = false) String providerId,
@@ -69,7 +69,7 @@ public class FileController {
      */
     @GetMapping("/{fileId}")
     @PreAuthorize("hasAuthority(T(com.mtfm.deadman.plugin.file.permission.FilePermissions).READ)")
-    public Result<FileMetadataVO> getById(@PathVariable Long fileId) {
+    public Result<FileMetadataResponse> getById(@PathVariable Long fileId) {
         return Result.ok(fileService.getById(fileId));
     }
 
@@ -81,7 +81,7 @@ public class FileController {
      */
     @GetMapping("/{fileId}/url")
     @PreAuthorize("hasAuthority(T(com.mtfm.deadman.plugin.file.permission.FilePermissions).READ)")
-    public Result<FileAccessUrlVO> resolveUrl(@PathVariable Long fileId) {
+    public Result<FileAccessUrlResponse> resolveUrl(@PathVariable Long fileId) {
         return Result.ok(fileService.resolveAccessUrl(fileId));
     }
 
@@ -93,7 +93,7 @@ public class FileController {
      */
     @PostMapping("/urls")
     @PreAuthorize("hasAuthority(T(com.mtfm.deadman.plugin.file.permission.FilePermissions).READ)")
-    public Result<List<FileAccessUrlVO>> resolveUrls(@Valid @RequestBody ResolveFileUrlsRequest request) {
+    public Result<List<FileAccessUrlResponse>> resolveUrls(@Valid @RequestBody ResolveFileUrlsRequest request) {
         return Result.ok(fileService.resolveAccessUrls(request.fileIds()));
     }
 

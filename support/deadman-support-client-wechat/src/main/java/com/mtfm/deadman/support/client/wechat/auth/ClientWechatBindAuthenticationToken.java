@@ -1,6 +1,6 @@
 package com.mtfm.deadman.support.client.wechat.auth;
 
-import com.mtfm.deadman.support.client.wechat.dto.ClientWechatBindRequest;
+import com.mtfm.deadman.support.client.wechat.models.request.ClientWechatBindRequest;
 import lombok.Getter;
 import org.springframework.security.authentication.AbstractAuthenticationToken;
 

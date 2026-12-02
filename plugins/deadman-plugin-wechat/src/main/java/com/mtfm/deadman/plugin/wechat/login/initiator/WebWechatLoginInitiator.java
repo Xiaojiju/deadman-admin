@@ -4,7 +4,7 @@ import com.mtfm.deadman.plugin.wechat.login.WechatLoginKinds;
 import com.mtfm.deadman.plugin.wechat.login.initiate.WechatWebLoginInitiateResult;
 import com.mtfm.deadman.plugin.wechat.login.spi.WechatLoginInitiator;
 import com.mtfm.deadman.plugin.wechat.web.service.WechatWebAuthorizeService;
-import com.mtfm.deadman.plugin.wechat.web.vo.WechatWebAuthorizeUrlVO;
+import com.mtfm.deadman.plugin.wechat.web.models.response.WechatWebAuthorizeUrlResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
@@ -26,7 +26,7 @@ public class WebWechatLoginInitiator implements WechatLoginInitiator {
 
     @Override
     public WechatWebLoginInitiateResult initiate() {
-        WechatWebAuthorizeUrlVO authorizeUrl = authorizeService.createAuthorizeUrl();
+        WechatWebAuthorizeUrlResponse authorizeUrl = authorizeService.createAuthorizeUrl();
         return new WechatWebLoginInitiateResult(
                 authorizeUrl.authorizeUrl(), authorizeUrl.state(), authorizeUrl.stateExpiresInSeconds());
     }

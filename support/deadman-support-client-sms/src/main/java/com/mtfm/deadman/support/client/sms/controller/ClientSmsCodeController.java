@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.mtfm.deadman.common.result.Result;
 import com.mtfm.deadman.plugin.sms.SmsCodeService;
 import com.mtfm.deadman.plugin.sms.SmsScenes;
-import com.mtfm.deadman.support.client.sms.dto.SendLoginSmsRequest;
+import com.mtfm.deadman.support.client.sms.models.request.SendLoginSmsRequest;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

@@ -4,7 +4,7 @@ import com.mtfm.deadman.common.exception.BusinessException;
 import com.mtfm.deadman.common.result.ResultCode;
 import com.mtfm.deadman.plugin.wechat.web.WechatWebConstants;
 import com.mtfm.deadman.plugin.wechat.web.config.WechatWebPluginProperties;
-import com.mtfm.deadman.plugin.wechat.web.vo.WechatWebAuthorizeUrlVO;
+import com.mtfm.deadman.plugin.wechat.web.models.response.WechatWebAuthorizeUrlResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
@@ -25,7 +25,7 @@ public class WechatWebAuthorizeService {
      *
      * @return 授权地址与 state
      */
-    public WechatWebAuthorizeUrlVO createAuthorizeUrl() {
+    public WechatWebAuthorizeUrlResponse createAuthorizeUrl() {
         requireConfigured();
         String state = stateStore.issueState();
         String authorizeUrl = UriComponentsBuilder.fromUriString(WechatWebConstants.QR_CONNECT_BASE_URL)
@@ -36,7 +36,7 @@ public class WechatWebAuthorizeService {
                 .queryParam("state", state)
                 .build()
                 .toUriString() + "#wechat_redirect";
-        return new WechatWebAuthorizeUrlVO(authorizeUrl, state, stateStore.stateExpiresInSeconds());
+        return new WechatWebAuthorizeUrlResponse(authorizeUrl, state, stateStore.stateExpiresInSeconds());
     }
 
     /**

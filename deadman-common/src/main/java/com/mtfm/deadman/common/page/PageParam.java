@@ -7,7 +7,7 @@ import lombok.Data;
 /**
  * 统一分页请求参数（query：{@code current}、{@code size}）。
  * <p>
- * 业务查询 DTO 可继承本类并追加筛选字段，避免在各接口重复声明页码与每页条数。
+ * 业务查询参数可继承本类并追加筛选字段，避免在各接口重复声明页码与每页条数。
  */
 @Data
 public class PageParam {

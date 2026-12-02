@@ -4,7 +4,7 @@ import com.mtfm.deadman.common.result.Result;
 import com.mtfm.deadman.security.spi.PendingOAuthBindLoginHandler;
 import com.mtfm.deadman.support.wechat.auth.AdminWechatPendingBindAuthenticationToken;
 import com.mtfm.deadman.support.wechat.auth.AdminWechatPendingBindPrincipal;
-import com.mtfm.deadman.support.wechat.vo.AdminWechatPendingBindVO;
+import com.mtfm.deadman.support.wechat.models.response.AdminWechatPendingBindResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -36,7 +36,7 @@ public class AdminWechatPendingBindLoginHandler implements PendingOAuthBindLogin
             throws IOException {
         AdminWechatPendingBindPrincipal principal = ((AdminWechatPendingBindAuthenticationToken) authentication)
                 .getPrincipal();
-        AdminWechatPendingBindVO body = new AdminWechatPendingBindVO(principal.bindToken(), principal.expiresIn(),
+        AdminWechatPendingBindResponse body = new AdminWechatPendingBindResponse(principal.bindToken(), principal.expiresIn(),
                 true);
 
         response.setStatus(HttpServletResponse.SC_OK);

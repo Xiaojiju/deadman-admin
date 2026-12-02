@@ -35,7 +35,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ResultWechatBindPhoneVO'
+                $ref: '#/components/schemas/ResultWechatBindPhoneResponse'
         '401':
           $ref: '../_shared/components.yaml#/components/responses/Unauthorized'
 
@@ -53,17 +53,17 @@ components:
           type: string
           description: getPhoneNumber 返回的手机号动态令牌
 
-    WechatBindPhoneVO:
+    WechatBindPhoneResponse:
       type: object
       properties:
         phone:
           type: string
           description: 绑定后的纯手机号
 
-    ResultWechatBindPhoneVO:
+    ResultWechatBindPhoneResponse:
       allOf:
         - $ref: '../_shared/components.yaml#/components/schemas/ResultBase'
         - type: object
           properties:
             data:
-              $ref: '#/components/schemas/WechatBindPhoneVO'
+              $ref: '#/components/schemas/WechatBindPhoneResponse'

@@ -14,7 +14,7 @@ import com.mtfm.deadman.plugin.sms.SmsCodeService;
 import com.mtfm.deadman.plugin.sms.SmsScenes;
 import com.mtfm.deadman.plugin.smslogin.SmsLoginMessages;
 import com.mtfm.deadman.plugin.smslogin.config.SmsLoginBinding;
-import com.mtfm.deadman.plugin.smslogin.dto.SmsLoginRequest;
+import com.mtfm.deadman.plugin.smslogin.models.request.SmsLoginRequest;
 import com.mtfm.deadman.plugin.smslogin.spi.SmsLoginUserLoader;
 import com.mtfm.deadman.security.authentication.provider.LoginProvider;
 

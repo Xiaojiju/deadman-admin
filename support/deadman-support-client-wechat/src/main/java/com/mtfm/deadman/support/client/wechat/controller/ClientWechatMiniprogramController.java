@@ -9,19 +9,19 @@ import com.mtfm.deadman.common.result.ResultCode;
 import com.mtfm.deadman.component.client.auth.ClientLoginUser;
 import com.mtfm.deadman.component.client.constants.ClientAuthConstants;
 import com.mtfm.deadman.component.client.service.ClientUserAccountService;
-import com.mtfm.deadman.plugin.wechat.miniprogram.dto.WechatBindPhoneRequest;
-import com.mtfm.deadman.plugin.wechat.miniprogram.dto.WechatFaceVerifyInitiateRequest;
-import com.mtfm.deadman.plugin.wechat.miniprogram.dto.WechatFaceVerifyQueryRequest;
+import com.mtfm.deadman.plugin.wechat.miniprogram.models.request.WechatBindPhoneRequest;
+import com.mtfm.deadman.plugin.wechat.miniprogram.models.request.WechatFaceVerifyInitiateRequest;
+import com.mtfm.deadman.plugin.wechat.miniprogram.models.request.WechatFaceVerifyQueryRequest;
 import com.mtfm.deadman.plugin.wechat.miniprogram.spi.WechatFaceVerifyHandler;
 import com.mtfm.deadman.plugin.wechat.miniprogram.spi.WechatPhoneBindingHandler;
-import com.mtfm.deadman.plugin.wechat.miniprogram.vo.WechatBindPhoneVO;
-import com.mtfm.deadman.plugin.wechat.miniprogram.vo.WechatBoundPhoneVO;
-import com.mtfm.deadman.plugin.wechat.miniprogram.vo.WechatFaceVerifyInitiateVO;
-import com.mtfm.deadman.plugin.wechat.miniprogram.vo.WechatFaceVerifyQueryVO;
-import com.mtfm.deadman.plugin.wechat.miniprogram.vo.WechatResolvedPhoneVO;
-import com.mtfm.deadman.support.client.wechat.dto.ClientWechatBindOpenidRequest;
+import com.mtfm.deadman.plugin.wechat.miniprogram.models.response.WechatBindPhoneResponse;
+import com.mtfm.deadman.plugin.wechat.miniprogram.models.response.WechatBoundPhoneResponse;
+import com.mtfm.deadman.plugin.wechat.miniprogram.models.response.WechatFaceVerifyInitiateResponse;
+import com.mtfm.deadman.plugin.wechat.miniprogram.models.response.WechatFaceVerifyQueryResponse;
+import com.mtfm.deadman.plugin.wechat.miniprogram.models.response.WechatResolvedPhoneResponse;
+import com.mtfm.deadman.support.client.wechat.models.request.ClientWechatBindOpenidRequest;
 import com.mtfm.deadman.support.client.wechat.service.ClientWechatAuthService;
-import com.mtfm.deadman.support.client.wechat.vo.ClientWechatBindingStatusVO;
+import com.mtfm.deadman.support.client.wechat.models.response.ClientWechatBindingStatusResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -57,7 +57,7 @@ public class ClientWechatMiniprogramController {
      */
     @AllowAnonymous
     @PostMapping("/phone/resolve")
-    public Result<WechatResolvedPhoneVO> resolvePhone(@Valid @RequestBody WechatBindPhoneRequest request) {
+    public Result<WechatResolvedPhoneResponse> resolvePhone(@Valid @RequestBody WechatBindPhoneRequest request) {
         return Result.ok(requirePhoneHandler().resolvePhone(request));
     }
 
@@ -68,10 +68,10 @@ public class ClientWechatMiniprogramController {
      * @return 绑定状态；bound=true 表示已绑定
      */
     @GetMapping("/binding")
-    public Result<ClientWechatBindingStatusVO> getBindingStatus(
+    public Result<ClientWechatBindingStatusResponse> getBindingStatus(
             @AuthenticationPrincipal ClientLoginUser loginUser) {
         boolean bound = clientUserAccountService.findMiniprogramOpenid(loginUser.getUserId()).isPresent();
-        return Result.ok(new ClientWechatBindingStatusVO(bound));
+        return Result.ok(new ClientWechatBindingStatusResponse(bound));
     }
 
     /**
@@ -82,7 +82,7 @@ public class ClientWechatMiniprogramController {
      * @return 绑定状态；成功后 bound=true
      */
     @PostMapping("/binding")
-    public Result<ClientWechatBindingStatusVO> bindMiniprogram(
+    public Result<ClientWechatBindingStatusResponse> bindMiniprogram(
             @AuthenticationPrincipal ClientLoginUser loginUser,
             @Valid @RequestBody ClientWechatBindOpenidRequest request) {
         return Result.ok(clientWechatAuthService.bindMiniprogramForCurrentUser(
@@ -96,7 +96,7 @@ public class ClientWechatMiniprogramController {
      * @return 已绑定手机号；未绑定时 phone 为 null
      */
     @GetMapping("/phone")
-    public Result<WechatBoundPhoneVO> getBoundPhone(@AuthenticationPrincipal ClientLoginUser loginUser) {
+    public Result<WechatBoundPhoneResponse> getBoundPhone(@AuthenticationPrincipal ClientLoginUser loginUser) {
         return Result.ok(requirePhoneHandler().getBoundPhone(loginUser.getUserId()));
     }
 
@@ -108,7 +108,7 @@ public class ClientWechatMiniprogramController {
      * @return 绑定后的手机号
      */
     @PostMapping("/phone/bind")
-    public Result<WechatBindPhoneVO> bindPhone(
+    public Result<WechatBindPhoneResponse> bindPhone(
             @AuthenticationPrincipal ClientLoginUser loginUser, @Valid @RequestBody WechatBindPhoneRequest request) {
         return Result.ok(requirePhoneHandler().bindPhone(loginUser.getUserId(), request));
     }
@@ -121,7 +121,7 @@ public class ClientWechatMiniprogramController {
      * @return verifyId、有效期与业务流水号
      */
     @PostMapping("/face-verify/initiate")
-    public Result<WechatFaceVerifyInitiateVO> initiateFaceVerify(
+    public Result<WechatFaceVerifyInitiateResponse> initiateFaceVerify(
             @AuthenticationPrincipal ClientLoginUser loginUser,
             @Valid @RequestBody WechatFaceVerifyInitiateRequest request) {
         WechatFaceVerifyHandler handler = faceVerifyHandlers.stream()
@@ -139,7 +139,7 @@ public class ClientWechatMiniprogramController {
      * @return 核身结果
      */
     @PostMapping("/face-verify/query")
-    public Result<WechatFaceVerifyQueryVO> queryFaceVerify(
+    public Result<WechatFaceVerifyQueryResponse> queryFaceVerify(
             @AuthenticationPrincipal ClientLoginUser loginUser,
             @Valid @RequestBody WechatFaceVerifyQueryRequest request) {
         WechatFaceVerifyHandler handler = faceVerifyHandlers.stream()

@@ -7,7 +7,7 @@ import com.mtfm.deadman.system.domain.position.UserPositionOperations;
 import com.mtfm.deadman.system.entity.UserBase;
 import com.mtfm.deadman.system.service.UserAccountService;
 import com.mtfm.deadman.system.service.UserBaseService;
-import com.mtfm.deadman.system.vo.org.OrgRefVO;
+import com.mtfm.deadman.system.models.response.org.OrgRefResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
@@ -53,12 +53,12 @@ public class SystemUserDisplayBridge implements UserDisplayBridge {
         }
         List<Long> foundIds = users.stream().map(UserBase::getId).toList();
         Map<Long, String> usernames = userAccountService.loadUsernamesByUserIds(foundIds);
-        Map<Long, OrgRefVO> primaryDepartments = departmentOperations.loadPrimaryDepartmentRefsByUserIds(foundIds);
+        Map<Long, OrgRefResponse> primaryDepartments = departmentOperations.loadPrimaryDepartmentRefsByUserIds(foundIds);
         Map<Long, String> primaryPositions = userPositionOperations.loadPrimaryPositionNamesByUserIds(foundIds);
 
         Map<Long, UserDisplaySummary> result = new LinkedHashMap<>();
         for (UserBase user : users) {
-            OrgRefVO dept = primaryDepartments.get(user.getId());
+            OrgRefResponse dept = primaryDepartments.get(user.getId());
             result.put(user.getId(), new UserDisplaySummary(
                     user.getId(),
                     user.getUserCode(),

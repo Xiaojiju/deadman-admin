@@ -1,16 +1,16 @@
 package com.mtfm.deadman.system.controller;
 
 import com.mtfm.deadman.common.result.Result;
-import com.mtfm.deadman.system.dto.dict.CreateDictGroupRequest;
-import com.mtfm.deadman.system.dto.dict.CreateDictItemRequest;
-import com.mtfm.deadman.system.dto.dict.RefreshDictCacheRequest;
-import com.mtfm.deadman.system.dto.dict.UpdateDictGroupRequest;
-import com.mtfm.deadman.system.dto.dict.UpdateDictItemRequest;
+import com.mtfm.deadman.system.models.request.dict.CreateDictGroupRequest;
+import com.mtfm.deadman.system.models.request.dict.CreateDictItemRequest;
+import com.mtfm.deadman.system.models.request.dict.RefreshDictCacheRequest;
+import com.mtfm.deadman.system.models.request.dict.UpdateDictGroupRequest;
+import com.mtfm.deadman.system.models.request.dict.UpdateDictItemRequest;
 import com.mtfm.deadman.system.permission.SystemPermissions;
 import com.mtfm.deadman.system.service.DictAdminService;
-import com.mtfm.deadman.system.vo.dict.DictGroupVO;
-import com.mtfm.deadman.system.vo.dict.DictItemTreeVO;
-import com.mtfm.deadman.system.vo.dict.DictItemVO;
+import com.mtfm.deadman.system.models.response.dict.DictGroupResponse;
+import com.mtfm.deadman.system.models.response.dict.DictItemTreeResponse;
+import com.mtfm.deadman.system.models.response.dict.DictItemResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -44,7 +44,7 @@ public class DictController {
      */
     @GetMapping
     @PreAuthorize("hasAuthority(T(com.mtfm.deadman.system.permission.SystemPermissions.Dict).LIST_READ)")
-    public Result<List<DictGroupVO>> listGroups(@RequestParam(required = false) String keyword) {
+    public Result<List<DictGroupResponse>> listGroups(@RequestParam(required = false) String keyword) {
         return Result.ok(dictAdminService.listGroups(keyword));
     }
 
@@ -56,7 +56,7 @@ public class DictController {
      */
     @GetMapping("/by-code/{groupCode}")
     @PreAuthorize("hasAuthority('" + SystemPermissions.Dict.LIST_READ + "')")
-    public Result<DictGroupVO> getByCode(@PathVariable String groupCode) {
+    public Result<DictGroupResponse> getByCode(@PathVariable String groupCode) {
         return Result.ok(dictAdminService.getGroupByCode(groupCode));
     }
 
@@ -69,7 +69,7 @@ public class DictController {
      */
     @GetMapping("/by-code/{groupCode}/tree")
     @PreAuthorize("hasAuthority('" + SystemPermissions.Dict.LIST_READ + "')")
-    public Result<List<DictItemTreeVO>> treeByCode(
+    public Result<List<DictItemTreeResponse>> treeByCode(
             @PathVariable String groupCode, @RequestParam(defaultValue = "false") boolean enabledOnly) {
         return Result.ok(dictAdminService.listTreeByCode(groupCode, enabledOnly));
     }
@@ -82,7 +82,7 @@ public class DictController {
      */
     @GetMapping("/{groupId}")
     @PreAuthorize("hasAuthority(T(com.mtfm.deadman.system.permission.SystemPermissions.Dict).LIST_READ)")
-    public Result<DictGroupVO> detail(@PathVariable Long groupId) {
+    public Result<DictGroupResponse> detail(@PathVariable Long groupId) {
         return Result.ok(dictAdminService.getGroup(groupId));
     }
 
@@ -94,7 +94,7 @@ public class DictController {
      */
     @PostMapping
     @PreAuthorize("hasAuthority(T(com.mtfm.deadman.system.permission.SystemPermissions.Dict).CREATE)")
-    public Result<DictGroupVO> create(@Valid @RequestBody CreateDictGroupRequest request) {
+    public Result<DictGroupResponse> create(@Valid @RequestBody CreateDictGroupRequest request) {
         return Result.ok(dictAdminService.createGroup(request));
     }
 
@@ -107,7 +107,7 @@ public class DictController {
      */
     @PutMapping("/{groupId}")
     @PreAuthorize("hasAuthority(T(com.mtfm.deadman.system.permission.SystemPermissions.Dict).UPDATE)")
-    public Result<DictGroupVO> update(@PathVariable Long groupId, @Valid @RequestBody UpdateDictGroupRequest request) {
+    public Result<DictGroupResponse> update(@PathVariable Long groupId, @Valid @RequestBody UpdateDictGroupRequest request) {
         return Result.ok(dictAdminService.updateGroup(groupId, request));
     }
 
@@ -145,7 +145,7 @@ public class DictController {
      */
     @GetMapping("/{groupId}/items")
     @PreAuthorize("hasAuthority(T(com.mtfm.deadman.system.permission.SystemPermissions.Dict).LIST_READ)")
-    public Result<List<DictItemVO>> listItems(@PathVariable Long groupId) {
+    public Result<List<DictItemResponse>> listItems(@PathVariable Long groupId) {
         return Result.ok(dictAdminService.listItems(groupId));
     }
 
@@ -158,7 +158,7 @@ public class DictController {
      */
     @GetMapping("/{groupId}/tree")
     @PreAuthorize("hasAuthority(T(com.mtfm.deadman.system.permission.SystemPermissions.Dict).LIST_READ)")
-    public Result<List<DictItemTreeVO>> tree(
+    public Result<List<DictItemTreeResponse>> tree(
             @PathVariable Long groupId, @RequestParam(defaultValue = "false") boolean enabledOnly) {
         return Result.ok(dictAdminService.listTree(groupId, enabledOnly));
     }
@@ -172,7 +172,7 @@ public class DictController {
      */
     @PostMapping("/{groupId}/items")
     @PreAuthorize("hasAuthority(T(com.mtfm.deadman.system.permission.SystemPermissions.Dict).CREATE)")
-    public Result<DictItemVO> createItem(
+    public Result<DictItemResponse> createItem(
             @PathVariable Long groupId, @Valid @RequestBody CreateDictItemRequest request) {
         return Result.ok(dictAdminService.createItem(groupId, request));
     }
@@ -187,7 +187,7 @@ public class DictController {
      */
     @PutMapping("/{groupId}/items/{itemId}")
     @PreAuthorize("hasAuthority(T(com.mtfm.deadman.system.permission.SystemPermissions.Dict).UPDATE)")
-    public Result<DictItemVO> updateItem(
+    public Result<DictItemResponse> updateItem(
             @PathVariable Long groupId,
             @PathVariable Long itemId,
             @Valid @RequestBody UpdateDictItemRequest request) {

@@ -5,7 +5,7 @@ import com.mtfm.deadman.common.result.ResultCode;
 import com.mtfm.deadman.security.support.AuthTokenResponseSupport;
 import com.mtfm.deadman.security.token.AuthTokenIssueProvider;
 import com.mtfm.deadman.security.token.AuthTokenIssueProviderRegistry;
-import com.mtfm.deadman.security.vo.auth.AuthTokenVO;
+import com.mtfm.deadman.security.models.response.auth.AuthTokenResponse;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -60,7 +60,7 @@ public class AuthTokenRefreshFilter extends OncePerRequestFilter {
             return;
         }
         try {
-            AuthTokenVO token = provider.refresh(refreshToken);
+            AuthTokenResponse token = provider.refresh(refreshToken);
             AuthTokenResponseSupport.writeTokenSuccess(response, jsonMapper, token, provider);
         } catch (BusinessException ex) {
             log.debug("realm={} Refresh Token 刷新失败: {}", provider.realm(), ex.getMessage());

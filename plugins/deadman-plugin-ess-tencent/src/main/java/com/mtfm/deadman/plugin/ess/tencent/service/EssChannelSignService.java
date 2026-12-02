@@ -10,14 +10,14 @@ import com.mtfm.deadman.common.exception.BusinessException;
 import com.mtfm.deadman.common.result.ResultCode;
 import com.mtfm.deadman.plugin.ess.tencent.client.TencentEssbasicApiGateway;
 import com.mtfm.deadman.plugin.ess.tencent.config.EssTencentPluginProperties;
-import com.mtfm.deadman.plugin.ess.tencent.dto.channel.ChannelCreateFlowByFilesCommand;
-import com.mtfm.deadman.plugin.ess.tencent.dto.channel.CreateFlowsByTemplatesCommand;
-import com.mtfm.deadman.plugin.ess.tencent.dto.channel.EssChannelAgentCommand;
-import com.mtfm.deadman.plugin.ess.tencent.dto.channel.EssChannelApproverCommand;
-import com.mtfm.deadman.plugin.ess.tencent.vo.channel.ChannelCreateFlowByFilesResult;
-import com.mtfm.deadman.plugin.ess.tencent.vo.channel.ChannelOrganizationStatusVO;
-import com.mtfm.deadman.plugin.ess.tencent.vo.channel.CreateConsoleLoginUrlResult;
-import com.mtfm.deadman.plugin.ess.tencent.vo.channel.CreateFlowsByTemplatesResult;
+import com.mtfm.deadman.plugin.ess.tencent.models.request.channel.ChannelCreateFlowByFilesCommand;
+import com.mtfm.deadman.plugin.ess.tencent.models.request.channel.CreateFlowsByTemplatesCommand;
+import com.mtfm.deadman.plugin.ess.tencent.models.request.channel.EssChannelAgentCommand;
+import com.mtfm.deadman.plugin.ess.tencent.models.request.channel.EssChannelApproverCommand;
+import com.mtfm.deadman.plugin.ess.tencent.models.response.channel.ChannelCreateFlowByFilesResult;
+import com.mtfm.deadman.plugin.ess.tencent.models.response.channel.ChannelOrganizationStatusResponse;
+import com.mtfm.deadman.plugin.ess.tencent.models.response.channel.CreateConsoleLoginUrlResult;
+import com.mtfm.deadman.plugin.ess.tencent.models.response.channel.CreateFlowsByTemplatesResult;
 import com.tencentcloudapi.essbasic.v20210526.models.Agent;
 import com.tencentcloudapi.essbasic.v20210526.models.ChannelCancelFlowResponse;
 import com.tencentcloudapi.essbasic.v20210526.models.FlowInfo;
@@ -122,7 +122,7 @@ public class EssChannelSignService {
      * @param organizationOpenId 子客企业 OpenId
      * @return 状态，未找到为 null
      */
-    public ChannelOrganizationStatusVO describeChannelOrganization(String organizationOpenId) {
+    public ChannelOrganizationStatusResponse describeChannelOrganization(String organizationOpenId) {
         properties.requireChannelConfig();
         return tencentEssbasicApiGateway.describeChannelOrganization(organizationOpenId);
     }

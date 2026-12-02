@@ -8,14 +8,14 @@ import com.mtfm.deadman.plugin.wechat.miniprogram.WechatFaceVerifyConstants;
 import com.mtfm.deadman.plugin.wechat.miniprogram.client.WechatApiClient;
 import com.mtfm.deadman.plugin.wechat.miniprogram.client.WechatGetVerifyIdResult;
 import com.mtfm.deadman.plugin.wechat.miniprogram.client.WechatQueryVerifyInfoResult;
-import com.mtfm.deadman.plugin.wechat.miniprogram.dto.WechatFaceCertInfo;
-import com.mtfm.deadman.plugin.wechat.miniprogram.dto.WechatFaceVerifyInitiateRequest;
-import com.mtfm.deadman.plugin.wechat.miniprogram.dto.WechatFaceVerifyQueryRequest;
+import com.mtfm.deadman.plugin.wechat.miniprogram.models.request.WechatFaceCertInfo;
+import com.mtfm.deadman.plugin.wechat.miniprogram.models.request.WechatFaceVerifyInitiateRequest;
+import com.mtfm.deadman.plugin.wechat.miniprogram.models.request.WechatFaceVerifyQueryRequest;
 import com.mtfm.deadman.plugin.wechat.miniprogram.service.WechatFaceVerifyService;
 import com.mtfm.deadman.plugin.wechat.miniprogram.spi.WechatFaceVerifyHandler;
 import com.mtfm.deadman.plugin.wechat.miniprogram.support.WechatFaceVerifyRetSupport;
-import com.mtfm.deadman.plugin.wechat.miniprogram.vo.WechatFaceVerifyInitiateVO;
-import com.mtfm.deadman.plugin.wechat.miniprogram.vo.WechatFaceVerifyQueryVO;
+import com.mtfm.deadman.plugin.wechat.miniprogram.models.response.WechatFaceVerifyInitiateResponse;
+import com.mtfm.deadman.plugin.wechat.miniprogram.models.response.WechatFaceVerifyQueryResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
@@ -41,13 +41,13 @@ public class ClientWechatFaceVerifyHandler implements WechatFaceVerifyHandler {
      * @return verifyId 及业务流水号
      */
     @Override
-    public WechatFaceVerifyInitiateVO initiateVerify(Long userId, WechatFaceVerifyInitiateRequest request) {
+    public WechatFaceVerifyInitiateResponse initiateVerify(Long userId, WechatFaceVerifyInitiateRequest request) {
         String openid = resolveOpenid(userId, request.code());
         String outSeqNo = generateOutSeqNo();
         WechatFaceCertInfo certInfo = WechatFaceCertInfo.identityCard(
                 request.certName().trim(), request.certNo().trim());
         WechatGetVerifyIdResult result = wechatFaceVerifyService.getVerifyId(outSeqNo, certInfo, openid);
-        return new WechatFaceVerifyInitiateVO(result.verifyId(), result.expiresIn(), outSeqNo);
+        return new WechatFaceVerifyInitiateResponse(result.verifyId(), result.expiresIn(), outSeqNo);
     }
 
     /**
@@ -58,14 +58,14 @@ public class ClientWechatFaceVerifyHandler implements WechatFaceVerifyHandler {
      * @return 核身结果
      */
     @Override
-    public WechatFaceVerifyQueryVO queryVerifyResult(Long userId, WechatFaceVerifyQueryRequest request) {
+    public WechatFaceVerifyQueryResponse queryVerifyResult(Long userId, WechatFaceVerifyQueryRequest request) {
         String openid = resolveOpenid(userId, request.code());
         WechatFaceCertInfo certInfo = WechatFaceCertInfo.identityCard(
                 request.certName().trim(), request.certNo().trim());
         WechatQueryVerifyInfoResult result = wechatFaceVerifyService.queryVerifyInfo(
                 request.verifyId().trim(), request.outSeqNo().trim(), certInfo, openid);
         boolean verified = result.verifyRet() == WechatFaceVerifyConstants.VERIFY_RET_SUCCESS;
-        return new WechatFaceVerifyQueryVO(
+        return new WechatFaceVerifyQueryResponse(
                 result.verifyRet(), verified, WechatFaceVerifyRetSupport.describe(result.verifyRet()));
     }
 

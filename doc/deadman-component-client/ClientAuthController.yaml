@@ -6,7 +6,7 @@ info:
   version: 1.0.0
   description: |
     用户端认证 — 注册与登录（API 前缀 `/client/api/auth`）。
-    登录成功均返回 `ClientAuthTokenVO`（用户端 JWT，`realm=CLIENT`）。
+    登录成功均返回 `ClientAuthTokenResponse`（用户端 JWT，`realm=CLIENT`）。
 
 servers:
   - url: http://localhost:8080
@@ -33,7 +33,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ResultClientAuthTokenVO'
+                $ref: '#/components/schemas/ResultClientAuthTokenResponse'
 
   /client/api/auth/login/password:
     post:
@@ -55,7 +55,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ResultClientAuthTokenVO'
+                $ref: '#/components/schemas/ResultClientAuthTokenResponse'
         '401':
           $ref: '../_shared/components.yaml#/components/responses/Unauthorized'
 
@@ -80,7 +80,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ResultClientAuthTokenVO'
+                $ref: '#/components/schemas/ResultClientAuthTokenResponse'
         '401':
           $ref: '../_shared/components.yaml#/components/responses/Unauthorized'
 
@@ -119,7 +119,7 @@ components:
           type: string
           description: 微信小程序 wx.login 临时登录凭证
 
-    ClientAuthTokenVO:
+    ClientAuthTokenResponse:
       type: object
       properties:
         accessToken:
@@ -136,10 +136,10 @@ components:
         nickname:
           type: string
 
-    ResultClientAuthTokenVO:
+    ResultClientAuthTokenResponse:
       allOf:
         - $ref: '../_shared/components.yaml#/components/schemas/ResultBase'
         - type: object
           properties:
             data:
-              $ref: '#/components/schemas/ClientAuthTokenVO'
+              $ref: '#/components/schemas/ClientAuthTokenResponse'

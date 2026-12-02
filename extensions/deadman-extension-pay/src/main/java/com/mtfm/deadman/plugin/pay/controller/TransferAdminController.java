@@ -12,18 +12,18 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.mtfm.deadman.common.page.PageVO;
+import com.mtfm.deadman.common.page.PageResponse;
 import com.mtfm.deadman.common.result.Result;
-import com.mtfm.deadman.plugin.pay.dto.transfer.CreateTransferRequest;
-import com.mtfm.deadman.plugin.pay.dto.transfer.TransferBatchPageQuery;
-import com.mtfm.deadman.plugin.pay.dto.transfer.UpdateTransferQuotaRequest;
+import com.mtfm.deadman.plugin.pay.models.request.transfer.CreateTransferRequest;
+import com.mtfm.deadman.plugin.pay.models.params.transfer.TransferBatchPageQuery;
+import com.mtfm.deadman.plugin.pay.models.request.transfer.UpdateTransferQuotaRequest;
 import com.mtfm.deadman.plugin.pay.facade.PayoutFacade;
 import com.mtfm.deadman.plugin.pay.service.TransferDispatchService;
 import com.mtfm.deadman.plugin.pay.service.TransferQuotaService;
 import com.mtfm.deadman.plugin.pay.service.TransferService;
-import com.mtfm.deadman.plugin.pay.vo.transfer.TransferBatchVO;
-import com.mtfm.deadman.plugin.pay.vo.transfer.TransferBillVO;
-import com.mtfm.deadman.plugin.pay.vo.transfer.TransferQuotaVO;
+import com.mtfm.deadman.plugin.pay.models.response.transfer.TransferBatchResponse;
+import com.mtfm.deadman.plugin.pay.models.response.transfer.TransferBillResponse;
+import com.mtfm.deadman.plugin.pay.models.response.transfer.TransferQuotaResponse;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -49,7 +49,7 @@ public class TransferAdminController {
      */
     @GetMapping("/quota")
     @PreAuthorize("hasAuthority(T(com.mtfm.deadman.plugin.pay.permission.PayPermissions).TRANSFER_QUOTA_READ)")
-    public Result<TransferQuotaVO> getQuota() {
+    public Result<TransferQuotaResponse> getQuota() {
         return Result.ok(transferQuotaService.getQuota());
     }
 
@@ -61,7 +61,7 @@ public class TransferAdminController {
      */
     @PutMapping("/quota")
     @PreAuthorize("hasAuthority(T(com.mtfm.deadman.plugin.pay.permission.PayPermissions).TRANSFER_QUOTA_WRITE)")
-    public Result<TransferQuotaVO> updateQuota(@Valid @RequestBody UpdateTransferQuotaRequest request) {
+    public Result<TransferQuotaResponse> updateQuota(@Valid @RequestBody UpdateTransferQuotaRequest request) {
         return Result.ok(transferQuotaService.updateQuota(request));
     }
 
@@ -72,7 +72,7 @@ public class TransferAdminController {
      */
     @PostMapping("/dispatch/pause")
     @PreAuthorize("hasAuthority(T(com.mtfm.deadman.plugin.pay.permission.PayPermissions).TRANSFER_DISPATCH)")
-    public Result<TransferQuotaVO> pauseDispatch() {
+    public Result<TransferQuotaResponse> pauseDispatch() {
         return Result.ok(transferQuotaService.pauseDispatch());
     }
 
@@ -84,7 +84,7 @@ public class TransferAdminController {
     @PostMapping("/dispatch/resume")
     @PreAuthorize("hasAuthority(T(com.mtfm.deadman.plugin.pay.permission.PayPermissions).TRANSFER_DISPATCH)")
     public Result<Map<String, Object>> resumeDispatch() {
-        TransferQuotaVO quota = transferQuotaService.resumeDispatch();
+        TransferQuotaResponse quota = transferQuotaService.resumeDispatch();
         int dispatched = transferDispatchService.dispatchPending();
         return Result.ok(Map.of("quota", quota, "dispatched", dispatched));
     }
@@ -108,7 +108,7 @@ public class TransferAdminController {
      */
     @PostMapping
     @PreAuthorize("hasAuthority(T(com.mtfm.deadman.plugin.pay.permission.PayPermissions).TRANSFER_CREATE)")
-    public Result<TransferBatchVO> createTransfer(@Valid @RequestBody CreateTransferRequest request) {
+    public Result<TransferBatchResponse> createTransfer(@Valid @RequestBody CreateTransferRequest request) {
         return Result.ok(payoutFacade.createPayout(request));
     }
 
@@ -120,7 +120,7 @@ public class TransferAdminController {
      */
     @GetMapping("/batches")
     @PreAuthorize("hasAuthority(T(com.mtfm.deadman.plugin.pay.permission.PayPermissions).TRANSFER_READ)")
-    public Result<PageVO<TransferBatchVO>> pageBatches(@Valid TransferBatchPageQuery query) {
+    public Result<PageResponse<TransferBatchResponse>> pageBatches(@Valid TransferBatchPageQuery query) {
         return Result.ok(transferService.pageBatches(query));
     }
 
@@ -132,7 +132,7 @@ public class TransferAdminController {
      */
     @GetMapping("/batches/{batchNo}")
     @PreAuthorize("hasAuthority(T(com.mtfm.deadman.plugin.pay.permission.PayPermissions).TRANSFER_READ)")
-    public Result<TransferBatchVO> getBatch(@PathVariable String batchNo) {
+    public Result<TransferBatchResponse> getBatch(@PathVariable String batchNo) {
         return Result.ok(payoutFacade.getBatch(batchNo));
     }
 
@@ -145,7 +145,7 @@ public class TransferAdminController {
      */
     @PostMapping("/batches/{batchNo}/stop")
     @PreAuthorize("hasAuthority(T(com.mtfm.deadman.plugin.pay.permission.PayPermissions).TRANSFER_DISPATCH)")
-    public Result<TransferBatchVO> stopBatch(
+    public Result<TransferBatchResponse> stopBatch(
             @PathVariable String batchNo, @RequestBody(required = false) Map<String, String> body) {
         String reason = body == null ? null : body.get("reason");
         return Result.ok(transferService.stopBatch(batchNo, reason));
@@ -159,7 +159,7 @@ public class TransferAdminController {
      */
     @PostMapping("/batches/{batchNo}/resume")
     @PreAuthorize("hasAuthority(T(com.mtfm.deadman.plugin.pay.permission.PayPermissions).TRANSFER_DISPATCH)")
-    public Result<TransferBatchVO> resumeBatch(@PathVariable String batchNo) {
+    public Result<TransferBatchResponse> resumeBatch(@PathVariable String batchNo) {
         transferService.resumeBatch(batchNo);
         transferDispatchService.dispatchPending();
         return Result.ok(transferService.getBatch(batchNo));
@@ -173,7 +173,7 @@ public class TransferAdminController {
      */
     @PostMapping("/bills/{outBillNo}/sync")
     @PreAuthorize("hasAuthority(T(com.mtfm.deadman.plugin.pay.permission.PayPermissions).TRANSFER_READ)")
-    public Result<TransferBillVO> syncBill(@PathVariable String outBillNo) {
+    public Result<TransferBillResponse> syncBill(@PathVariable String outBillNo) {
         return Result.ok(payoutFacade.syncBillFromChannel(outBillNo));
     }
 }

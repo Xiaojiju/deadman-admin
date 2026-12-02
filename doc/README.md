@@ -40,9 +40,9 @@
 | deadman-plugin-im-tencent | [ImClientAdminIntegration.md](deadman-plugin-im-tencent/ImClientAdminIntegration.md) | Client / Admin 腾讯云 IM 接入（凭证签发与用户映射） |
 | 全模块 | [i18n.md](i18n.md) | 请求头 `Accept-Language` 与模块文案注册 |
 
-公共片段：[\_shared/components.yaml](_shared/components.yaml)（管理端/用户端 JWT、`Result`、`PageParam` / `PageVO`、通用 401/403）。
+公共片段：[\_shared/components.yaml](_shared/components.yaml)（管理端/用户端 JWT、`Result`、`PageParam` / `PageResponse`、通用 401/403）。
 
-分页约定：请求继承 `com.mtfm.deadman.common.page.PageParam`（`current` 默认 1、`size` 默认 10、最大 100）；响应使用 `PageVO<T>`。
+分页约定：请求继承 `com.mtfm.deadman.common.page.PageParam`（`current` 默认 1、`size` 默认 10、最大 100）；响应使用 `PageResponse<T>`。
 
 ## 使用
 

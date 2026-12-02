@@ -1,14 +1,14 @@
 package com.mtfm.deadman.system.domain.role;
 
 import com.mtfm.deadman.common.constants.SysRoleCodes;
-import com.mtfm.deadman.system.dto.role.AssignRolePermissionsRequest;
-import com.mtfm.deadman.system.dto.role.CreateRoleRequest;
-import com.mtfm.deadman.system.dto.role.SaveRoleConfigurationRequest;
-import com.mtfm.deadman.system.dto.role.UpdateRoleRequest;
+import com.mtfm.deadman.system.models.request.role.AssignRolePermissionsRequest;
+import com.mtfm.deadman.system.models.request.role.CreateRoleRequest;
+import com.mtfm.deadman.system.models.request.role.SaveRoleConfigurationRequest;
+import com.mtfm.deadman.system.models.request.role.UpdateRoleRequest;
 import com.mtfm.deadman.system.entity.SysRole;
 import com.mtfm.deadman.system.service.AdminChangeLog;
-import com.mtfm.deadman.system.vo.role.RoleDetailVO;
-import com.mtfm.deadman.system.vo.role.RoleSummaryVO;
+import com.mtfm.deadman.system.models.response.role.RoleDetailResponse;
+import com.mtfm.deadman.system.models.response.role.RoleSummaryResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,7 +34,7 @@ public class RoleConfigureService {
      *
      * @return 全部角色
      */
-    public List<RoleSummaryVO> listRoles() {
+    public List<RoleSummaryResponse> listRoles() {
         Map<Long, Long> userCounts = roleMembershipComponent.countUsersByRole();
         Map<Long, Long> permissionCounts = rolePermissionComponent.countByRole();
         long catalogCount = rolePermissionComponent.catalogSize();
@@ -51,7 +51,7 @@ public class RoleConfigureService {
      * @param roleId 角色 ID
      * @return 角色详情
      */
-    public RoleDetailVO getRoleDetail(Long roleId) {
+    public RoleDetailResponse getRoleDetail(Long roleId) {
         SysRole role = roleCrudService.require(roleId);
         return toDetail(role, rolePermissionComponent.codesOf(role));
     }
@@ -63,7 +63,7 @@ public class RoleConfigureService {
      * @return 角色详情
      */
     @Transactional(rollbackFor = Exception.class)
-    public RoleDetailVO createRole(CreateRoleRequest request) {
+    public RoleDetailResponse createRole(CreateRoleRequest request) {
         SysRole role = roleCrudService.create(request);
         rolePermissionComponent.write(role.getId(), request.permissionCodes());
         roleAuditComponent.record(role.getRoleName(), role.getRoleCode(), "新建角色",
@@ -79,7 +79,7 @@ public class RoleConfigureService {
      * @return 角色详情
      */
     @Transactional(rollbackFor = Exception.class)
-    public RoleDetailVO updateRole(Long roleId, UpdateRoleRequest request) {
+    public RoleDetailResponse updateRole(Long roleId, UpdateRoleRequest request) {
         RoleCrudService.RoleUpdateResult result = roleCrudService.update(roleId, request);
         SysRole role = result.role();
         if (result.statusChanged()) {
@@ -118,7 +118,7 @@ public class RoleConfigureService {
      * @return 角色详情
      */
     @Transactional(rollbackFor = Exception.class)
-    public RoleDetailVO assignRolePermissions(Long roleId, AssignRolePermissionsRequest request) {
+    public RoleDetailResponse assignRolePermissions(Long roleId, AssignRolePermissionsRequest request) {
         SysRole role = roleCrudService.require(roleId);
         List<AdminChangeLog.Change> changes = rolePermissionComponent.replace(roleId, request.permissionCodes())
                 .stream()
@@ -136,13 +136,13 @@ public class RoleConfigureService {
      * @return 保存后的角色详情
      */
     @Transactional(rollbackFor = Exception.class)
-    public RoleDetailVO saveConfiguration(Long roleId, SaveRoleConfigurationRequest request) {
+    public RoleDetailResponse saveConfiguration(Long roleId, SaveRoleConfigurationRequest request) {
         updateRole(roleId, new UpdateRoleRequest(request.roleName(), request.description(), request.status()));
         return assignRolePermissions(roleId, new AssignRolePermissionsRequest(request.permissionCodes()));
     }
 
-    private RoleDetailVO toDetail(SysRole role, List<String> permissionCodes) {
-        return new RoleDetailVO(
+    private RoleDetailResponse toDetail(SysRole role, List<String> permissionCodes) {
+        return new RoleDetailResponse(
                 role.getId(),
                 role.getRoleCode(),
                 role.getRoleName(),
@@ -152,8 +152,8 @@ public class RoleConfigureService {
                 permissionCodes);
     }
 
-    private RoleSummaryVO toSummary(SysRole role, long userCount, long permissionCount) {
-        return new RoleSummaryVO(
+    private RoleSummaryResponse toSummary(SysRole role, long userCount, long permissionCount) {
+        return new RoleSummaryResponse(
                 role.getId(),
                 role.getRoleCode(),
                 role.getRoleName(),

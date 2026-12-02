@@ -4,11 +4,11 @@ import com.mtfm.deadman.common.exception.BusinessException;
 import com.mtfm.deadman.common.result.ResultCode;
 import com.mtfm.deadman.common.enums.UserStatus;
 import com.mtfm.deadman.system.domain.position.UserPositionOperations;
-import com.mtfm.deadman.system.dto.org.CreatePositionRequest;
-import com.mtfm.deadman.system.dto.org.UpdatePositionRequest;
+import com.mtfm.deadman.system.models.request.org.CreatePositionRequest;
+import com.mtfm.deadman.system.models.request.org.UpdatePositionRequest;
 import com.mtfm.deadman.system.entity.SysPosition;
-import com.mtfm.deadman.system.vo.org.PositionVO;
-import com.mtfm.deadman.system.dto.org.BatchPositionStatusRequest;
+import com.mtfm.deadman.system.models.response.org.PositionResponse;
+import com.mtfm.deadman.system.models.request.org.BatchPositionStatusRequest;
 import com.mtfm.deadman.system.util.CsvTexts;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -37,8 +37,8 @@ public class PositionAdminService {
      * @param departmentId 可选；传入时返回该部门职位及全局职位
      * @return 职位列表
      */
-    public List<PositionVO> listPositions(Long departmentId) {
-        return sysPositionService.listOrdered(departmentId).stream().map(this::toVO).toList();
+    public List<PositionResponse> listPositions(Long departmentId) {
+        return sysPositionService.listOrdered(departmentId).stream().map(this::toResponse).toList();
     }
 
     /**
@@ -47,8 +47,8 @@ public class PositionAdminService {
      * @param positionId 职位 ID
      * @return 职位详情
      */
-    public PositionVO getPosition(Long positionId) {
-        return toVO(sysPositionService.requireById(positionId));
+    public PositionResponse getPosition(Long positionId) {
+        return toResponse(sysPositionService.requireById(positionId));
     }
 
     /**
@@ -58,7 +58,7 @@ public class PositionAdminService {
      * @return 新建职位详情
      */
     @Transactional(rollbackFor = Exception.class)
-    public PositionVO createPosition(CreatePositionRequest request) {
+    public PositionResponse createPosition(CreatePositionRequest request) {
         if (sysPositionService.existsByCode(request.positionCode())) {
             throw SystemMessages.of(SystemErrorCodes.POSITION_CODE_EXISTS);
         }
@@ -78,7 +78,7 @@ public class PositionAdminService {
         if (request.capacity() != null) position.setCapacity(request.capacity());
         if (request.description() != null) position.setDescription(request.description());
         sysPositionService.insert(position);
-        return toVO(position);
+        return toResponse(position);
     }
 
     /**
@@ -89,7 +89,7 @@ public class PositionAdminService {
      * @return 更新后的职位详情
      */
     @Transactional(rollbackFor = Exception.class)
-    public PositionVO updatePosition(Long positionId, UpdatePositionRequest request) {
+    public PositionResponse updatePosition(Long positionId, UpdatePositionRequest request) {
         SysPosition position = sysPositionService.requireById(positionId);
 
         if (request.capacity() != null && request.capacity() > 0
@@ -124,7 +124,7 @@ public class PositionAdminService {
         if (request.capacity() != null) position.setCapacity(request.capacity());
         if (request.description() != null) position.setDescription(request.description());
         sysPositionService.update(position);
-        return toVO(position);
+        return toResponse(position);
     }
 
     /**
@@ -152,7 +152,7 @@ public class PositionAdminService {
                 "positionCode", "positionName", "departmentId", "grade", "capacity", "status", "sortOrder",
                 "description")));
         csv.append('\n');
-        for (PositionVO position : listPositions(null)) {
+        for (PositionResponse position : listPositions(null)) {
             csv.append(CsvTexts.row(List.of(
                     position.positionCode(),
                     position.positionName(),
@@ -188,8 +188,8 @@ public class PositionAdminService {
         sysPositionService.updateStatus(ids, status);
     }
 
-    private PositionVO toVO(SysPosition position) {
-        return new PositionVO(
+    private PositionResponse toResponse(SysPosition position) {
+        return new PositionResponse(
                 position.getId(),
                 position.getDepartmentId(),
                 position.getPositionCode(),

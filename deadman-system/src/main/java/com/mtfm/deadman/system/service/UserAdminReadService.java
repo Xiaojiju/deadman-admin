@@ -2,9 +2,9 @@ package com.mtfm.deadman.system.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mtfm.deadman.plugin.datascope.annotation.DataScope;
-import com.mtfm.deadman.system.dto.user.UserAdminPageQuery;
+import com.mtfm.deadman.system.models.params.user.UserAdminPageQuery;
 import com.mtfm.deadman.system.entity.UserBase;
-import com.mtfm.deadman.system.vo.user.UserAdminDetailVO;
+import com.mtfm.deadman.system.models.response.user.UserAdminDetailResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
@@ -47,7 +47,7 @@ public class UserAdminReadService {
      * @return 用户详情
      */
     @DataScope
-    public UserAdminDetailVO getUserDetail(Long userId) {
+    public UserAdminDetailResponse getUserDetail(Long userId) {
         UserBase user = userBaseService.requireById(userId);
         return viewAssembler.toDetail(user);
     }

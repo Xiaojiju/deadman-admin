@@ -124,7 +124,7 @@ components:
       $ref: '../_shared/components.yaml#/components/securitySchemes/BearerAuth'
 
   schemas:
-    NotificationInboxVO:
+    NotificationInboxResponse:
       type: object
       properties:
         recipientId:
@@ -155,15 +155,15 @@ components:
           format: date-time
           description: 接收时间
 
-    PageNotificationInboxVO:
+    PageNotificationInboxResponse:
       allOf:
-        - $ref: '../_shared/components.yaml#/components/schemas/PageVO'
+        - $ref: '../_shared/components.yaml#/components/schemas/PageResponse'
         - type: object
           properties:
             records:
               type: array
               items:
-                $ref: '#/components/schemas/NotificationInboxVO'
+                $ref: '#/components/schemas/NotificationInboxResponse'
 
     ResultNotificationInboxPage:
       allOf:
@@ -171,7 +171,7 @@ components:
         - type: object
           properties:
             data:
-              $ref: '#/components/schemas/PageNotificationInboxVO'
+              $ref: '#/components/schemas/PageNotificationInboxResponse'
 
     ResultLong:
       allOf:

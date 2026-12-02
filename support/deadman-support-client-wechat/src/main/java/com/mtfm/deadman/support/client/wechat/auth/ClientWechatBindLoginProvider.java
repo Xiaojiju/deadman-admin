@@ -2,7 +2,7 @@ package com.mtfm.deadman.support.client.wechat.auth;
 
 import com.mtfm.deadman.component.client.constants.ClientAuthConstants;
 import com.mtfm.deadman.security.authentication.provider.LoginProvider;
-import com.mtfm.deadman.support.client.wechat.dto.ClientWechatBindRequest;
+import com.mtfm.deadman.support.client.wechat.models.request.ClientWechatBindRequest;
 import com.mtfm.deadman.support.client.wechat.service.ClientWechatAuthService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;

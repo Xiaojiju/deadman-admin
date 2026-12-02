@@ -51,7 +51,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ResultClientUserAdminPageVO'
+                $ref: '#/components/schemas/ResultClientUserAdminPageResponse'
         '401':
           $ref: '../_shared/components.yaml#/components/responses/Unauthorized'
         '403':
@@ -73,7 +73,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ResultClientUserAdminDetailVO'
+                $ref: '#/components/schemas/ResultClientUserAdminDetailResponse'
         '401':
           $ref: '../_shared/components.yaml#/components/responses/Unauthorized'
         '403':
@@ -117,7 +117,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ResultClientUserAdminDetailVO'
+                $ref: '#/components/schemas/ResultClientUserAdminDetailResponse'
         '401':
           $ref: '../_shared/components.yaml#/components/responses/Unauthorized'
         '403':
@@ -129,7 +129,7 @@ components:
       $ref: '../_shared/components.yaml#/components/securitySchemes/BearerAuth'
 
   schemas:
-    ClientUserAdminSummaryVO:
+    ClientUserAdminSummaryResponse:
       type: object
       properties:
         id:
@@ -155,7 +155,7 @@ components:
           type: string
           format: date-time
 
-    ClientUserAccountBindingVO:
+    ClientUserAccountBindingResponse:
       type: object
       properties:
         accountType:
@@ -171,7 +171,7 @@ components:
         status:
           type: integer
 
-    ClientUserAdminDetailVO:
+    ClientUserAdminDetailResponse:
       type: object
       properties:
         id:
@@ -195,7 +195,7 @@ components:
         accounts:
           type: array
           items:
-            $ref: '#/components/schemas/ClientUserAccountBindingVO'
+            $ref: '#/components/schemas/ClientUserAccountBindingResponse'
         createTime:
           type: string
           format: date-time
@@ -203,31 +203,31 @@ components:
           type: string
           format: date-time
 
-    ClientUserAdminPageVO:
+    ClientUserAdminPageResponse:
       allOf:
-        - $ref: '../_shared/components.yaml#/components/schemas/PageVO'
+        - $ref: '../_shared/components.yaml#/components/schemas/PageResponse'
         - type: object
           properties:
             records:
               type: array
               items:
-                $ref: '#/components/schemas/ClientUserAdminSummaryVO'
+                $ref: '#/components/schemas/ClientUserAdminSummaryResponse'
 
-    ResultClientUserAdminPageVO:
+    ResultClientUserAdminPageResponse:
       allOf:
         - $ref: '../_shared/components.yaml#/components/schemas/ResultBase'
         - type: object
           properties:
             data:
-              $ref: '#/components/schemas/ClientUserAdminPageVO'
+              $ref: '#/components/schemas/ClientUserAdminPageResponse'
 
-    ResultClientUserAdminDetailVO:
+    ResultClientUserAdminDetailResponse:
       allOf:
         - $ref: '../_shared/components.yaml#/components/schemas/ResultBase'
         - type: object
           properties:
             data:
-              $ref: '#/components/schemas/ClientUserAdminDetailVO'
+              $ref: '#/components/schemas/ClientUserAdminDetailResponse'
 
     ResultVoid:
       allOf:

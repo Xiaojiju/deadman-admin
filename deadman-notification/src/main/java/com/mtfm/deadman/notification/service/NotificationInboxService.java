@@ -4,16 +4,16 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mtfm.deadman.common.exception.BusinessException;
-import com.mtfm.deadman.common.page.PageVO;
+import com.mtfm.deadman.common.page.PageResponse;
 import com.mtfm.deadman.common.result.ResultCode;
 import com.mtfm.deadman.common.spi.UserDisplayBridge;
 import com.mtfm.deadman.common.spi.UserDisplaySummary;
-import com.mtfm.deadman.notification.dto.NotificationInboxPageQuery;
+import com.mtfm.deadman.notification.models.params.NotificationInboxPageQuery;
 import com.mtfm.deadman.notification.entity.SysNotificationRecipient;
 import com.mtfm.deadman.notification.enums.NotificationReadStatus;
 import com.mtfm.deadman.notification.mapper.SysNotificationRecipientMapper;
-import com.mtfm.deadman.notification.vo.NotificationInboxRow;
-import com.mtfm.deadman.notification.vo.NotificationInboxVO;
+import com.mtfm.deadman.notification.models.response.NotificationInboxRow;
+import com.mtfm.deadman.notification.models.response.NotificationInboxResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -42,7 +42,7 @@ public class NotificationInboxService {
      * @param query  查询条件
      * @return 分页列表
      */
-    public PageVO<NotificationInboxVO> pageInbox(Long userId, NotificationInboxPageQuery query) {
+    public PageResponse<NotificationInboxResponse> pageInbox(Long userId, NotificationInboxPageQuery query) {
         String category = null;
         if (StringUtils.hasText(query.getCategory())) {
             category = query.getCategory().trim();
@@ -53,8 +53,8 @@ public class NotificationInboxService {
         Page<NotificationInboxRow> page = new Page<>(query.resolvedCurrent(), query.resolvedSize());
         IPage<NotificationInboxRow> result = recipientMapper.selectInboxPage(
                 page, userId, query.getReadStatus(), category);
-        List<NotificationInboxVO> records = assembleWithSenders(result.getRecords());
-        return PageVO.of(records, result.getTotal(), query);
+        List<NotificationInboxResponse> records = assembleWithSenders(result.getRecords());
+        return PageResponse.of(records, result.getTotal(), query);
     }
 
     /**
@@ -142,7 +142,7 @@ public class NotificationInboxService {
      * @param rows 通知域分页行
      * @return 含发件人摘要的列表项
      */
-    private List<NotificationInboxVO> assembleWithSenders(List<NotificationInboxRow> rows) {
+    private List<NotificationInboxResponse> assembleWithSenders(List<NotificationInboxRow> rows) {
         if (rows == null || rows.isEmpty()) {
             return List.of();
         }
@@ -155,8 +155,8 @@ public class NotificationInboxService {
         return rows.stream().map(row -> toVo(row, senders.get(row.senderUserId()))).toList();
     }
 
-    private NotificationInboxVO toVo(NotificationInboxRow row, UserDisplaySummary sender) {
-        return new NotificationInboxVO(
+    private NotificationInboxResponse toVo(NotificationInboxRow row, UserDisplaySummary sender) {
+        return new NotificationInboxResponse(
                 row.recipientId(),
                 row.notificationId(),
                 row.title(),

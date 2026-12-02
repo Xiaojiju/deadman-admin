@@ -8,11 +8,11 @@ import com.mtfm.deadman.common.exception.BusinessException;
 import com.mtfm.deadman.common.result.ResultCode;
 import com.mtfm.deadman.common.validation.PhoneNumber;
 import com.mtfm.deadman.component.client.auth.ClientLoginUser;
-import com.mtfm.deadman.component.client.dto.UpdateClientUserProfileRequest;
+import com.mtfm.deadman.component.client.models.request.UpdateClientUserProfileRequest;
 import com.mtfm.deadman.component.client.entity.ClientUserAccount;
 import com.mtfm.deadman.component.client.entity.ClientUserBase;
 import com.mtfm.deadman.component.client.mapper.ClientUserBaseMapper;
-import com.mtfm.deadman.component.client.vo.ClientUserProfileVO;
+import com.mtfm.deadman.component.client.models.response.ClientUserProfileResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,9 +35,9 @@ public class ClientUserService extends ServiceImpl<ClientUserBaseMapper, ClientU
      * @param userCode 用户编码
      * @return 用户资料
      */
-    public ClientUserProfileVO getProfileByUserCode(String userCode) {
+    public ClientUserProfileResponse getProfileByUserCode(String userCode) {
         ClientUserBase userBase = requireByUserCode(userCode);
-        return toProfileVO(userBase);
+        return toProfileResponse(userBase);
     }
 
     /**
@@ -48,7 +48,7 @@ public class ClientUserService extends ServiceImpl<ClientUserBaseMapper, ClientU
      * @return 更新后的用户资料
      */
     @Transactional(rollbackFor = Exception.class)
-    public ClientUserProfileVO updateMyProfile(Long userId, UpdateClientUserProfileRequest request) {
+    public ClientUserProfileResponse updateMyProfile(Long userId, UpdateClientUserProfileRequest request) {
         ClientUserBase user = requireById(userId);
         boolean changed = false;
         if (request.nickname() != null) {
@@ -73,7 +73,7 @@ public class ClientUserService extends ServiceImpl<ClientUserBaseMapper, ClientU
         if (changed) {
             updateById(user);
         }
-        return toProfileVO(user);
+        return toProfileResponse(user);
     }
 
     /**
@@ -111,10 +111,10 @@ public class ClientUserService extends ServiceImpl<ClientUserBaseMapper, ClientU
         return userBase;
     }
 
-    private ClientUserProfileVO toProfileVO(ClientUserBase userBase) {
+    private ClientUserProfileResponse toProfileResponse(ClientUserBase userBase) {
         String username = resolveUsername(userBase.getId());
         String phone = PhoneNumber.mask(clientUserAccountService.findPhoneByUserId(userBase.getId()));
-        return new ClientUserProfileVO(userBase.getUserCode(), username, userBase.getNickname(),
+        return new ClientUserProfileResponse(userBase.getUserCode(), username, userBase.getNickname(),
             userBase.getAvatarFileId(), phone, userBase.getStatus());
     }
 

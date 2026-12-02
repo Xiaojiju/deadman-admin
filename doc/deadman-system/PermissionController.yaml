@@ -56,7 +56,7 @@ components:
       $ref: '../_shared/components.yaml#/components/securitySchemes/BearerAuth'
 
   schemas:
-    PermissionItemVO:
+    PermissionItemResponse:
       type: object
       properties:
         code:
@@ -64,7 +64,7 @@ components:
         label:
           type: string
 
-    PermissionGroupVO:
+    PermissionGroupResponse:
       type: object
       properties:
         code:
@@ -74,7 +74,7 @@ components:
         permissions:
           type: array
           items:
-            $ref: '#/components/schemas/PermissionItemVO'
+            $ref: '#/components/schemas/PermissionItemResponse'
 
     ResultPermissionGroupList:
       allOf:
@@ -84,7 +84,7 @@ components:
             data:
               type: array
               items:
-                $ref: '#/components/schemas/PermissionGroupVO'
+                $ref: '#/components/schemas/PermissionGroupResponse'
 
     ResultPermissionItemList:
       allOf:
@@ -94,4 +94,4 @@ components:
             data:
               type: array
               items:
-                $ref: '#/components/schemas/PermissionItemVO'
+                $ref: '#/components/schemas/PermissionItemResponse'

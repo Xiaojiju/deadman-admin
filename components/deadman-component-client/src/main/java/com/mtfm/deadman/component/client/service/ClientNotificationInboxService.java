@@ -13,15 +13,15 @@ import org.springframework.transaction.annotation.Transactional;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mtfm.deadman.common.exception.BusinessException;
-import com.mtfm.deadman.common.page.PageVO;
+import com.mtfm.deadman.common.page.PageResponse;
 import com.mtfm.deadman.common.result.ResultCode;
-import com.mtfm.deadman.component.client.dto.ClientNotificationInboxPageQuery;
+import com.mtfm.deadman.component.client.models.params.ClientNotificationInboxPageQuery;
 import com.mtfm.deadman.component.client.entity.ClientNotification;
 import com.mtfm.deadman.component.client.entity.ClientNotificationRecipient;
 import com.mtfm.deadman.component.client.enums.ClientNotificationCategory;
 import com.mtfm.deadman.component.client.enums.ClientNotificationReadStatus;
 import com.mtfm.deadman.component.client.mapper.ClientNotificationMapper;
-import com.mtfm.deadman.component.client.vo.ClientNotificationInboxVO;
+import com.mtfm.deadman.component.client.models.response.ClientNotificationInboxResponse;
 
 import lombok.RequiredArgsConstructor;
 
@@ -42,7 +42,7 @@ public class ClientNotificationInboxService {
      * @param query  查询条件
      * @return 分页列表
      */
-    public PageVO<ClientNotificationInboxVO> pageInbox(Long userId, ClientNotificationInboxPageQuery query) {
+    public PageResponse<ClientNotificationInboxResponse> pageInbox(Long userId, ClientNotificationInboxPageQuery query) {
         LambdaQueryWrapper<ClientNotificationRecipient> wrapper = new LambdaQueryWrapper<ClientNotificationRecipient>()
                 .eq(ClientNotificationRecipient::getUserId, userId)
                 .orderByDesc(ClientNotificationRecipient::getCreateTime);
@@ -53,7 +53,7 @@ public class ClientNotificationInboxService {
         Page<ClientNotificationRecipient> page = recipientService.page(
                 new Page<>(query.resolvedCurrent(), query.resolvedSize()), wrapper);
         if (page.getRecords().isEmpty()) {
-            return PageVO.of(List.of(), page.getTotal(), query);
+            return PageResponse.of(List.of(), page.getTotal(), query);
         }
 
         List<Long> notificationIds = page.getRecords().stream()
@@ -63,7 +63,7 @@ public class ClientNotificationInboxService {
         Map<Long, ClientNotification> notificationMap = clientNotificationMapper.selectByIds(notificationIds).stream()
                 .collect(Collectors.toMap(ClientNotification::getId, Function.identity()));
 
-        List<ClientNotificationInboxVO> records = new ArrayList<>(page.getRecords().size());
+        List<ClientNotificationInboxResponse> records = new ArrayList<>(page.getRecords().size());
         for (ClientNotificationRecipient recipient : page.getRecords()) {
             ClientNotification notification = notificationMap.get(recipient.getNotificationId());
             if (notification == null) {
@@ -71,7 +71,7 @@ public class ClientNotificationInboxService {
             }
             boolean read = recipient.getReadStatus() != null
                     && recipient.getReadStatus() == ClientNotificationReadStatus.READ.getValue();
-            records.add(new ClientNotificationInboxVO(
+            records.add(new ClientNotificationInboxResponse(
                     recipient.getId(),
                     notification.getId(),
                     notification.getTitle(),
@@ -85,7 +85,7 @@ public class ClientNotificationInboxService {
                     categoryOf(notification),
                     read));
         }
-        return PageVO.of(records, page.getTotal(), query);
+        return PageResponse.of(records, page.getTotal(), query);
     }
 
     /**

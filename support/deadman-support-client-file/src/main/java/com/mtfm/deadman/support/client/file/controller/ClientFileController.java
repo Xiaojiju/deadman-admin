@@ -25,12 +25,12 @@ import com.mtfm.deadman.common.exception.BusinessException;
 import com.mtfm.deadman.common.result.Result;
 import com.mtfm.deadman.common.result.ResultCode;
 import com.mtfm.deadman.component.client.auth.ClientLoginUser;
-import com.mtfm.deadman.plugin.file.dto.ResolveFileUrlsRequest;
+import com.mtfm.deadman.plugin.file.models.request.ResolveFileUrlsRequest;
 import com.mtfm.deadman.plugin.file.service.FileService;
 import com.mtfm.deadman.plugin.file.support.FileErrorCodes;
-import com.mtfm.deadman.plugin.file.vo.FileAccessUrlVO;
-import com.mtfm.deadman.plugin.file.vo.FileDownloadResource;
-import com.mtfm.deadman.plugin.file.vo.FileMetadataVO;
+import com.mtfm.deadman.plugin.file.models.response.FileAccessUrlResponse;
+import com.mtfm.deadman.plugin.file.models.response.FileDownloadResource;
+import com.mtfm.deadman.plugin.file.models.response.FileMetadataResponse;
 import com.mtfm.deadman.support.client.file.access.SensitiveFilePolicy;
 import com.mtfm.deadman.support.client.file.web.BinaryErrorResponse;
 
@@ -64,7 +64,7 @@ public class ClientFileController {
      */
     @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @RequireAuth(AuthRealm.CLIENT)
-    public Result<FileMetadataVO> upload(
+    public Result<FileMetadataResponse> upload(
             @RequestParam("file") MultipartFile file,
             @RequestParam("bizType") String bizType,
             @RequestParam(value = "providerId", required = false) String providerId,
@@ -81,7 +81,7 @@ public class ClientFileController {
      */
     @GetMapping("/{fileId}")
     @RequireAuth(AuthRealm.CLIENT)
-    public Result<FileMetadataVO> getById(@PathVariable Long fileId,
+    public Result<FileMetadataResponse> getById(@PathVariable Long fileId,
             @AuthenticationPrincipal ClientLoginUser loginUser) {
         return Result.ok(forClient(requireReadable(fileId, loginUser.getUserId())));
     }
@@ -95,7 +95,7 @@ public class ClientFileController {
      */
     @GetMapping("/{fileId}/url")
     @RequireAuth(AuthRealm.CLIENT)
-    public Result<FileAccessUrlVO> resolveUrl(@PathVariable Long fileId,
+    public Result<FileAccessUrlResponse> resolveUrl(@PathVariable Long fileId,
             @AuthenticationPrincipal ClientLoginUser loginUser) {
         return Result.ok(toUrl(forClient(requireReadable(fileId, loginUser.getUserId()))));
     }
@@ -109,15 +109,15 @@ public class ClientFileController {
      */
     @PostMapping("/urls")
     @RequireAuth(AuthRealm.CLIENT)
-    public Result<List<FileAccessUrlVO>> resolveUrls(@Valid @RequestBody ResolveFileUrlsRequest request,
+    public Result<List<FileAccessUrlResponse>> resolveUrls(@Valid @RequestBody ResolveFileUrlsRequest request,
             @AuthenticationPrincipal ClientLoginUser loginUser) {
-        Map<Long, FileMetadataVO> found = fileService.findByIdsAsMap(request.fileIds());
-        List<FileAccessUrlVO> result = new ArrayList<>();
+        Map<Long, FileMetadataResponse> found = fileService.findByIdsAsMap(request.fileIds());
+        List<FileAccessUrlResponse> result = new ArrayList<>();
         for (Long fileId : request.fileIds()) {
             if (fileId == null) {
                 continue;
             }
-            FileMetadataVO meta = found.get(fileId);
+            FileMetadataResponse meta = found.get(fileId);
             if (meta == null || !readable(meta, loginUser.getUserId())) {
                 throw new BusinessException(ResultCode.FORBIDDEN, NO_ACCESS + "：" + fileId);
             }
@@ -159,8 +159,8 @@ public class ClientFileController {
         }
     }
 
-    private FileMetadataVO requireReadable(Long fileId, Long userId) {
-        FileMetadataVO meta;
+    private FileMetadataResponse requireReadable(Long fileId, Long userId) {
+        FileMetadataResponse meta;
         try {
             meta = fileService.getById(fileId);
         } catch (BusinessException ex) {
@@ -175,7 +175,7 @@ public class ClientFileController {
         return meta;
     }
 
-    private boolean readable(FileMetadataVO meta, Long userId) {
+    private boolean readable(FileMetadataResponse meta, Long userId) {
         return !sensitiveFilePolicy.isSensitive(meta.bizType())
                 || (userId != null && userId.equals(meta.uploaderUserId()));
     }
@@ -183,16 +183,16 @@ public class ClientFileController {
     /**
      * 敏感证件类文件的 accessUrl 换成本人鉴权地址，不给静态直链。
      */
-    private FileMetadataVO forClient(FileMetadataVO meta) {
+    private FileMetadataResponse forClient(FileMetadataResponse meta) {
         if (!sensitiveFilePolicy.isSensitive(meta.bizType())) {
             return meta;
         }
-        return new FileMetadataVO(meta.id(), meta.fileCode(), meta.originalFilename(), meta.contentType(),
+        return new FileMetadataResponse(meta.id(), meta.fileCode(), meta.originalFilename(), meta.contentType(),
                 meta.sizeBytes(), meta.providerId(), sensitiveFilePolicy.clientContentUrl(meta.id()), meta.bizType(),
                 meta.uploaderUserId(), meta.createTime());
     }
 
-    private static FileAccessUrlVO toUrl(FileMetadataVO meta) {
-        return new FileAccessUrlVO(meta.id(), meta.accessUrl(), meta.providerId());
+    private static FileAccessUrlResponse toUrl(FileMetadataResponse meta) {
+        return new FileAccessUrlResponse(meta.id(), meta.accessUrl(), meta.providerId());
     }
 }

@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mtfm.deadman.notification.entity.SysNotificationRecipient;
-import com.mtfm.deadman.notification.vo.NotificationInboxRow;
+import com.mtfm.deadman.notification.models.response.NotificationInboxRow;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 

@@ -1,6 +1,6 @@
 package com.mtfm.deadman.plugin.wechat.miniprogram.support;
 
-import com.mtfm.deadman.plugin.wechat.miniprogram.dto.WechatFaceCertInfo;
+import com.mtfm.deadman.plugin.wechat.miniprogram.models.request.WechatFaceCertInfo;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;

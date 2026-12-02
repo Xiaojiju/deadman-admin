@@ -3,7 +3,7 @@ package com.mtfm.deadman.support.client.wechat.service;
 import com.mtfm.deadman.common.exception.BusinessException;
 import com.mtfm.deadman.common.result.ResultCode;
 import com.mtfm.deadman.component.client.auth.ClientLoginUser;
-import com.mtfm.deadman.component.client.dto.ClientRegisterRequest;
+import com.mtfm.deadman.component.client.models.request.ClientRegisterRequest;
 import com.mtfm.deadman.component.client.entity.ClientUserAccount;
 import com.mtfm.deadman.component.client.entity.ClientUserBase;
 import com.mtfm.deadman.plugin.wechat.login.credential.WechatMiniprogramLoginCredential;
@@ -13,7 +13,7 @@ import com.mtfm.deadman.plugin.wechat.miniprogram.WechatMiniprogramConstants;
 import com.mtfm.deadman.plugin.wechat.support.WechatErrorCodes;
 import com.mtfm.deadman.support.client.wechat.auth.ClientWechatPendingBindAuthenticationToken;
 import com.mtfm.deadman.support.client.wechat.auth.ClientWechatPendingBindPrincipal;
-import com.mtfm.deadman.support.client.wechat.vo.ClientWechatBindingStatusVO;
+import com.mtfm.deadman.support.client.wechat.models.response.ClientWechatBindingStatusResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.Authentication;
@@ -136,7 +136,7 @@ public class ClientWechatAuthService {
      * @return 绑定状态
      */
     @Transactional(rollbackFor = Exception.class)
-    public ClientWechatBindingStatusVO bindMiniprogramForCurrentUser(Long userId, String code) {
+    public ClientWechatBindingStatusResponse bindMiniprogramForCurrentUser(Long userId, String code) {
         if (userId == null) {
             throw new BusinessException(ResultCode.UNAUTHORIZED, "未登录");
         }
@@ -144,7 +144,7 @@ public class ClientWechatAuthService {
             throw new BusinessException(ResultCode.BAD_REQUEST, "微信登录 code 不能为空");
         }
         if (sessionAuthenticator.findMiniprogramOpenid(userId).isPresent()) {
-            return new ClientWechatBindingStatusVO(true);
+            return new ClientWechatBindingStatusResponse(true);
         }
         WechatLoginSession session;
         try {
@@ -156,7 +156,7 @@ public class ClientWechatAuthService {
             throw new BusinessException(ResultCode.BAD_REQUEST, "微信登录会话类型不匹配");
         }
         sessionAuthenticator.bindOAuth(userId, WechatMiniprogramConstants.OAUTH_PROVIDER, session.openid());
-        return new ClientWechatBindingStatusVO(true);
+        return new ClientWechatBindingStatusResponse(true);
     }
 
     private Authentication registerAndBindWithSession(

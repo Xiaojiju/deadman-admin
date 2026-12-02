@@ -2,7 +2,7 @@ package com.mtfm.deadman.system.controller;
 
 import com.mtfm.deadman.common.result.Result;
 import com.mtfm.deadman.system.service.DictAdminService;
-import com.mtfm.deadman.system.vo.dict.ClientDictVO;
+import com.mtfm.deadman.system.models.response.dict.ClientDictResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -28,7 +28,7 @@ public class ClientDictController {
      * @return 字典组及其启用项树
      */
     @GetMapping
-    public Result<List<ClientDictVO>> list(@RequestParam(name = "groupCode", required = false) List<String> groupCode) {
+    public Result<List<ClientDictResponse>> list(@RequestParam(name = "groupCode", required = false) List<String> groupCode) {
         return Result.ok(dictAdminService.listEnabled(groupCode));
     }
 }

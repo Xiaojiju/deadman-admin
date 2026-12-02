@@ -7,7 +7,7 @@ import com.mtfm.deadman.security.spi.PendingOAuthBindLoginHandler;
 import com.mtfm.deadman.security.support.AuthTokenResponseSupport;
 import com.mtfm.deadman.security.support.ClientIpAddresses;
 import com.mtfm.deadman.security.token.AuthTokenSubject;
-import com.mtfm.deadman.security.vo.auth.AuthTokenVO;
+import com.mtfm.deadman.security.models.response.auth.AuthTokenResponse;
 import com.mtfm.deadman.system.entity.UserBase;
 import com.mtfm.deadman.system.service.UserBaseService;
 import com.mtfm.deadman.system.service.UserService;
@@ -75,7 +75,7 @@ public class JwtLoginSuccessHandler implements AuthenticationSuccessHandler {
         userService.recordLastLogin(userBase.getId(), userBase.getUserCode(), loginTime, loginIp);
 
         var provider = authTokenService.requireProvider(AdminAuthConstants.JWT_REALM);
-        AuthTokenVO token = authTokenService.issue(
+        AuthTokenResponse token = authTokenService.issue(
                 AdminAuthConstants.JWT_REALM,
                 new AuthTokenSubject(userBase.getId(), userBase.getUserCode(), userBase.getNickname()));
         token.setLastLoginTime(loginTime);

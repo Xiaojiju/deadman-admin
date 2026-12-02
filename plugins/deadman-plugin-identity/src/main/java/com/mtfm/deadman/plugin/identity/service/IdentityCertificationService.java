@@ -12,8 +12,8 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.mtfm.deadman.plugin.identity.support.IdentityErrorCodes;
 import com.mtfm.deadman.plugin.identity.support.IdentityMessages;
 import com.mtfm.deadman.plugin.identity.config.IdentityPluginProperties;
-import com.mtfm.deadman.plugin.identity.dto.EnterpriseCertificationCommand;
-import com.mtfm.deadman.plugin.identity.dto.PersonalCertificationCommand;
+import com.mtfm.deadman.plugin.identity.models.request.EnterpriseCertificationCommand;
+import com.mtfm.deadman.plugin.identity.models.request.PersonalCertificationCommand;
 import com.mtfm.deadman.plugin.identity.entity.PluginIdentityEnterprise;
 import com.mtfm.deadman.plugin.identity.entity.PluginIdentityPerson;
 import com.mtfm.deadman.plugin.identity.enums.CertificationStatus;
@@ -25,9 +25,9 @@ import com.mtfm.deadman.plugin.identity.support.FaceCheckOutcome;
 import com.mtfm.deadman.plugin.identity.support.IdCardSupport;
 import com.mtfm.deadman.plugin.identity.support.IdCardSupport.ParsedIdCard;
 import com.mtfm.deadman.plugin.identity.support.IdentityFaceGate;
-import com.mtfm.deadman.plugin.identity.vo.EnterpriseCertificationView;
-import com.mtfm.deadman.plugin.identity.vo.IdentitySettingsView;
-import com.mtfm.deadman.plugin.identity.vo.PersonalCertificationView;
+import com.mtfm.deadman.plugin.identity.models.response.EnterpriseCertificationView;
+import com.mtfm.deadman.plugin.identity.models.response.IdentitySettingsView;
+import com.mtfm.deadman.plugin.identity.models.response.PersonalCertificationView;
 
 /**
  * 可复用的个人实名与企业认证流程。按 {@code realm + subjectId} 隔离，不绑定某一套用户表。

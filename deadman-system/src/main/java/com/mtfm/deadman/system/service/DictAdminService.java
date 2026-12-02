@@ -5,16 +5,16 @@ import com.mtfm.deadman.common.constants.CacheNames;
 import com.mtfm.deadman.common.enums.UserStatus;
 import com.mtfm.deadman.system.support.DictCacheKeys;
 import com.mtfm.deadman.system.domain.dict.DictDepth;
-import com.mtfm.deadman.system.dto.dict.CreateDictGroupRequest;
-import com.mtfm.deadman.system.dto.dict.CreateDictItemRequest;
-import com.mtfm.deadman.system.dto.dict.UpdateDictGroupRequest;
-import com.mtfm.deadman.system.dto.dict.UpdateDictItemRequest;
+import com.mtfm.deadman.system.models.request.dict.CreateDictGroupRequest;
+import com.mtfm.deadman.system.models.request.dict.CreateDictItemRequest;
+import com.mtfm.deadman.system.models.request.dict.UpdateDictGroupRequest;
+import com.mtfm.deadman.system.models.request.dict.UpdateDictItemRequest;
 import com.mtfm.deadman.system.entity.SysDictGroup;
 import com.mtfm.deadman.system.entity.SysDictItem;
-import com.mtfm.deadman.system.vo.dict.ClientDictVO;
-import com.mtfm.deadman.system.vo.dict.DictGroupVO;
-import com.mtfm.deadman.system.vo.dict.DictItemTreeVO;
-import com.mtfm.deadman.system.vo.dict.DictItemVO;
+import com.mtfm.deadman.system.models.response.dict.ClientDictResponse;
+import com.mtfm.deadman.system.models.response.dict.DictGroupResponse;
+import com.mtfm.deadman.system.models.response.dict.DictItemTreeResponse;
+import com.mtfm.deadman.system.models.response.dict.DictItemResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.annotation.CacheEvict;
@@ -50,7 +50,7 @@ public class DictAdminService {
      * @param keyword 可选，按编码或名称模糊搜索
      * @return 按排序号、编码升序
      */
-    public List<DictGroupVO> listGroups(String keyword) {
+    public List<DictGroupResponse> listGroups(String keyword) {
         LambdaQueryWrapper<SysDictGroup> wrapper = new LambdaQueryWrapper<SysDictGroup>()
                 .orderByAsc(SysDictGroup::getSortOrder)
                 .orderByAsc(SysDictGroup::getGroupCode);
@@ -62,7 +62,7 @@ public class DictAdminService {
         }
         List<SysDictGroup> groups = sysDictGroupService.list(wrapper);
         Map<Long, Integer> itemCounts = countItems(groups.stream().map(SysDictGroup::getId).toList());
-        return groups.stream().map(group -> toGroupVO(group, itemCounts.getOrDefault(group.getId(), 0))).toList();
+        return groups.stream().map(group -> toGroupResponse(group, itemCounts.getOrDefault(group.getId(), 0))).toList();
     }
 
     /**
@@ -71,8 +71,8 @@ public class DictAdminService {
      * @param groupId 字典组 ID
      * @return 字典组
      */
-    public DictGroupVO getGroup(Long groupId) {
-        return toGroupVO(sysDictGroupService.requireById(groupId));
+    public DictGroupResponse getGroup(Long groupId) {
+        return toGroupResponse(sysDictGroupService.requireById(groupId));
     }
 
     /**
@@ -81,8 +81,8 @@ public class DictAdminService {
      * @param groupCode 字典组编码
      * @return 字典组
      */
-    public DictGroupVO getGroupByCode(String groupCode) {
-        return toGroupVO(sysDictGroupService.requireByCode(groupCode));
+    public DictGroupResponse getGroupByCode(String groupCode) {
+        return toGroupResponse(sysDictGroupService.requireByCode(groupCode));
     }
 
     /**
@@ -93,7 +93,7 @@ public class DictAdminService {
      */
     @CacheEvict(cacheNames = CacheNames.DICT_CATALOG, allEntries = true)
     @Transactional(rollbackFor = Exception.class)
-    public DictGroupVO createGroup(CreateDictGroupRequest request) {
+    public DictGroupResponse createGroup(CreateDictGroupRequest request) {
         DictDepth.requireGroupMaxLevel(request.maxLevel());
         if (sysDictGroupService.count(
                         new LambdaQueryWrapper<SysDictGroup>().eq(SysDictGroup::getGroupCode, request.groupCode()))
@@ -110,7 +110,7 @@ public class DictAdminService {
                 .systemBuiltin(0)
                 .build();
         sysDictGroupService.save(group);
-        return toGroupVO(group);
+        return toGroupResponse(group);
     }
 
     /**
@@ -122,7 +122,7 @@ public class DictAdminService {
      */
     @CacheEvict(cacheNames = CacheNames.DICT_CATALOG, allEntries = true)
     @Transactional(rollbackFor = Exception.class)
-    public DictGroupVO updateGroup(Long groupId, UpdateDictGroupRequest request) {
+    public DictGroupResponse updateGroup(Long groupId, UpdateDictGroupRequest request) {
         SysDictGroup group = sysDictGroupService.requireById(groupId);
         assertMutableGroup(group);
         if (request.maxLevel() != null && !request.maxLevel().equals(group.getMaxLevel())) {
@@ -151,7 +151,7 @@ public class DictAdminService {
             group.setStatus(request.status());
         }
         sysDictGroupService.updateById(group);
-        return toGroupVO(group);
+        return toGroupResponse(group);
     }
 
     /**
@@ -177,9 +177,9 @@ public class DictAdminService {
      * @param groupId 字典组 ID
      * @return 字典项
      */
-    public List<DictItemVO> listItems(Long groupId) {
+    public List<DictItemResponse> listItems(Long groupId) {
         sysDictGroupService.requireById(groupId);
-        return loadItems(groupId, false).stream().map(this::toItemVO).toList();
+        return loadItems(groupId, false).stream().map(this::toItemResponse).toList();
     }
 
     /**
@@ -189,7 +189,7 @@ public class DictAdminService {
      * @param enabledOnly 为 true 时只保留启用项，禁用项的下级也不出现
      * @return 第 1 级节点及其下级
      */
-    public List<DictItemTreeVO> listTree(Long groupId, boolean enabledOnly) {
+    public List<DictItemTreeResponse> listTree(Long groupId, boolean enabledOnly) {
         sysDictGroupService.requireById(groupId);
         return buildTree(loadItems(groupId, enabledOnly));
     }
@@ -201,7 +201,7 @@ public class DictAdminService {
      * @param enabledOnly 为 true 时只保留启用项
      * @return 字典树
      */
-    public List<DictItemTreeVO> listTreeByCode(String groupCode, boolean enabledOnly) {
+    public List<DictItemTreeResponse> listTreeByCode(String groupCode, boolean enabledOnly) {
         SysDictGroup group = sysDictGroupService.requireByCode(groupCode);
         return buildTree(loadItems(group.getId(), enabledOnly));
     }
@@ -213,7 +213,7 @@ public class DictAdminService {
      * @return 字典组及启用项树
      */
     @Cacheable(cacheNames = CacheNames.DICT_CATALOG, key = "T(com.mtfm.deadman.system.support.DictCacheKeys).of(#groupCodes)")
-    public List<ClientDictVO> listEnabled(List<String> groupCodes) {
+    public List<ClientDictResponse> listEnabled(List<String> groupCodes) {
         List<String> codes = DictCacheKeys.normalize(groupCodes);
         List<SysDictGroup> groups;
         if (codes.isEmpty()) {
@@ -232,7 +232,7 @@ public class DictAdminService {
             }
         }
         return groups.stream()
-                .map(group -> new ClientDictVO(
+                .map(group -> new ClientDictResponse(
                         group.getGroupCode(),
                         group.getGroupName(),
                         group.getMaxLevel(),
@@ -249,7 +249,7 @@ public class DictAdminService {
      */
     @CacheEvict(cacheNames = CacheNames.DICT_CATALOG, allEntries = true)
     @Transactional(rollbackFor = Exception.class)
-    public DictItemVO createItem(Long groupId, CreateDictItemRequest request) {
+    public DictItemResponse createItem(Long groupId, CreateDictItemRequest request) {
         SysDictGroup group = sysDictGroupService.requireById(groupId);
         if (sysDictItemService.count(new LambdaQueryWrapper<SysDictItem>()
                         .eq(SysDictItem::getGroupId, groupId)
@@ -274,7 +274,7 @@ public class DictAdminService {
                 .status(UserStatus.ACTIVE.getValue())
                 .build();
         sysDictItemService.save(item);
-        return toItemVO(item);
+        return toItemResponse(item);
     }
 
     /**
@@ -287,7 +287,7 @@ public class DictAdminService {
      */
     @CacheEvict(cacheNames = CacheNames.DICT_CATALOG, allEntries = true)
     @Transactional(rollbackFor = Exception.class)
-    public DictItemVO updateItem(Long groupId, Long itemId, UpdateDictItemRequest request) {
+    public DictItemResponse updateItem(Long groupId, Long itemId, UpdateDictItemRequest request) {
         SysDictGroup group = sysDictGroupService.requireById(groupId);
         SysDictItem item = requireItemInGroup(groupId, itemId);
         if (Boolean.TRUE.equals(request.moveToRoot()) || request.parentId() != null) {
@@ -310,7 +310,7 @@ public class DictAdminService {
             item.setStatus(request.status());
         }
         sysDictItemService.updateById(item);
-        return toItemVO(item);
+        return toItemResponse(item);
     }
 
     /**
@@ -403,7 +403,7 @@ public class DictAdminService {
                 .toList();
     }
 
-    private List<DictItemTreeVO> buildTree(List<SysDictItem> items) {
+    private List<DictItemTreeResponse> buildTree(List<SysDictItem> items) {
         Map<Long, List<SysDictItem>> children = new HashMap<>();
         for (SysDictItem item : items) {
             Long parentKey = item.getParentId() == null ? 0L : item.getParentId();
@@ -412,11 +412,11 @@ public class DictAdminService {
         return toTree(children, 0L);
     }
 
-    private List<DictItemTreeVO> toTree(Map<Long, List<SysDictItem>> children, Long parentKey) {
+    private List<DictItemTreeResponse> toTree(Map<Long, List<SysDictItem>> children, Long parentKey) {
         return children.getOrDefault(parentKey, List.of()).stream()
                 .sorted(Comparator.comparing(SysDictItem::getSortOrder, Comparator.nullsLast(Integer::compareTo))
                         .thenComparing(SysDictItem::getItemCode))
-                .map(item -> new DictItemTreeVO(
+                .map(item -> new DictItemTreeResponse(
                         item.getId(),
                         item.getParentId(),
                         item.getItemCode(),
@@ -447,7 +447,7 @@ public class DictAdminService {
      * @param request 作用域与 MQ 广播开关；null 时按全量刷新
      */
     @CacheEvict(cacheNames = CacheNames.DICT_CATALOG, allEntries = true)
-    public void refreshClientCache(com.mtfm.deadman.system.dto.dict.RefreshDictCacheRequest request) {
+    public void refreshClientCache(com.mtfm.deadman.system.models.request.dict.RefreshDictCacheRequest request) {
         String scope = request == null || request.scope() == null || request.scope().isBlank()
                 ? "all"
                 : request.scope();
@@ -472,10 +472,10 @@ public class DictAdminService {
                 publishMq);
     }
 
-    private DictGroupVO toGroupVO(SysDictGroup group) {
+    private DictGroupResponse toGroupResponse(SysDictGroup group) {
         int itemCount = (int) sysDictItemService.count(
                 new LambdaQueryWrapper<SysDictItem>().eq(SysDictItem::getGroupId, group.getId()));
-        return toGroupVO(group, itemCount);
+        return toGroupResponse(group, itemCount);
     }
 
     private void assertMutableGroup(SysDictGroup group) {
@@ -484,8 +484,8 @@ public class DictAdminService {
         }
     }
 
-    private DictGroupVO toGroupVO(SysDictGroup group, int itemCount) {
-        return new DictGroupVO(
+    private DictGroupResponse toGroupResponse(SysDictGroup group, int itemCount) {
+        return new DictGroupResponse(
                 group.getId(),
                 group.getGroupCode(),
                 group.getGroupName(),
@@ -499,8 +499,8 @@ public class DictAdminService {
                 group.getUpdateTime());
     }
 
-    private DictItemVO toItemVO(SysDictItem item) {
-        return new DictItemVO(
+    private DictItemResponse toItemResponse(SysDictItem item) {
+        return new DictItemResponse(
                 item.getId(),
                 item.getGroupId(),
                 item.getParentId(),

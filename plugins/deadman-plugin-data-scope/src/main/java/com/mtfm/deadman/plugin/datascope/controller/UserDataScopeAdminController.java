@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.mtfm.deadman.common.result.Result;
 import com.mtfm.deadman.common.spi.DataScopeUserBridge;
-import com.mtfm.deadman.plugin.datascope.dto.AssignUserDataScopeRequest;
+import com.mtfm.deadman.plugin.datascope.models.request.AssignUserDataScopeRequest;
 import com.mtfm.deadman.plugin.datascope.model.DataScopeProfile;
 import com.mtfm.deadman.plugin.datascope.service.DataScopeSessionCache;
 import com.mtfm.deadman.plugin.datascope.service.UserDataScopeProfileService;
@@ -40,9 +40,9 @@ public class UserDataScopeAdminController {
      */
     @GetMapping
     @PreAuthorize("hasAuthority('user:list:read')")
-    public Result<DataScopeVO> getDataScope(@PathVariable Long userId) {
+    public Result<DataScopeResponse> getDataScope(@PathVariable Long userId) {
         userBridge.requireExists(userId);
-        return Result.ok(toVO(userId, profileService.resolveProfile(userId)));
+        return Result.ok(toResponse(userId, profileService.resolveProfile(userId)));
     }
 
     /**
@@ -54,16 +54,16 @@ public class UserDataScopeAdminController {
      */
     @PutMapping
     @PreAuthorize("hasAuthority('user:update')")
-    public Result<DataScopeVO> assignDataScope(
+    public Result<DataScopeResponse> assignDataScope(
             @PathVariable Long userId, @Valid @RequestBody AssignUserDataScopeRequest request) {
         userBridge.requireExists(userId);
         profileService.assignScope(userId, request.scopeType(), request.customDeptIds());
         sessionCache.refresh(userId);
-        return Result.ok(toVO(userId, profileService.resolveProfile(userId)));
+        return Result.ok(toResponse(userId, profileService.resolveProfile(userId)));
     }
 
-    private DataScopeVO toVO(Long userId, DataScopeProfile profile) {
-        return new DataScopeVO(
+    private DataScopeResponse toResponse(Long userId, DataScopeProfile profile) {
+        return new DataScopeResponse(
                 userId,
                 profile.scopeType().name(),
                 profile.customDeptIds().stream().sorted().toList());
@@ -76,6 +76,6 @@ public class UserDataScopeAdminController {
      * @param scopeType     数据范围类型
      * @param customDeptIds CUSTOM 可见部门 ID 列表
      */
-    public record DataScopeVO(Long userId, String scopeType, List<Long> customDeptIds) {
+    public record DataScopeResponse(Long userId, String scopeType, List<Long> customDeptIds) {
     }
 }

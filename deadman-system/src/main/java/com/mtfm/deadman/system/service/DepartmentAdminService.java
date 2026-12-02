@@ -5,16 +5,16 @@ import com.mtfm.deadman.common.exception.BusinessException;
 import com.mtfm.deadman.common.result.ResultCode;
 import com.mtfm.deadman.system.domain.department.DepartmentOperations;
 import com.mtfm.deadman.system.domain.department.DepartmentValidator;
-import com.mtfm.deadman.system.dto.org.CreateDepartmentRequest;
-import com.mtfm.deadman.system.dto.org.DepartmentDetails;
-import com.mtfm.deadman.system.dto.org.UpdateDepartmentRequest;
+import com.mtfm.deadman.system.models.request.org.CreateDepartmentRequest;
+import com.mtfm.deadman.system.models.request.org.DepartmentDetails;
+import com.mtfm.deadman.system.models.request.org.UpdateDepartmentRequest;
 import com.mtfm.deadman.system.entity.SysDepartment;
 import com.mtfm.deadman.system.entity.UserBase;
 import com.mtfm.deadman.system.support.SystemErrorCodes;
 import com.mtfm.deadman.system.support.SystemMessages;
-import com.mtfm.deadman.system.vo.org.DepartmentTreeVO;
-import com.mtfm.deadman.system.vo.org.DepartmentVO;
-import com.mtfm.deadman.system.vo.org.OrgRefVO;
+import com.mtfm.deadman.system.models.response.org.DepartmentTreeResponse;
+import com.mtfm.deadman.system.models.response.org.DepartmentResponse;
+import com.mtfm.deadman.system.models.response.org.OrgRefResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -44,14 +44,14 @@ public class DepartmentAdminService {
      *
      * @return 部门列表
      */
-    public List<DepartmentVO> listDepartments() {
+    public List<DepartmentResponse> listDepartments() {
         List<SysDepartment> departments = sysDepartmentService.listOrdered();
         Map<Long, UserBase> managers = loadManagers(departments);
         return departments.stream()
                 .map(item -> {
                     Long managerId = item.getManagerUserId();
                     UserBase manager = managerId == null ? null : managers.get(managerId);
-                    return toVO(item, manager);
+                    return toResponse(item, manager);
                 })
                 .toList();
     }
@@ -61,7 +61,7 @@ public class DepartmentAdminService {
      *
      * @return 根部门及下级嵌套树
      */
-    public List<DepartmentTreeVO> listDepartmentTree() {
+    public List<DepartmentTreeResponse> listDepartmentTree() {
         List<SysDepartment> all = sysDepartmentService.listOrdered();
         Map<Long, List<SysDepartment>> childrenMap = all.stream()
                 .collect(Collectors.groupingBy(d -> d.getParentId() == null ? 0L : d.getParentId()));
@@ -74,8 +74,8 @@ public class DepartmentAdminService {
      * @param departmentId 部门 ID
      * @return 部门详情
      */
-    public DepartmentVO getDepartment(Long departmentId) {
-        return toVO(sysDepartmentService.requireById(departmentId));
+    public DepartmentResponse getDepartment(Long departmentId) {
+        return toResponse(sysDepartmentService.requireById(departmentId));
     }
 
     /**
@@ -85,7 +85,7 @@ public class DepartmentAdminService {
      * @return 新建部门详情
      */
     @Transactional(rollbackFor = Exception.class)
-    public DepartmentVO createDepartment(CreateDepartmentRequest request) {
+    public DepartmentResponse createDepartment(CreateDepartmentRequest request) {
         if (sysDepartmentService.existsByCode(request.deptCode())) {
             throw SystemMessages.of(SystemErrorCodes.DEPARTMENT_CODE_EXISTS);
         }
@@ -109,7 +109,7 @@ public class DepartmentAdminService {
                 request.capacity());
         sysDepartmentService.insert(department);
         addGroupLeader(department);
-        return toVO(department);
+        return toResponse(department);
     }
 
     /**
@@ -120,7 +120,7 @@ public class DepartmentAdminService {
      * @return 更新后的部门详情
      */
     @Transactional(rollbackFor = Exception.class)
-    public DepartmentVO updateDepartment(Long departmentId, UpdateDepartmentRequest request) {
+    public DepartmentResponse updateDepartment(Long departmentId, UpdateDepartmentRequest request) {
         SysDepartment department = sysDepartmentService.requireById(departmentId);
 
         if (request.parentId() != null) {
@@ -164,7 +164,7 @@ public class DepartmentAdminService {
                 request.capacity());
         sysDepartmentService.update(department);
         addGroupLeader(department);
-        return toVO(department);
+        return toResponse(department);
     }
 
     /**
@@ -185,11 +185,11 @@ public class DepartmentAdminService {
         sysDepartmentService.deleteById(departmentId);
     }
 
-    private List<DepartmentTreeVO> buildTree(Map<Long, List<SysDepartment>> childrenMap, Long parentKey) {
+    private List<DepartmentTreeResponse> buildTree(Map<Long, List<SysDepartment>> childrenMap, Long parentKey) {
         List<SysDepartment> children = childrenMap.getOrDefault(parentKey, List.of());
         return children.stream()
                 .sorted(Comparator.comparing(SysDepartment::getSortOrder).thenComparing(SysDepartment::getDeptCode))
-                .map(dept -> new DepartmentTreeVO(
+                .map(dept -> new DepartmentTreeResponse(
                         dept.getId(),
                         dept.getParentId(),
                         dept.getDeptCode(),
@@ -303,22 +303,22 @@ public class DepartmentAdminService {
                 .collect(Collectors.toMap(UserBase::getId, Function.identity(), (a, b) -> a));
     }
 
-    private DepartmentVO toVO(SysDepartment department) {
+    private DepartmentResponse toResponse(SysDepartment department) {
         UserBase manager = department.getManagerUserId() == null
                 ? null
                 : userBaseService.findById(department.getManagerUserId());
-        return toVO(department, manager);
+        return toResponse(department, manager);
     }
 
-    private DepartmentVO toVO(SysDepartment department, UserBase manager) {
-        OrgRefVO managerRef = null;
+    private DepartmentResponse toResponse(SysDepartment department, UserBase manager) {
+        OrgRefResponse managerRef = null;
         if (manager != null) {
             String displayName = manager.getNickname() != null && !manager.getNickname().isBlank()
                     ? manager.getNickname()
                     : manager.getUserCode();
-            managerRef = new OrgRefVO(manager.getId(), manager.getUserCode(), displayName);
+            managerRef = new OrgRefResponse(manager.getId(), manager.getUserCode(), displayName);
         }
-        return new DepartmentVO(
+        return new DepartmentResponse(
                 department.getId(),
                 department.getParentId(),
                 department.getDeptCode(),

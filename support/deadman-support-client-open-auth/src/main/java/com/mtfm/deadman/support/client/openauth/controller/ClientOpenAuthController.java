@@ -5,9 +5,9 @@ import com.mtfm.deadman.common.auth.RequireAuth;
 import com.mtfm.deadman.common.result.Result;
 import com.mtfm.deadman.component.client.auth.ClientLoginUser;
 import com.mtfm.deadman.component.client.constants.ClientAuthConstants;
-import com.mtfm.deadman.component.openauth.dto.OpenAuthCodeRequest;
+import com.mtfm.deadman.component.openauth.models.request.OpenAuthCodeRequest;
 import com.mtfm.deadman.component.openauth.service.OpenAuthFacadeService;
-import com.mtfm.deadman.component.openauth.vo.OpenAuthCodeVO;
+import com.mtfm.deadman.component.openauth.models.response.OpenAuthCodeResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -36,7 +36,7 @@ public class ClientOpenAuthController {
      */
     @PostMapping("/codes")
     @RequireAuth(AuthRealm.CLIENT)
-    public Result<OpenAuthCodeVO> issueCode(
+    public Result<OpenAuthCodeResponse> issueCode(
             @AuthenticationPrincipal ClientLoginUser loginUser, @Valid @RequestBody OpenAuthCodeRequest request) {
         return Result.ok(openAuthFacadeService.issueAuthCode(
                 ClientAuthConstants.LOGIN_GROUP_ID,

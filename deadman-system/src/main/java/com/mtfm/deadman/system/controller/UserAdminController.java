@@ -1,19 +1,19 @@
 package com.mtfm.deadman.system.controller;
 
-import com.mtfm.deadman.common.page.PageVO;
+import com.mtfm.deadman.common.page.PageResponse;
 import com.mtfm.deadman.common.result.Result;
 import com.mtfm.deadman.system.domain.user.UserOperations;
-import com.mtfm.deadman.system.dto.role.AssignUserRolesRequest;
-import com.mtfm.deadman.system.dto.user.CreateUserRequest;
-import com.mtfm.deadman.system.dto.user.ResetUserPasswordRequest;
-import com.mtfm.deadman.system.dto.user.UpdateUserRequest;
-import com.mtfm.deadman.system.dto.user.UserAdminPageQuery;
+import com.mtfm.deadman.system.models.request.role.AssignUserRolesRequest;
+import com.mtfm.deadman.system.models.request.user.CreateUserRequest;
+import com.mtfm.deadman.system.models.request.user.ResetUserPasswordRequest;
+import com.mtfm.deadman.system.models.request.user.UpdateUserRequest;
+import com.mtfm.deadman.system.models.params.user.UserAdminPageQuery;
 import com.mtfm.deadman.system.service.UserAdminReadService;
 import com.mtfm.deadman.system.service.UserAdminViewAssembler;
 import com.mtfm.deadman.system.service.UserCsvExchangeService;
-import com.mtfm.deadman.system.vo.user.UserAdminDetailVO;
-import com.mtfm.deadman.system.vo.user.UserAdminSummaryVO;
-import com.mtfm.deadman.system.vo.user.UserImportResultVO;
+import com.mtfm.deadman.system.models.response.user.UserAdminDetailResponse;
+import com.mtfm.deadman.system.models.response.user.UserAdminSummaryResponse;
+import com.mtfm.deadman.system.models.response.user.UserImportResultResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ContentDisposition;
@@ -55,12 +55,12 @@ public class UserAdminController {
      */
     @GetMapping
     @PreAuthorize("hasAuthority(T(com.mtfm.deadman.system.permission.SystemPermissions.User).LIST_READ)")
-    public Result<PageVO<UserAdminSummaryVO>> page(@Valid UserAdminPageQuery query) {
+    public Result<PageResponse<UserAdminSummaryResponse>> page(@Valid UserAdminPageQuery query) {
         var page = userAdminReadService.pageUserRecords(query);
         if (page.getRecords().isEmpty()) {
-            return Result.ok(PageVO.of(java.util.List.of(), page.getTotal(), query));
+            return Result.ok(PageResponse.of(java.util.List.of(), page.getTotal(), query));
         }
-        return Result.ok(PageVO.of(viewAssembler.assembleSummaries(page.getRecords()), page.getTotal(), query));
+        return Result.ok(PageResponse.of(viewAssembler.assembleSummaries(page.getRecords()), page.getTotal(), query));
     }
 
     /**
@@ -92,7 +92,7 @@ public class UserAdminController {
      */
     @PostMapping(value = "/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasAuthority(T(com.mtfm.deadman.system.permission.SystemPermissions.User).CREATE)")
-    public Result<UserImportResultVO> importUsers(@RequestParam("file") MultipartFile file) {
+    public Result<UserImportResultResponse> importUsers(@RequestParam("file") MultipartFile file) {
         return Result.ok(userCsvExchangeService.importUsers(file));
     }
 
@@ -104,7 +104,7 @@ public class UserAdminController {
      */
     @GetMapping("/{userId}")
     @PreAuthorize("hasAuthority(T(com.mtfm.deadman.system.permission.SystemPermissions.User).LIST_READ)")
-    public Result<UserAdminDetailVO> detail(@PathVariable Long userId) {
+    public Result<UserAdminDetailResponse> detail(@PathVariable Long userId) {
         return Result.ok(userAdminReadService.getUserDetail(userId));
     }
 
@@ -117,7 +117,7 @@ public class UserAdminController {
     @PostMapping
     @PreAuthorize("hasAuthority(T(com.mtfm.deadman.system.permission.SystemPermissions.User).CREATE)"
             + " and (#request.roleIds() == null or hasAuthority(T(com.mtfm.deadman.system.permission.SystemPermissions.Role).USER_ASSIGN))")
-    public Result<UserAdminDetailVO> create(@Valid @RequestBody CreateUserRequest request) {
+    public Result<UserAdminDetailResponse> create(@Valid @RequestBody CreateUserRequest request) {
         Long userId = userOperations.createUser(request);
         return Result.ok(userAdminReadService.getUserDetail(userId));
     }
@@ -131,7 +131,7 @@ public class UserAdminController {
      */
     @PutMapping("/{userId}")
     @PreAuthorize("hasAuthority(T(com.mtfm.deadman.system.permission.SystemPermissions.User).UPDATE)")
-    public Result<UserAdminDetailVO> update(@PathVariable Long userId, @Valid @RequestBody UpdateUserRequest request) {
+    public Result<UserAdminDetailResponse> update(@PathVariable Long userId, @Valid @RequestBody UpdateUserRequest request) {
         userOperations.updateUser(userId, request);
         return Result.ok(userAdminReadService.getUserDetail(userId));
     }
@@ -172,7 +172,7 @@ public class UserAdminController {
      */
     @PutMapping("/{userId}/roles")
     @PreAuthorize("hasAuthority(T(com.mtfm.deadman.system.permission.SystemPermissions.Role).USER_ASSIGN)")
-    public Result<UserAdminDetailVO> assignRoles(
+    public Result<UserAdminDetailResponse> assignRoles(
             @PathVariable Long userId, @Valid @RequestBody AssignUserRolesRequest request) {
         userOperations.assignUserRoles(userId, request.roleIds());
         return Result.ok(userAdminReadService.getUserDetail(userId));

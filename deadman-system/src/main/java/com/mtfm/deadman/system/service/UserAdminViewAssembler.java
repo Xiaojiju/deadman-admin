@@ -4,10 +4,10 @@ import com.mtfm.deadman.system.domain.department.DepartmentOperations;
 import com.mtfm.deadman.system.domain.position.UserPositionOperations;
 import com.mtfm.deadman.system.entity.UserBase;
 import com.mtfm.deadman.system.mapper.SysUserRoleMapper;
-import com.mtfm.deadman.system.vo.org.OrgRefVO;
-import com.mtfm.deadman.system.vo.org.UserPositionBindingVO;
-import com.mtfm.deadman.system.vo.user.UserAdminDetailVO;
-import com.mtfm.deadman.system.vo.user.UserAdminSummaryVO;
+import com.mtfm.deadman.system.models.response.org.OrgRefResponse;
+import com.mtfm.deadman.system.models.response.org.UserPositionBindingResponse;
+import com.mtfm.deadman.system.models.response.user.UserAdminDetailResponse;
+import com.mtfm.deadman.system.models.response.user.UserAdminSummaryResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -35,7 +35,7 @@ public class UserAdminViewAssembler {
      * @param users 用户基础信息列表
      * @return 摘要 VO 列表
      */
-    public List<UserAdminSummaryVO> assembleSummaries(List<UserBase> users) {
+    public List<UserAdminSummaryResponse> assembleSummaries(List<UserBase> users) {
         if (users == null || users.isEmpty()) {
             return List.of();
         }
@@ -43,9 +43,9 @@ public class UserAdminViewAssembler {
         Map<Long, String> usernames = loadPrimaryUsernames(userIds);
         Map<Long, String> phones = userAccountService.loadPhonesByUserIds(userIds);
         Map<Long, List<String>> roleCodesMap = loadRoleCodesByUserIds(userIds);
-        Map<Long, OrgRefVO> primaryDepartments = departmentOperations.loadPrimaryDepartmentRefsByUserIds(userIds);
-        Map<Long, List<OrgRefVO>> departmentsMap = departmentOperations.loadDepartmentRefsByUserIds(userIds);
-        Map<Long, List<UserPositionBindingVO>> positionBindingsMap =
+        Map<Long, OrgRefResponse> primaryDepartments = departmentOperations.loadPrimaryDepartmentRefsByUserIds(userIds);
+        Map<Long, List<OrgRefResponse>> departmentsMap = departmentOperations.loadDepartmentRefsByUserIds(userIds);
+        Map<Long, List<UserPositionBindingResponse>> positionBindingsMap =
                 userPositionOperations.loadPositionBindingsByUserIds(userIds);
 
         return users.stream()
@@ -94,15 +94,15 @@ public class UserAdminViewAssembler {
     /**
      * 组装用户列表摘要 VO。
      */
-    public UserAdminSummaryVO toSummary(
+    public UserAdminSummaryResponse toSummary(
             UserBase user,
             String username,
             String phone,
-            OrgRefVO primaryDepartment,
-            List<OrgRefVO> departments,
-            List<UserPositionBindingVO> positionBindings,
+            OrgRefResponse primaryDepartment,
+            List<OrgRefResponse> departments,
+            List<UserPositionBindingResponse> positionBindings,
             List<String> roleCodes) {
-        return new UserAdminSummaryVO(
+        return new UserAdminSummaryResponse(
                 user.getId(),
                 user.getUserCode(),
                 username,
@@ -125,12 +125,12 @@ public class UserAdminViewAssembler {
      * @param user 用户基础信息
      * @return 用户详情
      */
-    public UserAdminDetailVO toDetail(UserBase user) {
+    public UserAdminDetailResponse toDetail(UserBase user) {
         List<Long> userIds = List.of(user.getId());
         String username = loadPrimaryUsernames(userIds).get(user.getId());
         String phone = userAccountService.findPhoneByUserId(user.getId());
         List<String> roleCodes = loadRoleCodesByUserIds(userIds).getOrDefault(user.getId(), List.of());
-        return new UserAdminDetailVO(
+        return new UserAdminDetailResponse(
                 user.getId(),
                 user.getUserCode(),
                 username,

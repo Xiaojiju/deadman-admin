@@ -3,7 +3,7 @@ package com.mtfm.deadman.security.authentication.provider;
 import com.mtfm.deadman.common.enums.UserStatus;
 import com.mtfm.deadman.security.LoginUser;
 import com.mtfm.deadman.security.constants.AdminAuthConstants;
-import com.mtfm.deadman.security.dto.auth.LoginRequest;
+import com.mtfm.deadman.security.models.request.auth.LoginRequest;
 import com.mtfm.deadman.security.service.AuthPermissionService;
 import com.mtfm.deadman.system.entity.UserAccount;
 import com.mtfm.deadman.system.entity.UserBase;

@@ -1,6 +1,6 @@
 package com.mtfm.deadman.system.domain.role;
 
-import com.mtfm.deadman.system.vo.role.RoleUserVO;
+import com.mtfm.deadman.system.models.response.role.RoleUserResponse;
 
 import java.util.List;
 
@@ -15,5 +15,5 @@ public interface RoleMemberViewComponent {
      * @param roleId 角色 ID
      * @return 角色用户列表，无绑定时为空列表
      */
-    List<RoleUserVO> list(Long roleId);
+    List<RoleUserResponse> list(Long roleId);
 }

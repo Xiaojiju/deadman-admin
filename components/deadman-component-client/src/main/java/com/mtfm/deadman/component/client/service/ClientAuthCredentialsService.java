@@ -5,13 +5,13 @@ import com.mtfm.deadman.common.enums.UserStatus;
 import com.mtfm.deadman.common.exception.BusinessException;
 import com.mtfm.deadman.common.result.ResultCode;
 import com.mtfm.deadman.component.client.config.ClientComponentProperties;
-import com.mtfm.deadman.component.client.dto.ClientChangePasswordRequest;
-import com.mtfm.deadman.component.client.dto.ClientRegisterRequest;
+import com.mtfm.deadman.component.client.models.request.ClientChangePasswordRequest;
+import com.mtfm.deadman.component.client.models.request.ClientRegisterRequest;
 import com.mtfm.deadman.component.client.entity.ClientUserAccount;
 import com.mtfm.deadman.component.client.entity.ClientUserBase;
 import com.mtfm.deadman.component.client.event.ClientUserRegisteredEvent;
 import com.mtfm.deadman.component.client.util.ClientUserCodeGenerator;
-import com.mtfm.deadman.security.vo.auth.RegisterResultVO;
+import com.mtfm.deadman.security.models.response.auth.RegisterResultResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -38,9 +38,9 @@ public class ClientAuthCredentialsService {
      * @return 注册结果
      */
     @Transactional(rollbackFor = Exception.class)
-    public RegisterResultVO register(ClientRegisterRequest request) {
+    public RegisterResultResponse register(ClientRegisterRequest request) {
         ClientUserBase userBase = registerUser(request);
-        return new RegisterResultVO(userBase.getUserCode(), userBase.getNickname());
+        return new RegisterResultResponse(userBase.getUserCode(), userBase.getNickname());
     }
 
     /**

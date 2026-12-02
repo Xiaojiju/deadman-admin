@@ -31,13 +31,13 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ResultWechatWebAuthorizeUrlVO'
+                $ref: '#/components/schemas/ResultWechatWebAuthorizeUrlResponse'
         '500':
           description: 未配置 AppId/AppSecret/redirect-uri
 
 components:
   schemas:
-    WechatWebAuthorizeUrlVO:
+    WechatWebAuthorizeUrlResponse:
       type: object
       properties:
         authorizeUrl:
@@ -62,10 +62,10 @@ components:
           type: string
           description: 与 authorize-url 返回的 state 一致
 
-    ResultWechatWebAuthorizeUrlVO:
+    ResultWechatWebAuthorizeUrlResponse:
       allOf:
         - $ref: '../_shared/components.yaml#/components/schemas/ResultBase'
         - type: object
           properties:
             data:
-              $ref: '#/components/schemas/WechatWebAuthorizeUrlVO'
+              $ref: '#/components/schemas/WechatWebAuthorizeUrlResponse'

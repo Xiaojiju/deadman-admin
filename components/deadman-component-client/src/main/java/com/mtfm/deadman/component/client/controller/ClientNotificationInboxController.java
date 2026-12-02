@@ -10,12 +10,12 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.mtfm.deadman.common.auth.AuthRealm;
 import com.mtfm.deadman.common.auth.RequireAuth;
-import com.mtfm.deadman.common.page.PageVO;
+import com.mtfm.deadman.common.page.PageResponse;
 import com.mtfm.deadman.common.result.Result;
 import com.mtfm.deadman.component.client.auth.ClientLoginUser;
-import com.mtfm.deadman.component.client.dto.ClientNotificationInboxPageQuery;
+import com.mtfm.deadman.component.client.models.params.ClientNotificationInboxPageQuery;
 import com.mtfm.deadman.component.client.service.ClientNotificationInboxService;
-import com.mtfm.deadman.component.client.vo.ClientNotificationInboxVO;
+import com.mtfm.deadman.component.client.models.response.ClientNotificationInboxResponse;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -41,7 +41,7 @@ public class ClientNotificationInboxController {
      */
     @GetMapping
     @RequireAuth(AuthRealm.CLIENT)
-    public Result<PageVO<ClientNotificationInboxVO>> pageInbox(
+    public Result<PageResponse<ClientNotificationInboxResponse>> pageInbox(
             @AuthenticationPrincipal ClientLoginUser loginUser, @Valid ClientNotificationInboxPageQuery query) {
         return Result.ok(clientNotificationInboxService.pageInbox(loginUser.getUserId(), query));
     }

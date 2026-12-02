@@ -60,7 +60,7 @@ Content-Type: application/json
 **成功响应 `data` 结构：**
 
 ```typescript
-interface AuthTokenVO {
+interface AuthTokenResponse {
   accessToken: string;
   refreshToken: string;      // 响应体中有，但优先依赖 Cookie
   tokenType: 'Bearer';
@@ -495,7 +495,7 @@ interface Result<T> {
   timestamp: number;
 }
 
-interface AuthTokenVO {
+interface AuthTokenResponse {
   accessToken: string;
   refreshToken: string;
   tokenType: string;
@@ -505,14 +505,14 @@ interface AuthTokenVO {
   nickname: string;
 }
 
-interface RegisterResultVO {
+interface RegisterResultResponse {
   userCode: string;
   nickname: string;
 }
 
-type LoginResult = Result<AuthTokenVO>;
-type RegisterResult = Result<RegisterResultVO>;
-type RefreshResult = Result<AuthTokenVO>;
+type LoginResult = Result<AuthTokenResponse>;
+type RegisterResult = Result<RegisterResultResponse>;
+type RefreshResult = Result<AuthTokenResponse>;
 ```
 
 ---

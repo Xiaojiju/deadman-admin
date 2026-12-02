@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.mtfm.deadman.common.result.Result;
 import com.mtfm.deadman.plugin.im.tencent.service.ImService;
-import com.mtfm.deadman.plugin.im.tencent.vo.ImCredentialVO;
+import com.mtfm.deadman.plugin.im.tencent.models.response.ImCredentialResponse;
 import com.mtfm.deadman.support.client.im.constant.ClientImRealmConstants;
 
 import lombok.RequiredArgsConstructor;
@@ -27,7 +27,7 @@ public class ClientImController {
      * @return IM 登录凭证
      */
     @GetMapping("/credential")
-    public Result<ImCredentialVO> credential() {
+    public Result<ImCredentialResponse> credential() {
         return Result.ok(imService.issueCredentialForCurrentUser(ClientImRealmConstants.REALM_ID));
     }
 }

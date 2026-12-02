@@ -7,11 +7,11 @@ import com.mtfm.deadman.component.client.auth.ClientLoginUser;
 import com.mtfm.deadman.component.client.auth.jwt.ClientAccessTokenRevocationStore;
 import com.mtfm.deadman.component.client.auth.jwt.ClientJwtAuthenticationFilter;
 import com.mtfm.deadman.component.client.constants.ClientAuthConstants;
-import com.mtfm.deadman.component.client.dto.ClientChangePasswordRequest;
-import com.mtfm.deadman.component.client.dto.ClientRegisterRequest;
+import com.mtfm.deadman.component.client.models.request.ClientChangePasswordRequest;
+import com.mtfm.deadman.component.client.models.request.ClientRegisterRequest;
 import com.mtfm.deadman.component.client.service.ClientAuthCredentialsService;
 import com.mtfm.deadman.security.token.AuthTokenIssueProviderRegistry;
-import com.mtfm.deadman.security.vo.auth.RegisterResultVO;
+import com.mtfm.deadman.security.models.response.auth.RegisterResultResponse;
 import io.jsonwebtoken.Claims;
 import java.time.Duration;
 import jakarta.validation.Valid;
@@ -46,7 +46,7 @@ public class ClientAuthController {
      * @return 注册结果（不含令牌）
      */
     @PostMapping("/register")
-    public Result<RegisterResultVO> register(@Valid @RequestBody ClientRegisterRequest request) {
+    public Result<RegisterResultResponse> register(@Valid @RequestBody ClientRegisterRequest request) {
         return Result.ok(clientAuthCredentialsService.register(request));
     }
 
