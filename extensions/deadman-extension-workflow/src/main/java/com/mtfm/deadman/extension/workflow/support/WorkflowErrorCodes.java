@@ -62,6 +62,24 @@ public final class WorkflowErrorCodes {
     /** 退回目标不在白名单或拓扑上不可达 */
     public static final int WORKFLOW_REJECT_TARGET_INVALID = 14728;
 
+    /** 当前用户不在流程适用发起范围内 */
+    public static final int WORKFLOW_START_SCOPE_DENIED = 14729;
+
+    /** 定义已被流程实例引用，不能删除 */
+    public static final int WORKFLOW_DEFINITION_IN_USE = 14730;
+
+    /** 仅已发布版本可以下线 */
+    public static final int WORKFLOW_DEFINITION_NOT_PUBLISHED = 14731;
+
+    /** 下线时没有可承接的已发布版本 */
+    public static final int WORKFLOW_DEPRECATE_NO_TARGET = 14732;
+
+    /** 在途节点与迁移目标拓扑不兼容 */
+    public static final int WORKFLOW_DEPRECATE_INCOMPATIBLE = 14733;
+
+    /** 下线策略不是 SMOOTH / MIGRATE */
+    public static final int WORKFLOW_DEPRECATE_STRATEGY_INVALID = 14734;
+
     private WorkflowErrorCodes() {
     }
 }

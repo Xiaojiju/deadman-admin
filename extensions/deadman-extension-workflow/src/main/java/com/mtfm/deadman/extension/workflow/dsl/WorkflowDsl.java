@@ -23,24 +23,35 @@ public record WorkflowDsl(
     /**
      * 流程元信息。
      *
-     * @param title      标题
-     * @param category   分类
-     * @param urgency    紧急度
-     * @param defKey     定义键；创建时可空，由服务生成
-     * @param dslVersion 画布 DSL 规范版本（可空，缺省按遗留兼容升级）
+     * @param title          标题
+     * @param category       分类
+     * @param urgency        紧急度
+     * @param defKey         定义键；创建时可空，由服务生成
+     * @param dslVersion     画布 DSL 规范版本（可空，缺省按遗留兼容升级）
+     * @param startScopeType 适用发起范围：ALL / DEPT / POSITION / USER
+     * @param startScopeRefs 发起范围引用（部门/岗位/用户 ID，逗号分隔）
      */
     public record WorkflowDslMeta(
             @NotBlank @Size(max = 128) String title,
             @Size(max = 64) String category,
             @Size(max = 32) String urgency,
             @Size(max = 64) String defKey,
-            Integer dslVersion) {
+            Integer dslVersion,
+            @Size(max = 32) String startScopeType,
+            @Size(max = 2000) String startScopeRefs) {
 
         /**
-         * 兼容未声明 dslVersion 的元信息。
+         * 兼容未声明发起范围的元信息。
+         */
+        public WorkflowDslMeta(String title, String category, String urgency, String defKey, Integer dslVersion) {
+            this(title, category, urgency, defKey, dslVersion, null, null);
+        }
+
+        /**
+         * 兼容未声明 dslVersion / 发起范围的元信息。
          */
         public WorkflowDslMeta(String title, String category, String urgency, String defKey) {
-            this(title, category, urgency, defKey, null);
+            this(title, category, urgency, defKey, null, null, null);
         }
     }
 

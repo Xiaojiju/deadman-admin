@@ -88,13 +88,27 @@ public class WorkflowDslConverter {
         List<FlowDefEdge> sortedEdges = edges.stream()
                 .sorted(Comparator.comparing(e -> e.getSortOrder() == null ? 0 : e.getSortOrder()))
                 .toList();
+        String startScopeType = null;
+        String startScopeRefs = null;
+        // 结构化回显时从 dslJson 补齐发起范围（节点表不存该字段）
+        if (StringUtils.hasText(definition.getDslJson())) {
+            try {
+                WorkflowDsl.WorkflowDslMeta stored = fromJson(definition.getDslJson()).meta();
+                startScopeType = stored.startScopeType();
+                startScopeRefs = stored.startScopeRefs();
+            } catch (RuntimeException ignored) {
+                // 忽略损坏 JSON，按无发起范围回显
+            }
+        }
         return new WorkflowDsl(
                 new WorkflowDsl.WorkflowDslMeta(
                         definition.getTitle(),
                         definition.getCategory(),
                         definition.getUrgency(),
                         definition.getDefKey(),
-                        WorkflowDslCompat.CURRENT_VERSION),
+                        WorkflowDslCompat.CURRENT_VERSION,
+                        normalizeStartScopeType(startScopeType),
+                        StringUtils.hasText(startScopeRefs) ? startScopeRefs.trim() : null),
                 sortedNodes.stream()
                         .map(n -> new WorkflowDsl.WorkflowDslNode(
                                 n.getNodeCode(),
@@ -191,9 +205,28 @@ public class WorkflowDslConverter {
                         meta.category(),
                         urgency,
                         meta.defKey(),
-                        WorkflowDslCompat.CURRENT_VERSION),
+                        WorkflowDslCompat.CURRENT_VERSION,
+                        normalizeStartScopeType(meta.startScopeType()),
+                        StringUtils.hasText(meta.startScopeRefs()) ? meta.startScopeRefs().trim() : null),
                 nodes,
                 edges);
+    }
+
+    /**
+     * 规范化发起范围类型；空则 ALL。
+     *
+     * @param startScopeType 原始值
+     * @return ALL / DEPT / POSITION / USER
+     */
+    private static String normalizeStartScopeType(String startScopeType) {
+        if (!StringUtils.hasText(startScopeType)) {
+            return "ALL";
+        }
+        String normalized = startScopeType.trim().toUpperCase(Locale.ROOT);
+        return switch (normalized) {
+            case "ALL", "DEPT", "POSITION", "USER" -> normalized;
+            default -> "ALL";
+        };
     }
 
     /**

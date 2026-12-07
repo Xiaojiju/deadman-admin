@@ -49,6 +49,9 @@ public class FlowDefinition {
     /** 画布 DSL 快照（不参与引擎流转） */
     private String dslJson;
 
+    /** 表单编排 Schema JSON（字段 label/key/控件/系统控件，不参与引擎流转） */
+    private String formSchemaJson;
+
     /** 发布时间 */
     private LocalDateTime publishedAt;
 

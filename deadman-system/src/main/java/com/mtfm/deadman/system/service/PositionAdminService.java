@@ -1,12 +1,15 @@
 package com.mtfm.deadman.system.service;
 
 import com.mtfm.deadman.common.exception.BusinessException;
+import com.mtfm.deadman.common.page.PageResponse;
 import com.mtfm.deadman.common.result.ResultCode;
 import com.mtfm.deadman.common.enums.UserStatus;
 import com.mtfm.deadman.system.domain.position.UserPositionOperations;
+import com.mtfm.deadman.system.models.params.audit.AdminChangePageQuery;
 import com.mtfm.deadman.system.models.request.org.CreatePositionRequest;
 import com.mtfm.deadman.system.models.request.org.UpdatePositionRequest;
 import com.mtfm.deadman.system.entity.SysPosition;
+import com.mtfm.deadman.system.models.response.audit.AdminChangeResponse;
 import com.mtfm.deadman.system.models.response.org.PositionResponse;
 import com.mtfm.deadman.system.models.request.org.BatchPositionStatusRequest;
 import com.mtfm.deadman.system.util.CsvTexts;
@@ -30,6 +33,7 @@ public class PositionAdminService {
     private final SysPositionService sysPositionService;
     private final SysDepartmentService sysDepartmentService;
     private final UserPositionOperations userPositionOperations;
+    private final AdminChangeLog adminChangeLog;
 
     /**
      * 查询职位列表。
@@ -78,6 +82,12 @@ public class PositionAdminService {
         if (request.capacity() != null) position.setCapacity(request.capacity());
         if (request.description() != null) position.setDescription(request.description());
         sysPositionService.insert(position);
+        adminChangeLog.record(
+                "position",
+                position.getPositionName(),
+                position.getPositionCode(),
+                "create",
+                List.of(new AdminChangeLog.Change("added", position.getPositionName())));
         return toResponse(position);
     }
 
@@ -124,6 +134,12 @@ public class PositionAdminService {
         if (request.capacity() != null) position.setCapacity(request.capacity());
         if (request.description() != null) position.setDescription(request.description());
         sysPositionService.update(position);
+        adminChangeLog.record(
+                "position",
+                position.getPositionName(),
+                position.getPositionCode(),
+                "update",
+                List.of(new AdminChangeLog.Change("changed", "职位资料已更新")));
         return toResponse(position);
     }
 
@@ -134,11 +150,32 @@ public class PositionAdminService {
      */
     @Transactional(rollbackFor = Exception.class)
     public void deletePosition(Long positionId) {
-        sysPositionService.requireById(positionId);
+        SysPosition position = sysPositionService.requireById(positionId);
         if (userPositionOperations.hasUsersInPosition(positionId)) {
             throw SystemMessages.of(SystemErrorCodes.POSITION_HAS_USERS);
         }
         sysPositionService.deleteById(positionId);
+        adminChangeLog.record(
+                "position",
+                position.getPositionName(),
+                position.getPositionCode(),
+                "delete",
+                List.of(new AdminChangeLog.Change("removed", position.getPositionName())));
+    }
+
+    /**
+     * 查询指定职位的变更审计。
+     *
+     * @param positionId 职位 ID
+     * @param query      分页与时间筛选
+     * @return 审计分页
+     */
+    public PageResponse<AdminChangeResponse> pageAudit(Long positionId, AdminChangePageQuery query) {
+        SysPosition position = sysPositionService.requireById(positionId);
+        AdminChangePageQuery safe = query == null ? new AdminChangePageQuery() : query;
+        safe.setResourceType("position");
+        safe.setResourceCode(position.getPositionCode());
+        return adminChangeLog.page(safe);
     }
 
     /**
@@ -186,6 +223,16 @@ public class PositionAdminService {
                 ? UserStatus.ACTIVE.getValue()
                 : UserStatus.DISABLED.getValue();
         sysPositionService.updateStatus(ids, status);
+        String action = Boolean.TRUE.equals(request.enabled()) ? "enable" : "disable";
+        for (SysPosition position : positions) {
+            adminChangeLog.record(
+                    "position",
+                    position.getPositionName(),
+                    position.getPositionCode(),
+                    action,
+                    List.of(new AdminChangeLog.Change(
+                            "changed", Boolean.TRUE.equals(request.enabled()) ? "启用" : "停用")));
+        }
     }
 
     private PositionResponse toResponse(SysPosition position) {

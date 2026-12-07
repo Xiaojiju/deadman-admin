@@ -1,12 +1,15 @@
 package com.mtfm.deadman.system.controller;
 
+import com.mtfm.deadman.common.page.PageResponse;
 import com.mtfm.deadman.common.result.Result;
+import com.mtfm.deadman.system.models.params.audit.AdminChangePageQuery;
 import com.mtfm.deadman.system.models.request.org.BatchPositionStatusRequest;
 import com.mtfm.deadman.system.models.request.org.CreatePositionRequest;
 import com.mtfm.deadman.system.models.request.org.ReplacePositionUsersRequest;
 import com.mtfm.deadman.system.domain.position.UserPositionOperations;
 import com.mtfm.deadman.system.models.request.org.UpdatePositionRequest;
 import com.mtfm.deadman.system.service.PositionAdminService;
+import com.mtfm.deadman.system.models.response.audit.AdminChangeResponse;
 import com.mtfm.deadman.system.models.response.org.PositionAssignmentResponse;
 import com.mtfm.deadman.system.models.response.org.PositionResponse;
 import jakarta.validation.Valid;
@@ -40,10 +43,30 @@ public class PositionController {
     private final PositionAdminService positionAdminService;
     private final UserPositionOperations userPositionOperations;
 
+    /**
+     * 职位成员列表。
+     *
+     * @param positionId 职位 ID
+     * @return 成员任职列表
+     */
     @GetMapping("/{positionId}/users")
     @PreAuthorize("hasAuthority(T(com.mtfm.deadman.system.permission.SystemPermissions.Org).POSITION_LIST_READ)")
     public Result<List<PositionAssignmentResponse>> listUsers(@PathVariable Long positionId) {
         return Result.ok(userPositionOperations.listAssignments(positionId));
+    }
+
+    /**
+     * 职位变更审计列表。
+     *
+     * @param positionId 职位 ID
+     * @param query      分页与时间筛选
+     * @return 审计分页
+     */
+    @GetMapping("/{positionId}/audit")
+    @PreAuthorize("hasAuthority(T(com.mtfm.deadman.system.permission.SystemPermissions.Org).POSITION_LIST_READ)")
+    public Result<PageResponse<AdminChangeResponse>> audit(
+            @PathVariable Long positionId, @Valid AdminChangePageQuery query) {
+        return Result.ok(positionAdminService.pageAudit(positionId, query));
     }
 
     @PutMapping("/{positionId}/users")

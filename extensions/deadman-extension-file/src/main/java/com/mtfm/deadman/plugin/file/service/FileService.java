@@ -16,13 +16,16 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mtfm.deadman.common.exception.BusinessException;
+import com.mtfm.deadman.common.page.PageResponse;
 import com.mtfm.deadman.common.result.ResultCode;
 import com.mtfm.deadman.plugin.file.biztype.FileBizTypeRegistry;
 import com.mtfm.deadman.plugin.file.config.FilePluginProperties;
 import com.mtfm.deadman.plugin.file.entity.FileMetadata;
 import com.mtfm.deadman.plugin.file.manager.FileStorageProviderManager;
 import com.mtfm.deadman.plugin.file.mapper.FileMetadataMapper;
+import com.mtfm.deadman.plugin.file.models.params.FilePageQuery;
 import com.mtfm.deadman.plugin.file.spi.FileStorageProvider;
 import com.mtfm.deadman.plugin.file.spi.FileStorageUploadContext;
 import com.mtfm.deadman.plugin.file.spi.StoredFileRef;
@@ -327,6 +330,72 @@ public class FileService {
             log.warn("删除存储对象失败，仍继续逻辑删除元数据：fileId={}", fileId, ex);
         }
         fileMetadataMapper.deleteById(fileId);
+    }
+
+    /**
+     * 分页查询文件元数据（管理端文件列表）。
+     *
+     * @param query 分页与筛选
+     * @return 分页结果
+     */
+    public PageResponse<FileMetadataResponse> page(FilePageQuery query) {
+        FilePageQuery safe = query == null ? new FilePageQuery() : query;
+        LambdaQueryWrapper<FileMetadata> wrapper = new LambdaQueryWrapper<>();
+        String keyword = StringUtils.hasText(safe.getKeyword()) ? safe.getKeyword().trim() : null;
+        if (keyword != null) {
+            wrapper.and(w -> w.like(FileMetadata::getOriginalFilename, keyword)
+                    .or()
+                    .like(FileMetadata::getFileCode, keyword));
+        }
+        if (StringUtils.hasText(safe.getBizType())) {
+            wrapper.eq(FileMetadata::getBizType, safe.getBizType().trim());
+        }
+        String contentType = StringUtils.hasText(safe.getContentType()) ? safe.getContentType().trim() : null;
+        if (contentType != null) {
+            applyContentTypeFilter(wrapper, contentType);
+        }
+        wrapper.orderByDesc(FileMetadata::getCreateTime).orderByDesc(FileMetadata::getId);
+        Page<FileMetadata> page = fileMetadataMapper.selectPage(
+                new Page<>(safe.resolvedCurrent(), safe.resolvedSize()), wrapper);
+        List<FileMetadataResponse> records = page.getRecords().stream().map(this::toVo).toList();
+        return PageResponse.of(records, page.getTotal(), safe);
+    }
+
+    /**
+     * 按 MIME / 扩展名语义别名过滤 contentType。
+     *
+     * @param wrapper     查询构造器
+     * @param contentType 原始过滤值
+     */
+    private void applyContentTypeFilter(LambdaQueryWrapper<FileMetadata> wrapper, String contentType) {
+        String normalized = contentType.toLowerCase();
+        if (normalized.contains("/")) {
+            wrapper.likeRight(FileMetadata::getContentType, contentType);
+            return;
+        }
+        switch (normalized) {
+            case "image", "png", "jpg", "jpeg", "gif", "webp" ->
+                    wrapper.likeRight(FileMetadata::getContentType, "image/");
+            case "pdf" -> wrapper.and(w -> w.eq(FileMetadata::getContentType, "application/pdf")
+                    .or()
+                    .like(FileMetadata::getOriginalFilename, ".pdf"));
+            case "docx", "doc", "word" -> wrapper.and(w -> w
+                    .like(FileMetadata::getContentType, "word")
+                    .or()
+                    .like(FileMetadata::getOriginalFilename, ".doc"));
+            case "xlsx", "xls", "excel" -> wrapper.and(w -> w
+                    .like(FileMetadata::getContentType, "sheet")
+                    .or()
+                    .like(FileMetadata::getContentType, "excel")
+                    .or()
+                    .like(FileMetadata::getOriginalFilename, ".xls"));
+            case "zip" -> wrapper.and(w -> w.eq(FileMetadata::getContentType, "application/zip")
+                    .or()
+                    .like(FileMetadata::getContentType, "compressed")
+                    .or()
+                    .like(FileMetadata::getOriginalFilename, ".zip"));
+            default -> wrapper.like(FileMetadata::getContentType, contentType);
+        }
     }
 
     /**

@@ -74,6 +74,12 @@ public class SystemPermissionContributor implements PermissionContributor {
                                 new PermissionItemDescriptor(SystemPermissions.Dict.LIST_READ, "查看字典"),
                                 new PermissionItemDescriptor(SystemPermissions.Dict.CREATE, "创建字典"),
                                 new PermissionItemDescriptor(SystemPermissions.Dict.UPDATE, "更新字典"),
-                                new PermissionItemDescriptor(SystemPermissions.Dict.DELETE, "删除字典"))));
+                                new PermissionItemDescriptor(SystemPermissions.Dict.DELETE, "删除字典"))),
+                new PermissionGroupDescriptor(
+                        "audit",
+                        "变更审计",
+                        List.of(
+                                new PermissionItemDescriptor(
+                                        SystemPermissions.Audit.LIST_READ, "查看管理端变更审计"))));
     }
 }

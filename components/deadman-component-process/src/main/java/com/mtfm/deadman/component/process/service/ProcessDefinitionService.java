@@ -1,7 +1,11 @@
 package com.mtfm.deadman.component.process.service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
@@ -9,19 +13,27 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mtfm.deadman.common.exception.BusinessException;
 import com.mtfm.deadman.common.page.PageParam;
 import com.mtfm.deadman.common.page.PageResponse;
+import com.mtfm.deadman.component.process.models.response.DeprecateDefinitionResponse;
+import com.mtfm.deadman.component.process.models.response.DeprecationPreviewResponse;
 import com.mtfm.deadman.component.process.models.response.FlowDefPublishLogResponse;
+import com.mtfm.deadman.component.process.models.response.ProcessDefinitionStatsResponse;
 import com.mtfm.deadman.extension.workflow.dsl.WorkflowDsl;
 import com.mtfm.deadman.extension.workflow.dsl.WorkflowDslConverter;
 import com.mtfm.deadman.extension.workflow.entity.FlowDefEdge;
 import com.mtfm.deadman.extension.workflow.entity.FlowDefNode;
 import com.mtfm.deadman.extension.workflow.entity.FlowDefinition;
+import com.mtfm.deadman.extension.workflow.entity.FlowInstance;
+import com.mtfm.deadman.extension.workflow.entity.FlowToken;
 import com.mtfm.deadman.extension.workflow.mapper.FlowDefEdgeMapper;
 import com.mtfm.deadman.extension.workflow.mapper.FlowDefNodeMapper;
 import com.mtfm.deadman.extension.workflow.mapper.FlowDefinitionMapper;
+import com.mtfm.deadman.extension.workflow.mapper.FlowInstanceMapper;
+import com.mtfm.deadman.extension.workflow.mapper.FlowTokenMapper;
 import com.mtfm.deadman.extension.workflow.service.WorkflowDefinitionService;
 import com.mtfm.deadman.extension.workflow.support.WorkflowErrorCodes;
 import com.mtfm.deadman.extension.workflow.support.WorkflowStatuses;
@@ -39,6 +51,8 @@ import lombok.RequiredArgsConstructor;
 public class ProcessDefinitionService {
 
     private final FlowDefinitionMapper flowDefinitionMapper;
+    private final FlowInstanceMapper flowInstanceMapper;
+    private final FlowTokenMapper flowTokenMapper;
     private final FlowDefNodeMapper flowDefNodeMapper;
     private final FlowDefEdgeMapper flowDefEdgeMapper;
     private final WorkflowDslConverter dslConverter;
@@ -150,6 +164,69 @@ public class ProcessDefinitionService {
     }
 
     /**
+     * 基于已有版本复制为新草稿（用于编辑已发布/历史版本）。
+     *
+     * @param id 源定义 ID
+     * @return 新草稿详情
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public FlowDefinitionDetailResponse forkDraft(Long id) {
+        FlowDefinition source = requireDefinition(id);
+        ensureNoDraft(source.getDefKey());
+        FlowDefinition draft = FlowDefinition.builder()
+                .defKey(source.getDefKey())
+                .version(0)
+                .status(WorkflowStatuses.DEF_DRAFT)
+                .title(source.getTitle())
+                .category(source.getCategory())
+                .urgency(source.getUrgency())
+                .dslJson(source.getDslJson())
+                .formSchemaJson(source.getFormSchemaJson())
+                .build();
+        flowDefinitionMapper.insert(draft);
+        return toDetail(draft);
+    }
+
+    /**
+     * 保存表单编排 Schema（草稿可写；已发布版本只读禁止改 Schema）。
+     *
+     * @param id             定义 ID
+     * @param formSchemaJson Schema JSON
+     * @return 更新后详情
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public FlowDefinitionDetailResponse saveFormSchema(Long id, String formSchemaJson) {
+        FlowDefinition entity = requireDefinition(id);
+        if (!WorkflowStatuses.DEF_DRAFT.equals(entity.getStatus())) {
+            throw new BusinessException(
+                    WorkflowErrorCodes.WORKFLOW_DEFINITION_NOT_DRAFT,
+                    "result.WORKFLOW_DEFINITION_NOT_DRAFT",
+                    "仅草稿状态的流程定义可编辑表单");
+        }
+        entity.setFormSchemaJson(formSchemaJson);
+        flowDefinitionMapper.updateById(entity);
+        return toDetail(entity);
+    }
+
+    /**
+     * 按定义键列出全部版本（含草稿/发布/废弃），按版本与更新时间倒序。
+     *
+     * @param defKey 定义键
+     * @return 版本摘要列表
+     */
+    public List<FlowDefinitionSummaryResponse> listVersions(String defKey) {
+        if (!StringUtils.hasText(defKey)) {
+            return List.of();
+        }
+        List<FlowDefinition> rows = flowDefinitionMapper.selectList(new LambdaQueryWrapper<FlowDefinition>()
+                .eq(FlowDefinition::getDefKey, defKey.trim())
+                .orderByDesc(FlowDefinition::getVersion)
+                .orderByDesc(FlowDefinition::getUpdateTime)
+                .orderByDesc(FlowDefinition::getId));
+        return rows.stream().map(this::toSummary).toList();
+    }
+
+    /**
      * 按定义键分页查询发布审计。
      *
      * @param defKey 定义键
@@ -158,6 +235,101 @@ public class ProcessDefinitionService {
      */
     public PageResponse<FlowDefPublishLogResponse> pagePublishLogs(String defKey, PageParam query) {
         return publishAuditService.pageByDefKey(defKey, query);
+    }
+
+    /**
+     * 列表页顶部统计：定义状态计数 + 运行中实例汇总。
+     *
+     * @return 统计结果
+     */
+    public ProcessDefinitionStatsResponse stats() {
+        long draft = countDefinitions(WorkflowStatuses.DEF_DRAFT);
+        long published = countDefinitions(WorkflowStatuses.DEF_PUBLISHED);
+        long deprecated = countDefinitions(WorkflowStatuses.DEF_DEPRECATED);
+        Long runningInstances = flowInstanceMapper.selectCount(new LambdaQueryWrapper<FlowInstance>()
+                .eq(FlowInstance::getStatus, WorkflowStatuses.INSTANCE_RUNNING));
+        List<ProcessDefinitionStatsResponse.RunningByDefKey> runningByDefKey = listRunningByDefKey();
+        return new ProcessDefinitionStatsResponse(
+                draft + published + deprecated,
+                published,
+                draft,
+                deprecated,
+                runningInstances == null ? 0L : runningInstances,
+                runningByDefKey);
+    }
+
+    /**
+     * 下线预览：统计该已发布版本上的运行中实例。
+     *
+     * @param id 定义 ID
+     * @return 运行中实例数
+     */
+    public DeprecationPreviewResponse previewDeprecation(Long id) {
+        FlowDefinition entity = requirePublished(id);
+        return new DeprecationPreviewResponse(countRunning(entity.getId()));
+    }
+
+    /**
+     * 下线已发布版本。平滑过渡只阻断新发起，在途实例继续绑定原定义；
+     * 强制迁移把在途实例改绑到同键的另一已发布版本，节点不兼容则整单拒绝。
+     *
+     * @param id       定义 ID
+     * @param strategy SMOOTH 或 MIGRATE
+     * @return 下线结果
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public DeprecateDefinitionResponse deprecate(Long id, String strategy) {
+        FlowDefinition entity = requirePublished(id);
+        String normalized = strategy == null ? "" : strategy.trim();
+        long running = countRunning(entity.getId());
+        long migrated = 0L;
+        Long targetId = null;
+        if ("MIGRATE".equals(normalized)) {
+            FlowDefinition target = findMigrateTarget(entity);
+            if (target == null) {
+                throw new BusinessException(
+                        WorkflowErrorCodes.WORKFLOW_DEPRECATE_NO_TARGET,
+                        "result.WORKFLOW_DEPRECATE_NO_TARGET",
+                        "没有其他已发布版本可承接在途实例，请改用平滑过渡或先发布新版本");
+            }
+            migrated = migrateRunningInstances(entity, target);
+            targetId = target.getId();
+        } else if (!"SMOOTH".equals(normalized)) {
+            throw new BusinessException(
+                    WorkflowErrorCodes.WORKFLOW_DEPRECATE_STRATEGY_INVALID,
+                    "result.WORKFLOW_DEPRECATE_STRATEGY_INVALID",
+                    "下线策略无效");
+        }
+        entity.setStatus(WorkflowStatuses.DEF_DEPRECATED);
+        flowDefinitionMapper.updateById(entity);
+        return new DeprecateDefinitionResponse(
+                entity.getId(),
+                entity.getStatus(),
+                normalized,
+                running,
+                migrated,
+                targetId);
+    }
+
+    /**
+     * 删除流程定义。已绑定流程实例的版本保留，避免归档和运行记录失去定义。
+     *
+     * @param id 定义 ID
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void delete(Long id) {
+        requireDefinition(id);
+        Long used = flowInstanceMapper.selectCount(new LambdaQueryWrapper<FlowInstance>()
+                .eq(FlowInstance::getDefinitionId, id));
+        if (used != null && used > 0) {
+            throw new BusinessException(
+                    WorkflowErrorCodes.WORKFLOW_DEFINITION_IN_USE,
+                    "result.WORKFLOW_DEFINITION_IN_USE",
+                    "该流程定义已产生流程实例，不能删除");
+        }
+        flowDefNodeMapper.delete(new LambdaQueryWrapper<FlowDefNode>().eq(FlowDefNode::getDefinitionId, id));
+        flowDefEdgeMapper.delete(new LambdaQueryWrapper<FlowDefEdge>().eq(FlowDefEdge::getDefinitionId, id));
+        flowDefinitionMapper.deleteById(id);
     }
 
     /**
@@ -189,9 +361,26 @@ public class ProcessDefinitionService {
      * @return 分页结果
      */
     public PageResponse<FlowDefinitionSummaryResponse> page(PageParam query, String status, String keyword) {
+        return page(query, status, keyword, null);
+    }
+
+    /**
+     * 分页列表（可按状态、关键词、定义键筛选）。
+     *
+     * @param query   分页参数
+     * @param status  状态，支持逗号分隔
+     * @param keyword 标题 / 定义键 / 分类模糊匹配
+     * @param defKey  精确匹配定义键（版本列表场景）
+     * @return 分页结果
+     */
+    public PageResponse<FlowDefinitionSummaryResponse> page(
+            PageParam query, String status, String keyword, String defKey) {
         LambdaQueryWrapper<FlowDefinition> wrapper = new LambdaQueryWrapper<FlowDefinition>()
                 .orderByDesc(FlowDefinition::getUpdateTime)
                 .orderByDesc(FlowDefinition::getId);
+        if (StringUtils.hasText(defKey)) {
+            wrapper.eq(FlowDefinition::getDefKey, defKey.trim());
+        }
         if (StringUtils.hasText(status)) {
             List<String> statuses = java.util.Arrays.stream(status.split(","))
                     .map(String::trim)
@@ -275,6 +464,160 @@ public class ProcessDefinitionService {
                 .last("LIMIT 1"));
     }
 
+    /**
+     * 按状态统计定义数量。
+     *
+     * @param status 定义状态
+     * @return 数量
+     */
+    private long countDefinitions(String status) {
+        Long count = flowDefinitionMapper.selectCount(new LambdaQueryWrapper<FlowDefinition>()
+                .eq(FlowDefinition::getStatus, status));
+        return count == null ? 0L : count;
+    }
+
+    /**
+     * 按定义键汇总运行中实例数。
+     *
+     * @return 定义键 → 在途笔数
+     */
+    private List<ProcessDefinitionStatsResponse.RunningByDefKey> listRunningByDefKey() {
+        QueryWrapper<FlowInstance> wrapper = new QueryWrapper<>();
+        wrapper.select("def_key AS defKey", "COUNT(*) AS cnt")
+                .eq("status", WorkflowStatuses.INSTANCE_RUNNING)
+                .groupBy("def_key");
+        List<Map<String, Object>> rows = flowInstanceMapper.selectMaps(wrapper);
+        List<ProcessDefinitionStatsResponse.RunningByDefKey> result = new ArrayList<>();
+        if (rows == null || rows.isEmpty()) {
+            return result;
+        }
+        for (Map<String, Object> row : rows) {
+            Object key = row.get("defKey");
+            if (key == null) {
+                key = row.get("def_key");
+            }
+            if (key == null || !StringUtils.hasText(String.valueOf(key))) {
+                continue;
+            }
+            result.add(new ProcessDefinitionStatsResponse.RunningByDefKey(
+                    String.valueOf(key),
+                    toLong(row.get("cnt"))));
+        }
+        return result;
+    }
+
+    private static long toLong(Object value) {
+        if (value instanceof Number number) {
+            return number.longValue();
+        }
+        if (value == null) {
+            return 0L;
+        }
+        try {
+            return Long.parseLong(String.valueOf(value));
+        } catch (NumberFormatException ex) {
+            return 0L;
+        }
+    }
+
+    /**
+     * 统计仍绑定在该定义版本上的运行中实例。
+     *
+     * @param definitionId 定义 ID
+     * @return 运行中实例数
+     */
+    private long countRunning(Long definitionId) {
+        Long count = flowInstanceMapper.selectCount(new LambdaQueryWrapper<FlowInstance>()
+                .eq(FlowInstance::getDefinitionId, definitionId)
+                .eq(FlowInstance::getStatus, WorkflowStatuses.INSTANCE_RUNNING));
+        return count == null ? 0L : count;
+    }
+
+    /**
+     * 同定义键下、除自身以外的最新已发布版本。
+     *
+     * @param source 待下线定义
+     * @return 迁移目标，没有则为 null
+     */
+    private FlowDefinition findMigrateTarget(FlowDefinition source) {
+        return flowDefinitionMapper.selectOne(new LambdaQueryWrapper<FlowDefinition>()
+                .eq(FlowDefinition::getDefKey, source.getDefKey())
+                .eq(FlowDefinition::getStatus, WorkflowStatuses.DEF_PUBLISHED)
+                .ne(FlowDefinition::getId, source.getId())
+                .orderByDesc(FlowDefinition::getVersion)
+                .orderByDesc(FlowDefinition::getId)
+                .last("LIMIT 1"));
+    }
+
+    /**
+     * 把运行中实例改绑到目标版本。活跃令牌或当前节点不在目标拓扑中时拒绝迁移。
+     *
+     * @param source 待下线定义
+     * @param target 承接版本
+     * @return 改绑实例数
+     */
+    private long migrateRunningInstances(FlowDefinition source, FlowDefinition target) {
+        List<FlowInstance> running = flowInstanceMapper.selectList(new LambdaQueryWrapper<FlowInstance>()
+                .eq(FlowInstance::getDefinitionId, source.getId())
+                .eq(FlowInstance::getStatus, WorkflowStatuses.INSTANCE_RUNNING));
+        if (running.isEmpty()) {
+            return 0L;
+        }
+        Set<String> targetCodes = new HashSet<>();
+        for (FlowDefNode node : workflowDefinitionService.listNodes(target.getId())) {
+            if (StringUtils.hasText(node.getNodeCode())) {
+                targetCodes.add(node.getNodeCode());
+            }
+        }
+        List<Long> instanceIds = running.stream().map(FlowInstance::getId).toList();
+        Set<String> liveCodes = new HashSet<>();
+        for (FlowInstance instance : running) {
+            if (StringUtils.hasText(instance.getCurrentNodeCode())) {
+                liveCodes.add(instance.getCurrentNodeCode());
+            }
+        }
+        List<FlowToken> tokens = flowTokenMapper.selectList(new LambdaQueryWrapper<FlowToken>()
+                .in(FlowToken::getInstanceId, instanceIds)
+                .in(FlowToken::getStatus, WorkflowStatuses.TOKEN_ACTIVE, WorkflowStatuses.TOKEN_WAIT));
+        for (FlowToken token : tokens) {
+            if (StringUtils.hasText(token.getNodeCode())) {
+                liveCodes.add(token.getNodeCode());
+            }
+        }
+        for (String code : liveCodes) {
+            if (!targetCodes.contains(code)) {
+                throw new BusinessException(
+                        WorkflowErrorCodes.WORKFLOW_DEPRECATE_INCOMPATIBLE,
+                        "result.WORKFLOW_DEPRECATE_INCOMPATIBLE",
+                        "在途节点与目标版本不兼容，需人工处理后再迁移：" + code,
+                        code);
+            }
+        }
+        for (FlowInstance instance : running) {
+            instance.setDefinitionId(target.getId());
+            instance.setDefVersion(target.getVersion());
+            flowInstanceMapper.updateById(instance);
+        }
+        return running.size();
+    }
+
+    /**
+     * 读取已发布定义，其他状态不能下线。
+     *
+     * @param id 定义 ID
+     * @return 已发布定义
+     */
+    private FlowDefinition requirePublished(Long id) {
+        FlowDefinition entity = requireDefinition(id);
+        if (!WorkflowStatuses.DEF_PUBLISHED.equals(entity.getStatus())) {
+            throw new BusinessException(
+                    WorkflowErrorCodes.WORKFLOW_DEFINITION_NOT_PUBLISHED,
+                    "result.WORKFLOW_DEFINITION_NOT_PUBLISHED",
+                    "仅运行中的已发布版本可以下线");
+        }
+        return entity;
+    }
+
     private FlowDefinition requireDefinition(Long id) {
         FlowDefinition entity = flowDefinitionMapper.selectById(id);
         if (entity == null) {
@@ -305,6 +648,7 @@ public class ProcessDefinitionService {
                 entity.getCategory(),
                 entity.getUrgency(),
                 dsl,
+                entity.getFormSchemaJson(),
                 entity.getPublishedAt(),
                 entity.getCreateTime(),
                 entity.getUpdateTime());
@@ -328,7 +672,13 @@ public class ProcessDefinitionService {
         WorkflowDsl.WorkflowDslMeta meta = dsl.meta();
         return new WorkflowDsl(
                 new WorkflowDsl.WorkflowDslMeta(
-                        meta.title(), meta.category(), meta.urgency(), defKey, meta.dslVersion()),
+                        meta.title(),
+                        meta.category(),
+                        meta.urgency(),
+                        defKey,
+                        meta.dslVersion(),
+                        meta.startScopeType(),
+                        meta.startScopeRefs()),
                 dsl.nodes(),
                 dsl.edges());
     }

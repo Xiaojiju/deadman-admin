@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS flow_definition (
     category            VARCHAR(64)            COMMENT '分类',
     urgency             VARCHAR(32)            COMMENT '紧急度',
     dsl_json            LONGTEXT               COMMENT '画布 DSL 快照（不参与引擎流转）',
+    form_schema_json    LONGTEXT               COMMENT '表单编排 Schema JSON（字段 label/key/控件/系统控件）',
     published_at        TIMESTAMP     NULL DEFAULT NULL COMMENT '发布时间',
     is_deleted          SMALLINT      NOT NULL DEFAULT 0 COMMENT '逻辑删除：0-未删除，1-已删除',
     create_time         TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',

@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.mtfm.deadman.common.page.PageParam;
 import com.mtfm.deadman.common.page.PageResponse;
 import com.mtfm.deadman.common.result.Result;
+import com.mtfm.deadman.component.process.service.ProcessStartScopeGuard;
 import com.mtfm.deadman.extension.workflow.models.request.StartInstanceRequest;
 import com.mtfm.deadman.extension.workflow.service.WorkflowRuntimeService;
 import com.mtfm.deadman.extension.workflow.models.response.FlowInstanceDetailResponse;
@@ -31,6 +32,7 @@ import lombok.RequiredArgsConstructor;
 public class ProcessInstanceController {
 
     private final WorkflowRuntimeService workflowRuntimeService;
+    private final ProcessStartScopeGuard processStartScopeGuard;
 
     /**
      * 发起流程实例。
@@ -43,6 +45,7 @@ public class ProcessInstanceController {
     @PreAuthorize("hasAuthority(T(com.mtfm.deadman.component.process.permission.ProcessPermissions).INSTANCE_START)")
     public Result<FlowInstanceDetailResponse> start(
             @Valid @RequestBody StartInstanceRequest request, @AuthenticationPrincipal LoginUser loginUser) {
+        processStartScopeGuard.assertAllowed(request.defKey(), loginUser.getUserId());
         return Result.ok(workflowRuntimeService.start(request, loginUser.getUserId()));
     }
 

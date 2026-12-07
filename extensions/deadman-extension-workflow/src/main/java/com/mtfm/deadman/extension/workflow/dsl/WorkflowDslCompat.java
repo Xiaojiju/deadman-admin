@@ -56,7 +56,13 @@ public class WorkflowDslCompat {
         Integer version = meta.dslVersion() == null ? CURRENT_VERSION : meta.dslVersion();
         return new WorkflowDsl(
                 new WorkflowDsl.WorkflowDslMeta(
-                        meta.title(), meta.category(), meta.urgency(), meta.defKey(), version),
+                        meta.title(),
+                        meta.category(),
+                        meta.urgency(),
+                        meta.defKey(),
+                        version,
+                        meta.startScopeType(),
+                        meta.startScopeRefs()),
                 dsl.nodes(),
                 dsl.edges());
     }

@@ -9,6 +9,7 @@ CREATE TABLE IF NOT EXISTS flow_definition (
     category            VARCHAR(64),
     urgency             VARCHAR(32),
     dsl_json            CLOB,
+    form_schema_json    CLOB,
     published_at        TIMESTAMP,
     is_deleted          SMALLINT      NOT NULL DEFAULT 0,
     create_time         TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,

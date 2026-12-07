@@ -89,6 +89,23 @@ public class DictDataInitializer implements ApplicationRunner {
                 List.of(
                         item("NORMAL", "普通", "normal", 1),
                         item("URGENT", "紧急", "urgent", 2)));
+        ensurePreset(
+                "process_flow_category",
+                "流程所属类别",
+                "流程模型编排「流程所属类别」可选项；可在数据字典中增删改",
+                1,
+                70,
+                List.of(
+                        item("IT_PERM", "IT权限", "IT权限", 1),
+                        item("IT_OPS", "IT运维权限", "IT运维权限", 2),
+                        item("FINANCE", "财务审批", "财务审批", 3),
+                        item("EXPENSE", "财务报销", "财务报销", 4),
+                        item("PROCURE", "采购供应链", "采购供应链", 5),
+                        item("HR", "人力行政", "人力行政", 6),
+                        item("RELEASE", "版本发版", "版本发版", 7),
+                        item("SECURITY", "安全审计", "安全审计", 8),
+                        item("COMPLIANCE", "合规风控", "合规风控", 9),
+                        item("COLLAB", "协同工作", "协同工作", 10)));
         log.info("系统预设字典初始化完成");
     }
 

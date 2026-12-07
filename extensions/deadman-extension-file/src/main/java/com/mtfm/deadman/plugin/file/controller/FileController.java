@@ -20,7 +20,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.mtfm.deadman.common.page.PageResponse;
 import com.mtfm.deadman.common.result.Result;
+import com.mtfm.deadman.plugin.file.models.params.FilePageQuery;
 import com.mtfm.deadman.plugin.file.models.request.ResolveFileUrlsRequest;
 import com.mtfm.deadman.plugin.file.service.FileService;
 import com.mtfm.deadman.plugin.file.models.response.FileAccessUrlResponse;
@@ -40,6 +42,18 @@ import lombok.RequiredArgsConstructor;
 public class FileController {
 
     private final FileService fileService;
+
+    /**
+     * 分页查询文件元数据（管理端文件库列表）。
+     *
+     * @param query 分页与筛选（keyword / bizType / contentType）
+     * @return 分页结果
+     */
+    @GetMapping
+    @PreAuthorize("hasAuthority(T(com.mtfm.deadman.plugin.file.permission.FilePermissions).READ)")
+    public Result<PageResponse<FileMetadataResponse>> page(@Valid FilePageQuery query) {
+        return Result.ok(fileService.page(query));
+    }
 
     /**
      * 上传文件。

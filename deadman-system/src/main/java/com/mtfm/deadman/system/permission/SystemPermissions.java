@@ -71,4 +71,13 @@ public final class SystemPermissions {
         private Dict() {
         }
     }
+
+    /** 管理端变更审计 */
+    public static final class Audit {
+        /** 查看统一审计列表 */
+        public static final String LIST_READ = "audit:list:read";
+
+        private Audit() {
+        }
+    }
 }

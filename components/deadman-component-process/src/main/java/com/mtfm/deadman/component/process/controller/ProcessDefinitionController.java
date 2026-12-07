@@ -1,7 +1,10 @@
 package com.mtfm.deadman.component.process.controller;
 
+import java.util.List;
+
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -14,6 +17,11 @@ import org.springframework.web.bind.annotation.RestController;
 import com.mtfm.deadman.common.page.PageParam;
 import com.mtfm.deadman.common.page.PageResponse;
 import com.mtfm.deadman.common.result.Result;
+import com.mtfm.deadman.component.process.models.request.DeprecateDefinitionRequest;
+import com.mtfm.deadman.component.process.models.request.SaveFormSchemaRequest;
+import com.mtfm.deadman.component.process.models.response.DeprecateDefinitionResponse;
+import com.mtfm.deadman.component.process.models.response.DeprecationPreviewResponse;
+import com.mtfm.deadman.component.process.models.response.ProcessDefinitionStatsResponse;
 import com.mtfm.deadman.component.process.service.ProcessDefinitionService;
 import com.mtfm.deadman.component.process.models.response.FlowDefPublishLogResponse;
 import com.mtfm.deadman.extension.workflow.dsl.WorkflowDsl;
@@ -77,6 +85,7 @@ public class ProcessDefinitionController {
      * @param query   分页参数
      * @param status  状态筛选（可逗号分隔：DRAFT / PUBLISHED / DEPRECATED）
      * @param keyword 标题、定义键或分类关键词
+     * @param defKey  精确匹配定义键
      * @return 分页结果
      */
     @GetMapping
@@ -84,8 +93,32 @@ public class ProcessDefinitionController {
     public Result<PageResponse<FlowDefinitionSummaryResponse>> page(
             @Valid PageParam query,
             @RequestParam(required = false) String status,
-            @RequestParam(required = false) String keyword) {
-        return Result.ok(processDefinitionService.page(query, status, keyword));
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String defKey) {
+        return Result.ok(processDefinitionService.page(query, status, keyword, defKey));
+    }
+
+    /**
+     * 列表页顶部统计（定义状态计数 + 在途实例汇总）。
+     *
+     * @return 统计结果
+     */
+    @GetMapping("/stats")
+    @PreAuthorize("hasAuthority(T(com.mtfm.deadman.component.process.permission.ProcessPermissions).DEFINITION_READ)")
+    public Result<ProcessDefinitionStatsResponse> stats() {
+        return Result.ok(processDefinitionService.stats());
+    }
+
+    /**
+     * 按定义键列出全部版本（含更新时间，供切换/发布选择）。
+     *
+     * @param defKey 定义键
+     * @return 版本列表
+     */
+    @GetMapping("/versions")
+    @PreAuthorize("hasAuthority(T(com.mtfm.deadman.component.process.permission.ProcessPermissions).DEFINITION_READ)")
+    public Result<List<FlowDefinitionSummaryResponse>> versions(@RequestParam String defKey) {
+        return Result.ok(processDefinitionService.listVersions(defKey));
     }
 
     /**
@@ -100,6 +133,71 @@ public class ProcessDefinitionController {
     public Result<FlowDefinitionDetailResponse> publish(
             @PathVariable Long id, @AuthenticationPrincipal LoginUser loginUser) {
         return Result.ok(processDefinitionService.publish(id, loginUser.getUserId()));
+    }
+
+    /**
+     * 下线预览：该版本当前运行中的实例数。
+     *
+     * @param id 定义 ID
+     * @return 运行中实例数
+     */
+    @GetMapping("/{id}/deprecation")
+    @PreAuthorize("hasAuthority(T(com.mtfm.deadman.component.process.permission.ProcessPermissions).DEFINITION_READ)")
+    public Result<DeprecationPreviewResponse> deprecationPreview(@PathVariable Long id) {
+        return Result.ok(processDefinitionService.previewDeprecation(id));
+    }
+
+    /**
+     * 下线已发布流程定义。
+     *
+     * @param id      定义 ID
+     * @param request 在途处理策略
+     * @return 下线结果
+     */
+    @PostMapping("/{id}/deprecate")
+    @PreAuthorize("hasAuthority(T(com.mtfm.deadman.component.process.permission.ProcessPermissions).DEFINITION_PUBLISH)")
+    public Result<DeprecateDefinitionResponse> deprecate(
+            @PathVariable Long id, @Valid @RequestBody DeprecateDefinitionRequest request) {
+        return Result.ok(processDefinitionService.deprecate(id, request.strategy()));
+    }
+
+    /**
+     * 基于已有版本复制为新草稿。
+     *
+     * @param id 源定义 ID
+     * @return 新草稿
+     */
+    @PostMapping("/{id}/fork-draft")
+    @PreAuthorize("hasAuthority(T(com.mtfm.deadman.component.process.permission.ProcessPermissions).DEFINITION_WRITE)")
+    public Result<FlowDefinitionDetailResponse> forkDraft(@PathVariable Long id) {
+        return Result.ok(processDefinitionService.forkDraft(id));
+    }
+
+    /**
+     * 保存表单编排 Schema 并关联到流程定义。
+     *
+     * @param id      定义 ID
+     * @param request Schema 请求
+     * @return 更新后详情
+     */
+    @PutMapping("/{id}/form-schema")
+    @PreAuthorize("hasAuthority(T(com.mtfm.deadman.component.process.permission.ProcessPermissions).DEFINITION_WRITE)")
+    public Result<FlowDefinitionDetailResponse> saveFormSchema(
+            @PathVariable Long id, @Valid @RequestBody SaveFormSchemaRequest request) {
+        return Result.ok(processDefinitionService.saveFormSchema(id, request.formSchemaJson()));
+    }
+
+    /**
+     * 删除流程定义。已产生流程实例的版本拒绝删除。
+     *
+     * @param id 定义 ID
+     * @return 空结果
+     */
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasAuthority(T(com.mtfm.deadman.component.process.permission.ProcessPermissions).DEFINITION_WRITE)")
+    public Result<Void> delete(@PathVariable Long id) {
+        processDefinitionService.delete(id);
+        return Result.ok();
     }
 
     /**
