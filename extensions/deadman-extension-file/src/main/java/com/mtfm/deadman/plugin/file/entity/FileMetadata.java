@@ -58,6 +58,24 @@ public class FileMetadata {
     /** 上传人用户 ID */
     private Long uploaderUserId;
 
+    /** 访问密级 L1–L4 */
+    private String accessLevel;
+
+    /** 动态水印：0-关，1-开 */
+    private Integer watermarkEnabled;
+
+    /** 禁止另存与复制：0-关，1-开 */
+    private Integer lockCopy;
+
+    /** SIEM 审计推送：0-关，1-开 */
+    private Integer siemAudit;
+
+    /** L3 允许部门 ID 列表（逗号分隔） */
+    private String allowedDepartmentIds;
+
+    /** L4 允许角色 ID 列表（逗号分隔） */
+    private String allowedRoleIds;
+
     /** 逻辑删除：0-未删除，1-已删除 */
     @TableLogic
     private Integer isDeleted;

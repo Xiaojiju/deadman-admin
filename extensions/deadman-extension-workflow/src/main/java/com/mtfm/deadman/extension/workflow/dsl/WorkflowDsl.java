@@ -59,7 +59,7 @@ public record WorkflowDsl(
      * DSL 节点。
      *
      * @param code         节点编码
-     * @param type         节点类型 START/APPROVE/GATEWAY/INCLUSIVE/PARALLEL/JOIN/SERVICE/END
+     * @param type         节点类型 START/APPROVE/GATEWAY/INCLUSIVE/PARALLEL/JOIN/SERVICE/CC/END
      * @param name         节点名称
      * @param assigneeType 审批人类型（APPROVE 必填）
      * @param assigneeRef  审批人引用（APPROVE 必填；USER 多 ID 可用逗号分隔）

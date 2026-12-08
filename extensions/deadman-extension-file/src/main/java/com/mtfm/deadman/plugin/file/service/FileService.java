@@ -4,6 +4,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -22,16 +24,21 @@ import com.mtfm.deadman.common.page.PageResponse;
 import com.mtfm.deadman.common.result.ResultCode;
 import com.mtfm.deadman.plugin.file.biztype.FileBizTypeRegistry;
 import com.mtfm.deadman.plugin.file.config.FilePluginProperties;
+import com.mtfm.deadman.plugin.file.entity.FileDirectory;
 import com.mtfm.deadman.plugin.file.entity.FileMetadata;
 import com.mtfm.deadman.plugin.file.manager.FileStorageProviderManager;
+import com.mtfm.deadman.plugin.file.mapper.FileDirectoryMapper;
 import com.mtfm.deadman.plugin.file.mapper.FileMetadataMapper;
 import com.mtfm.deadman.plugin.file.models.params.FilePageQuery;
+import com.mtfm.deadman.plugin.file.models.request.UpdateFilePolicyRequest;
 import com.mtfm.deadman.plugin.file.spi.FileStorageProvider;
 import com.mtfm.deadman.plugin.file.spi.FileStorageUploadContext;
 import com.mtfm.deadman.plugin.file.spi.StoredFileRef;
 import com.mtfm.deadman.plugin.file.models.response.FileAccessUrlResponse;
+import com.mtfm.deadman.plugin.file.models.response.FileBizTypeStatResponse;
 import com.mtfm.deadman.plugin.file.models.response.FileDownloadResource;
 import com.mtfm.deadman.plugin.file.models.response.FileMetadataResponse;
+import com.mtfm.deadman.plugin.file.models.response.FilePublicLinkResponse;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -46,7 +53,11 @@ import com.mtfm.deadman.plugin.file.support.FileMessages;
 @RequiredArgsConstructor
 public class FileService {
 
+    private static final String DEFAULT_ACCESS_LEVEL = "L2";
+    private static final String POLICY_CUSTOM = "CUSTOM";
+
     private final FileMetadataMapper fileMetadataMapper;
+    private final FileDirectoryMapper fileDirectoryMapper;
     private final FileStorageProviderManager providerManager;
     private final FilePluginProperties filePluginProperties;
     private final FileBizTypeRegistry fileBizTypeRegistry;
@@ -54,14 +65,22 @@ public class FileService {
     /**
      * 上传文件。
      *
-     * @param file           上传文件
-     * @param bizType        业务分类
-     * @param providerId     存储 Provider，为空时使用默认
-     * @param uploaderUserId 上传人用户 ID
+     * @param file              上传文件
+     * @param bizType           业务分类
+     * @param providerId        存储 Provider，为空时使用默认
+     * @param uploaderUserId    上传人用户 ID
+     * @param accessLevel       可选覆盖密级 L1–L4
+     * @param watermarkEnabled  可选覆盖水印开关
      * @return 文件元数据
      */
     @Transactional(rollbackFor = Exception.class)
-    public FileMetadataResponse upload(MultipartFile file, String bizType, String providerId, Long uploaderUserId) {
+    public FileMetadataResponse upload(
+            MultipartFile file,
+            String bizType,
+            String providerId,
+            Long uploaderUserId,
+            String accessLevel,
+            Boolean watermarkEnabled) {
         if (file == null || file.isEmpty()) {
             throw new BusinessException(ResultCode.BAD_REQUEST, "上传文件不能为空");
         }
@@ -73,8 +92,16 @@ public class FileService {
         String originalFilename = StringUtils.cleanPath(
                 file.getOriginalFilename() == null ? "unknown" : file.getOriginalFilename());
         try (InputStream inputStream = file.getInputStream()) {
-            return storeAndPersist(inputStream, originalFilename, file.getContentType(), file.getSize(), bizType,
-                providerId, uploaderUserId);
+            return storeAndPersist(
+                    inputStream,
+                    originalFilename,
+                    file.getContentType(),
+                    file.getSize(),
+                    bizType,
+                    providerId,
+                    uploaderUserId,
+                    accessLevel,
+                    watermarkEnabled);
         } catch (IOException ex) {
             throw new BusinessException(FileErrorCodes.FILE_STORAGE_ERROR, "读取上传文件失败");
         }
@@ -116,7 +143,9 @@ public class FileService {
             content.length,
             bizType,
             providerId,
-            uploaderUserId);
+            uploaderUserId,
+            null,
+            null);
     }
 
     private FileMetadataResponse storeAndPersist(
@@ -126,7 +155,9 @@ public class FileService {
             long size,
             String bizType,
             String providerId,
-            Long uploaderUserId) {
+            Long uploaderUserId,
+            String accessLevelOverride,
+            Boolean watermarkOverride) {
         FileStorageProvider provider = providerManager.require(providerId);
         StoredFileRef storedRef = provider.store(FileStorageUploadContext.builder()
                 .originalFilename(originalFilename)
@@ -136,6 +167,7 @@ public class FileService {
                 .bizType(bizType)
                 .uploaderUserId(uploaderUserId)
                 .build());
+        ResolvedPolicy policy = resolveUploadPolicy(bizType, accessLevelOverride, watermarkOverride);
         FileMetadata metadata = FileMetadata.builder()
                 .fileCode(generateFileCode())
                 .originalFilename(originalFilename)
@@ -147,9 +179,58 @@ public class FileService {
                 .accessUrl(storedRef.accessUrl())
                 .bizType(bizType)
                 .uploaderUserId(uploaderUserId)
+                .accessLevel(policy.accessLevel())
+                .watermarkEnabled(policy.watermarkEnabled() ? 1 : 0)
+                .lockCopy(policy.lockCopy() ? 1 : 0)
+                .siemAudit(policy.siemAudit() ? 1 : 0)
                 .build();
         fileMetadataMapper.insert(metadata);
         return toVo(metadata);
+    }
+
+    /**
+     * 更新文件访问权限与安全策略。
+     *
+     * @param fileId  文件主键
+     * @param request 策略入参
+     * @return 更新后的文件元数据
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public FileMetadataResponse updatePolicy(Long fileId, UpdateFilePolicyRequest request) {
+        FileMetadata metadata = requireMetadata(fileId);
+        String level = normalizeAccessLevel(request.accessLevel());
+        // 文件密级不得低于所属目录有效密级
+        assertLevelNotBelowDirectory(level, metadata.getBizType());
+        List<Long> departmentIds = normalizeIdList(request.allowedDepartmentIds());
+        List<Long> roleIds = normalizeIdList(request.allowedRoleIds());
+        if ("L3".equals(level) && departmentIds.isEmpty()) {
+            throw new BusinessException(ResultCode.BAD_REQUEST, "L3 部门限定须至少选择一个部门");
+        }
+        if ("L4".equals(level) && roleIds.isEmpty()) {
+            throw new BusinessException(ResultCode.BAD_REQUEST, "L4 敏感角色专属须至少选择一个角色");
+        }
+        // 非对应密级时清空无关范围，避免脏数据
+        if (!"L3".equals(level)) {
+            departmentIds = List.of();
+        }
+        if (!"L4".equals(level)) {
+            roleIds = List.of();
+        }
+        metadata.setAccessLevel(level);
+        metadata.setWatermarkEnabled(Boolean.TRUE.equals(request.watermarkEnabled()) ? 1 : 0);
+        // 禁复制 / SIEM 策略已下线，固定关闭
+        metadata.setLockCopy(0);
+        metadata.setSiemAudit(0);
+        metadata.setAllowedDepartmentIds(joinIds(departmentIds));
+        metadata.setAllowedRoleIds(joinIds(roleIds));
+        fileMetadataMapper.updateById(metadata);
+        log.info(
+                "已更新文件策略：fileId={}, level={}, departments={}, roles={}",
+                fileId,
+                level,
+                departmentIds.size(),
+                roleIds.size());
+        return toVo(requireMetadata(fileId));
     }
 
     /**
@@ -171,6 +252,52 @@ public class FileService {
     public FileAccessUrlResponse resolveAccessUrl(Long fileId) {
         FileMetadata metadata = requireMetadata(fileId);
         return new FileAccessUrlResponse(metadata.getId(), resolveFreshAccessUrl(metadata), metadata.getProviderId());
+    }
+
+    /**
+     * 生成 L1 公开阅读文件的免密分享链接（非 L1 拒绝）。
+     *
+     * @param fileId 文件主键
+     * @return 公开链接
+     */
+    public FilePublicLinkResponse createPublicLink(Long fileId) {
+        FileMetadata metadata = requireMetadata(fileId);
+        requirePublicLevel(metadata);
+        return new FilePublicLinkResponse(
+                metadata.getId(),
+                metadata.getFileCode(),
+                buildPublicShareUrl(metadata.getFileCode()));
+    }
+
+    /**
+     * 按文件编码打开 L1 公开文件流（匿名下载；非 L1 或编码无效均按不存在处理）。
+     *
+     * @param fileCode 对外文件编码
+     * @return 下载资源
+     */
+    public FileDownloadResource openPublicDownloadByCode(String fileCode) {
+        if (!StringUtils.hasText(fileCode)) {
+            throw FileMessages.of(FileErrorCodes.FILE_NOT_FOUND);
+        }
+        FileMetadata metadata = fileMetadataMapper.selectOne(new LambdaQueryWrapper<FileMetadata>()
+                .eq(FileMetadata::getFileCode, fileCode.trim()));
+        if (metadata == null) {
+            throw FileMessages.of(FileErrorCodes.FILE_NOT_FOUND);
+        }
+        requirePublicLevel(metadata);
+        FileStorageProvider provider = providerManager.require(metadata.getProviderId());
+        StoredFileRef ref = toStoredRef(metadata);
+        try {
+            InputStream inputStream = provider.open(ref);
+            return FileDownloadResource.builder()
+                    .originalFilename(metadata.getOriginalFilename())
+                    .contentType(metadata.getContentType())
+                    .sizeBytes(metadata.getSizeBytes())
+                    .inputStream(inputStream)
+                    .build();
+        } catch (RuntimeException ex) {
+            throw new BusinessException(FileErrorCodes.FILE_STORAGE_ERROR, "打开公开文件失败");
+        }
     }
 
     /**
@@ -408,6 +535,28 @@ public class FileService {
     }
 
     /**
+     * 目录树统计：合并已注册分类与库内实际出现的分类，并附带文件数量。
+     *
+     * @return 业务分类统计列表（按 bizType 排序）
+     */
+    public List<FileBizTypeStatResponse> listBizTypeStats() {
+        Map<String, Long> counted = fileMetadataMapper.countGroupByBizType().stream()
+                .filter(item -> StringUtils.hasText(item.bizType()))
+                .collect(Collectors.toMap(
+                        item -> item.bizType().trim(),
+                        FileBizTypeStatResponse::count,
+                        Long::sum,
+                        LinkedHashMap::new));
+        LinkedHashSet<String> ordered = new LinkedHashSet<>();
+        ordered.addAll(fileBizTypeRegistry.listRegistered());
+        ordered.addAll(counted.keySet());
+        return ordered.stream()
+                .filter(StringUtils::hasText)
+                .map(bizType -> new FileBizTypeStatResponse(bizType, counted.getOrDefault(bizType, 0L)))
+                .toList();
+    }
+
+    /**
      * 列出已注册的存储 Provider。
      *
      * @return Provider 标识列表
@@ -423,6 +572,22 @@ public class FileService {
             throw FileMessages.of(FileErrorCodes.FILE_NOT_FOUND);
         }
         return metadata;
+    }
+
+    /** 仅 L1 允许公开链接。 */
+    private static void requirePublicLevel(FileMetadata metadata) {
+        String level = metadata.getAccessLevel() == null ? "" : metadata.getAccessLevel().trim().toUpperCase();
+        if (!"L1".equals(level)) {
+            throw FileMessages.of(FileErrorCodes.FILE_NOT_PUBLIC);
+        }
+    }
+
+    /**
+     * 组装匿名公开下载地址：优先 public-base-url，否则返回相对路径。
+     */
+    private String buildPublicShareUrl(String fileCode) {
+        String path = "/api/public/files/" + fileCode;
+        return absolutizeAccessUrl(path);
     }
 
     /**
@@ -492,10 +657,155 @@ public class FileService {
                 resolveFreshAccessUrl(metadata),
                 metadata.getBizType(),
                 metadata.getUploaderUserId(),
+                StringUtils.hasText(metadata.getAccessLevel()) ? metadata.getAccessLevel() : DEFAULT_ACCESS_LEVEL,
+                Objects.equals(metadata.getWatermarkEnabled(), 1),
+                Objects.equals(metadata.getLockCopy(), 1),
+                !Objects.equals(metadata.getSiemAudit(), 0),
+                parseIds(metadata.getAllowedDepartmentIds()),
+                parseIds(metadata.getAllowedRoleIds()),
                 metadata.getCreateTime());
+    }
+
+    private static List<Long> normalizeIdList(List<Long> raw) {
+        if (raw == null || raw.isEmpty()) {
+            return List.of();
+        }
+        return raw.stream().filter(Objects::nonNull).distinct().toList();
+    }
+
+    private static String joinIds(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return null;
+        }
+        return ids.stream().map(String::valueOf).collect(Collectors.joining(","));
+    }
+
+    private static List<Long> parseIds(String raw) {
+        if (!StringUtils.hasText(raw)) {
+            return List.of();
+        }
+        List<Long> result = new ArrayList<>();
+        for (String part : raw.split(",")) {
+            String trimmed = part.trim();
+            if (!StringUtils.hasText(trimmed)) {
+                continue;
+            }
+            try {
+                result.add(Long.parseLong(trimmed));
+            } catch (NumberFormatException ignored) {
+                // 跳过脏片段
+            }
+        }
+        return result;
+    }
+
+    /**
+     * 解析上传默认策略：优先入参覆盖，其次目录有效密级与水印继承，最后 L2 默认。
+     */
+    private ResolvedPolicy resolveUploadPolicy(
+            String bizType, String accessLevelOverride, Boolean watermarkOverride) {
+        DirectoryPolicyHint hint = lookupDirectoryPolicy(bizType);
+        String floor = StringUtils.hasText(hint.accessLevel()) ? hint.accessLevel() : DEFAULT_ACCESS_LEVEL;
+        String level = normalizeAccessLevel(accessLevelOverride);
+        if (!StringUtils.hasText(level)) {
+            level = floor;
+        }
+        // 上传密级不得低于目录有效密级
+        if (levelRank(level) < levelRank(floor)) {
+            throw FileMessages.of(FileErrorCodes.FILE_LEVEL_BELOW_DIRECTORY);
+        }
+        boolean watermarkEnabled = watermarkOverride != null
+                ? Boolean.TRUE.equals(watermarkOverride)
+                : hint.watermarkEnabled();
+        // 禁复制 / SIEM 策略已下线
+        return new ResolvedPolicy(level, watermarkEnabled, false, false);
+    }
+
+    /**
+     * 校验文件密级不低于所属目录有效密级（L1 &lt; L2 &lt; L3 &lt; L4）。
+     *
+     * @param fileLevel 拟设置的文件密级
+     * @param bizType   文件所属目录编码
+     */
+    private void assertLevelNotBelowDirectory(String fileLevel, String bizType) {
+        DirectoryPolicyHint hint = lookupDirectoryPolicy(bizType);
+        String floor = StringUtils.hasText(hint.accessLevel()) ? hint.accessLevel() : DEFAULT_ACCESS_LEVEL;
+        if (levelRank(fileLevel) < levelRank(floor)) {
+            throw FileMessages.of(FileErrorCodes.FILE_LEVEL_BELOW_DIRECTORY);
+        }
+    }
+
+    /** 密级序：数值越大越严格。 */
+    private static int levelRank(String level) {
+        if (!StringUtils.hasText(level)) {
+            return 2;
+        }
+        return switch (level.trim().toUpperCase()) {
+            case "L1" -> 1;
+            case "L2" -> 2;
+            case "L3" -> 3;
+            case "L4" -> 4;
+            default -> 2;
+        };
+    }
+
+    private DirectoryPolicyHint lookupDirectoryPolicy(String bizType) {
+        if (!StringUtils.hasText(bizType)) {
+            return new DirectoryPolicyHint(DEFAULT_ACCESS_LEVEL, false);
+        }
+        FileDirectory directory = fileDirectoryMapper.selectOne(new LambdaQueryWrapper<FileDirectory>()
+                .eq(FileDirectory::getDirCode, bizType.trim())
+                .last("LIMIT 1"));
+        if (directory == null) {
+            return new DirectoryPolicyHint(DEFAULT_ACCESS_LEVEL, false);
+        }
+        Map<Long, FileDirectory> byId = fileDirectoryMapper.selectList(new LambdaQueryWrapper<>()).stream()
+                .collect(Collectors.toMap(FileDirectory::getId, d -> d, (a, b) -> a, LinkedHashMap::new));
+        String effective = resolveDirectoryEffectiveLevel(directory, byId);
+        boolean watermark = !Objects.equals(directory.getInheritWatermark(), 0);
+        return new DirectoryPolicyHint(effective, watermark);
+    }
+
+    private String resolveDirectoryEffectiveLevel(FileDirectory directory, Map<Long, FileDirectory> byId) {
+        FileDirectory current = directory;
+        int guard = 0;
+        while (current != null && guard++ < 32) {
+            if (POLICY_CUSTOM.equalsIgnoreCase(current.getPolicyMode())
+                    && StringUtils.hasText(current.getAccessLevel())) {
+                String normalized = current.getAccessLevel().trim().toUpperCase();
+                return "L5".equals(normalized) ? "L4" : normalized;
+            }
+            if (current.getParentId() == null) {
+                break;
+            }
+            current = byId.get(current.getParentId());
+        }
+        return DEFAULT_ACCESS_LEVEL;
+    }
+
+    private static String normalizeAccessLevel(String accessLevel) {
+        if (!StringUtils.hasText(accessLevel)) {
+            return null;
+        }
+        String normalized = accessLevel.trim().toUpperCase();
+        // 历史 L5 数据按 L4 兼容
+        if ("L5".equals(normalized)) {
+            return "L4";
+        }
+        if (!normalized.matches("L[1-4]")) {
+            throw new BusinessException(ResultCode.BAD_REQUEST, "访问密级仅支持 L1–L4");
+        }
+        return normalized;
     }
 
     private static String generateFileCode() {
         return "F" + UUID.randomUUID().toString().replace("-", "");
     }
+
+    /** 上传时解析出的策略快照。 */
+    private record ResolvedPolicy(
+            String accessLevel, boolean watermarkEnabled, boolean lockCopy, boolean siemAudit) {}
+
+    /** 目录侧默认提示。 */
+    private record DirectoryPolicyHint(String accessLevel, boolean watermarkEnabled) {}
 }

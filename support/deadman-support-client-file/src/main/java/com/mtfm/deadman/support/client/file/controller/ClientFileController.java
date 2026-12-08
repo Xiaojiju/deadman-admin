@@ -69,7 +69,8 @@ public class ClientFileController {
             @RequestParam("bizType") String bizType,
             @RequestParam(value = "providerId", required = false) String providerId,
             @AuthenticationPrincipal ClientLoginUser loginUser) {
-        return Result.ok(forClient(fileService.upload(file, bizType, providerId, loginUser.getUserId())));
+        return Result.ok(forClient(
+                fileService.upload(file, bizType, providerId, loginUser.getUserId(), null, null)));
     }
 
     /**
@@ -187,9 +188,23 @@ public class ClientFileController {
         if (!sensitiveFilePolicy.isSensitive(meta.bizType())) {
             return meta;
         }
-        return new FileMetadataResponse(meta.id(), meta.fileCode(), meta.originalFilename(), meta.contentType(),
-                meta.sizeBytes(), meta.providerId(), sensitiveFilePolicy.clientContentUrl(meta.id()), meta.bizType(),
-                meta.uploaderUserId(), meta.createTime());
+        return new FileMetadataResponse(
+                meta.id(),
+                meta.fileCode(),
+                meta.originalFilename(),
+                meta.contentType(),
+                meta.sizeBytes(),
+                meta.providerId(),
+                sensitiveFilePolicy.clientContentUrl(meta.id()),
+                meta.bizType(),
+                meta.uploaderUserId(),
+                meta.accessLevel(),
+                meta.watermarkEnabled(),
+                meta.lockCopy(),
+                meta.siemAudit(),
+                meta.allowedDepartmentIds(),
+                meta.allowedRoleIds(),
+                meta.createTime());
     }
 
     private static FileAccessUrlResponse toUrl(FileMetadataResponse meta) {

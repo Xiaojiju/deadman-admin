@@ -22,6 +22,12 @@ public final class FileMessages {
             case FileErrorCodes.FILE_STORAGE_ERROR -> ex(code, "result.FILE_STORAGE_ERROR", "文件存储失败");
             case FileErrorCodes.FILE_PROVIDER_NOT_FOUND -> ex(code, "result.FILE_PROVIDER_NOT_FOUND", "文件存储 Provider 不存在");
             case FileErrorCodes.FILE_BIZ_TYPE_UNREGISTERED -> ex(code, "result.FILE_BIZ_TYPE_UNREGISTERED", "文件业务分类未注册");
+            case FileErrorCodes.FILE_DIRECTORY_NOT_FOUND -> ex(code, "result.FILE_DIRECTORY_NOT_FOUND", "文件目录不存在");
+            case FileErrorCodes.FILE_DIRECTORY_NAME_EXISTS -> ex(code, "result.FILE_DIRECTORY_NAME_EXISTS", "同级目录名称已存在");
+            case FileErrorCodes.FILE_DIRECTORY_SYSTEM_PROTECTED ->
+                    ex(code, "result.FILE_DIRECTORY_SYSTEM_PROTECTED", "系统默认目录不允许删除");
+            case FileErrorCodes.FILE_LEVEL_BELOW_DIRECTORY ->
+                    ex(code, "result.FILE_LEVEL_BELOW_DIRECTORY", "文件密级不得低于所属目录有效密级");
             default -> new BusinessException(code, "未知错误");
         };
     }

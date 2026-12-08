@@ -24,7 +24,8 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * 审批通过后扫描表单系统控件并发布对应业务事件。
- * <p>依赖已有的 {@link WorkflowEventListener#onTaskCompleted} 钩子，不侵入推进内核。
+ * <p>
+ * 依赖已有的 {@link WorkflowEventListener#onTaskCompleted} 钩子，不侵入推进内核。
  */
 @Slf4j
 @Component
@@ -150,7 +151,7 @@ public class WorkflowSystemControlEventPublisher implements WorkflowEventListene
         if (value == null || value.isNull()) {
             return null;
         }
-        String text = value.asText();
+        String text = value.asString();
         return StringUtils.hasText(text) ? text : null;
     }
 

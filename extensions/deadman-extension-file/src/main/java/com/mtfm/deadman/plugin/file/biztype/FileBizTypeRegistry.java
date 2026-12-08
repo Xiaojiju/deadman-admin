@@ -61,6 +61,18 @@ public class FileBizTypeRegistry implements ApplicationListener<ContextRefreshed
     }
 
     /**
+     * 取消注册业务分类（目录删除后调用）。
+     *
+     * @param bizType 业务分类标识
+     */
+    public void unregister(String bizType) {
+        if (!StringUtils.hasText(bizType)) {
+            return;
+        }
+        registeredBizTypes.remove(bizType.trim());
+    }
+
+    /**
      * 校验业务分类是否允许用于上传。
      *
      * @param bizType 业务分类

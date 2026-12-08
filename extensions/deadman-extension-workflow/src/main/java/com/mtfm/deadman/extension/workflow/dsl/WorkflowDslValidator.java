@@ -38,6 +38,7 @@ public class WorkflowDslValidator {
             WorkflowStatuses.NODE_INCLUSIVE,
             WorkflowStatuses.NODE_JOIN,
             WorkflowStatuses.NODE_SERVICE,
+            WorkflowStatuses.NODE_CC,
             WorkflowStatuses.NODE_END);
 
     private static final Set<String> ALLOWED_ASSIGNEE = Set.of(
@@ -87,6 +88,8 @@ public class WorkflowDslValidator {
                 endCount++;
             } else if (WorkflowStatuses.NODE_APPROVE.equals(type)) {
                 validateApprove(node);
+            } else if (WorkflowStatuses.NODE_CC.equals(type)) {
+                validateCc(node);
             } else if (WorkflowStatuses.NODE_SERVICE.equals(type)) {
                 validateService(node);
             } else if (WorkflowStatuses.NODE_GATEWAY.equals(type)
@@ -373,6 +376,25 @@ public class WorkflowDslValidator {
             throw dslInvalid("SERVICE 节点不应配置 approveMode: " + node.code());
         }
         serviceNodeConfigParser.parseForDsl(node.config(), node.code());
+    }
+
+    /**
+     * 抄送节点：须指定 USER/ROLE 抄送对象，不阻塞推进。
+     */
+    private void validateCc(WorkflowDsl.WorkflowDslNode node) {
+        if (!StringUtils.hasText(node.assigneeType())) {
+            throw dslInvalid("CC 节点必须指定 assigneeType: " + node.code());
+        }
+        String type = node.assigneeType().trim().toUpperCase(Locale.ROOT);
+        if (!WorkflowStatuses.ASSIGNEE_USER.equals(type) && !WorkflowStatuses.ASSIGNEE_ROLE.equals(type)) {
+            throw dslInvalid("CC 节点 assigneeType 仅支持 USER/ROLE: " + node.code());
+        }
+        if (!StringUtils.hasText(node.assigneeRef())) {
+            throw dslInvalid("CC 节点必须指定 assigneeRef: " + node.code());
+        }
+        if (StringUtils.hasText(node.approveMode())) {
+            throw dslInvalid("CC 节点不应配置 approveMode: " + node.code());
+        }
     }
 
     private void validateApprove(WorkflowDsl.WorkflowDslNode node) {

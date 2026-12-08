@@ -48,9 +48,23 @@ public class AdminSensitiveFileUrlAdvice implements ResponseBodyAdvice<Object> {
             return new FileAccessUrlResponse(url.fileId(), policy.signIfSensitive(url.accessUrl()), url.providerId());
         }
         if (data instanceof FileMetadataResponse meta) {
-            return new FileMetadataResponse(meta.id(), meta.fileCode(), meta.originalFilename(), meta.contentType(),
-                meta.sizeBytes(), meta.providerId(), policy.signIfSensitive(meta.accessUrl()), meta.bizType(),
-                meta.uploaderUserId(), meta.createTime());
+            return new FileMetadataResponse(
+                meta.id(),
+                meta.fileCode(),
+                meta.originalFilename(),
+                meta.contentType(),
+                meta.sizeBytes(),
+                meta.providerId(),
+                policy.signIfSensitive(meta.accessUrl()),
+                meta.bizType(),
+                meta.uploaderUserId(),
+                meta.accessLevel(),
+                meta.watermarkEnabled(),
+                meta.lockCopy(),
+                meta.siemAudit(),
+                meta.allowedDepartmentIds(),
+                meta.allowedRoleIds(),
+                meta.createTime());
         }
         if (data instanceof List<?> list) {
             return list.stream().map(this::sign).toList();

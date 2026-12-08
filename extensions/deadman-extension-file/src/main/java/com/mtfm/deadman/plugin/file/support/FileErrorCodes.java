@@ -20,5 +20,20 @@ public final class FileErrorCodes {
     /** 文件业务分类未注册 */
     public static final int FILE_BIZ_TYPE_UNREGISTERED = 13005;
 
+    /** 文件目录不存在 */
+    public static final int FILE_DIRECTORY_NOT_FOUND = 13006;
+
+    /** 同级目录名称已存在 */
+    public static final int FILE_DIRECTORY_NAME_EXISTS = 13007;
+
+    /** 系统默认目录不允许修改或删除 */
+    public static final int FILE_DIRECTORY_SYSTEM_PROTECTED = 13008;
+
+    /** 文件密级低于所属目录有效密级 */
+    public static final int FILE_LEVEL_BELOW_DIRECTORY = 13009;
+
+    /** 非 L1 公开文件，无法生成或访问公开链接 */
+    public static final int FILE_NOT_PUBLIC = 13010;
+
     private FileErrorCodes() {}
 }

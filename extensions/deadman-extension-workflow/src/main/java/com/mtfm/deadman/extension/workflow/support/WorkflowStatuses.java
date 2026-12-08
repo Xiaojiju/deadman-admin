@@ -20,6 +20,8 @@ public final class WorkflowStatuses {
     public static final String NODE_JOIN = "JOIN";
     /** 服务节点：出站入队后停靠，调度成功后再推进 */
     public static final String NODE_SERVICE = "SERVICE";
+    /** 抄送节点：创建知会任务后立即沿出边继续，不阻塞审批 */
+    public static final String NODE_CC = "CC";
     /** SERVICE 节点响应变量键（NODE 作用域） */
     public static final String VAR_KEY_SERVICE_RESPONSE = "serviceResponse";
     public static final String NODE_END = "END";
