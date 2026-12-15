@@ -9,6 +9,8 @@ import java.util.stream.Collectors;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Component;
 
+import com.mtfm.deadman.common.spi.DepartmentDisplayBridge;
+import com.mtfm.deadman.common.spi.DepartmentDisplaySummary;
 import com.mtfm.deadman.common.spi.UserDisplayBridge;
 import com.mtfm.deadman.common.spi.UserDisplaySummary;
 import com.mtfm.deadman.extension.workflow.spi.WorkflowDisplayEnricher;
@@ -16,7 +18,7 @@ import com.mtfm.deadman.extension.workflow.spi.WorkflowDisplayEnricher;
 import lombok.RequiredArgsConstructor;
 
 /**
- * 基于 UserDisplayBridge 补全流程列表中的用户昵称。
+ * 基于 UserDisplayBridge / DepartmentDisplayBridge 按 ID 批量补全流程展示名。
  */
 @Primary
 @Component
@@ -24,6 +26,7 @@ import lombok.RequiredArgsConstructor;
 public class UserDisplayWorkflowEnricher implements WorkflowDisplayEnricher {
 
     private final UserDisplayBridge userDisplayBridge;
+    private final DepartmentDisplayBridge departmentDisplayBridge;
 
     /**
      * 批量查询昵称。
@@ -43,5 +46,26 @@ public class UserDisplayWorkflowEnricher implements WorkflowDisplayEnricher {
         return summaries.entrySet().stream()
                 .filter(e -> e.getValue() != null && Objects.nonNull(e.getValue().nickname()))
                 .collect(Collectors.toMap(Map.Entry::getKey, e -> e.getValue().nickname(), (a, b) -> a));
+    }
+
+    /**
+     * 批量查询部门名称。
+     *
+     * @param departmentIds 部门 ID
+     * @return 部门 ID → 名称
+     */
+    @Override
+    public Map<Long, String> departmentNamesByIds(Collection<Long> departmentIds) {
+        if (departmentIds == null || departmentIds.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        Map<Long, DepartmentDisplaySummary> summaries =
+                departmentDisplayBridge.findSummariesByIds(departmentIds);
+        if (summaries == null || summaries.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        return summaries.entrySet().stream()
+                .filter(e -> e.getValue() != null && Objects.nonNull(e.getValue().deptName()))
+                .collect(Collectors.toMap(Map.Entry::getKey, e -> e.getValue().deptName(), (a, b) -> a));
     }
 }

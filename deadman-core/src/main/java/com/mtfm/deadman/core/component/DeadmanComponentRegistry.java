@@ -35,8 +35,8 @@ public class DeadmanComponentRegistry implements SmartInitializingSingleton {
     public void afterSingletonsInstantiated() {
         descriptorBeans.forEach(this::register);
         contributors.forEach(contributor -> register(contributor.descriptor()));
-        components.sort(Comparator.comparingInt(DeadmanComponentDescriptor::order)
-                .thenComparing(DeadmanComponentDescriptor::code));
+        components.sort(Comparator.comparingInt((DeadmanComponentDescriptor component) -> component.order())
+                .thenComparing(component -> component.code()));
         log.info("Deadman 组件注册完成，共 {} 个: {}", components.size(), components.stream()
                 .map(DeadmanComponentDescriptor::code)
                 .toList());

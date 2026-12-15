@@ -16,7 +16,7 @@ public class ProcessComponentProperties {
 
     /**
      * 启动时是否写入演示流程定义与实例（幂等：已存在种子定义键则跳过）。
-     * <p>本地/联调默认开启；生产请显式关闭。
+     * <p>默认关闭，避免污染真实编排数据；联调可显式开启。
      */
-    private boolean seedDemoData = true;
+    private boolean seedDemoData = false;
 }

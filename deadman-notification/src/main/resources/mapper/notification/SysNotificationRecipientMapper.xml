@@ -27,6 +27,12 @@
         <if test="category != null and category != ''">
             AND n.category = #{category}
         </if>
+        <if test="keyword != null and keyword != ''">
+            AND (
+                n.title LIKE CONCAT('%', #{keyword}, '%')
+                OR n.content LIKE CONCAT('%', #{keyword}, '%')
+            )
+        </if>
         ORDER BY r.create_time DESC, r.id DESC
     </select>
 

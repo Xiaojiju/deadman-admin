@@ -33,6 +33,12 @@ public final class WorkflowStatuses {
     /** MANAGER 审批人锚点：按发起人所属部门解析主管 */
     public static final String MANAGER_REF_STARTER = "STARTER";
 
+    /**
+     * 发起表单约定字段：发起部门 ID。
+     * <p>前端发起时写入；MANAGER 解析优先读此键，其次主部门。
+     */
+    public static final String FORM_STARTER_DEPARTMENT_ID = "__starterDepartmentId";
+
     /** 单人办理（取解析结果第一人） */
     public static final String APPROVE_MODE_SINGLE = "SINGLE";
     /** 会签：全员通过后推进 */

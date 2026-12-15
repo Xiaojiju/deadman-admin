@@ -414,8 +414,9 @@ public class DictAdminService {
 
     private List<DictItemTreeResponse> toTree(Map<Long, List<SysDictItem>> children, Long parentKey) {
         return children.getOrDefault(parentKey, List.of()).stream()
-                .sorted(Comparator.comparing(SysDictItem::getSortOrder, Comparator.nullsLast(Integer::compareTo))
-                        .thenComparing(SysDictItem::getItemCode))
+                .sorted(Comparator.comparing((SysDictItem item) -> item.getSortOrder(),
+                                Comparator.nullsLast(Integer::compareTo))
+                        .thenComparing(item -> item.getItemCode()))
                 .map(item -> new DictItemTreeResponse(
                         item.getId(),
                         item.getParentId(),

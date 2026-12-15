@@ -73,6 +73,8 @@ public class NotificationPushService {
         payload.put("notificationId", notification.getId());
         payload.put("title", notification.getTitle());
         payload.put("content", notification.getContent());
+        payload.put("category", notification.getCategory());
+        payload.put("priority", notification.getPriority());
         payload.put("createTime", notification.getCreateTime());
         return payload;
     }

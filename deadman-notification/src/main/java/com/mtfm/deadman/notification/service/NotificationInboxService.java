@@ -14,6 +14,7 @@ import com.mtfm.deadman.notification.enums.NotificationReadStatus;
 import com.mtfm.deadman.notification.mapper.SysNotificationRecipientMapper;
 import com.mtfm.deadman.notification.models.response.NotificationInboxRow;
 import com.mtfm.deadman.notification.models.response.NotificationInboxResponse;
+import com.mtfm.deadman.notification.models.response.NotificationInboxStatsResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -50,9 +51,10 @@ public class NotificationInboxService {
                 throw new BusinessException(ResultCode.BAD_REQUEST, "消息类别须为 notice 或 todo");
             }
         }
+        String keyword = StringUtils.hasText(query.getKeyword()) ? query.getKeyword().trim() : null;
         Page<NotificationInboxRow> page = new Page<>(query.resolvedCurrent(), query.resolvedSize());
         IPage<NotificationInboxRow> result = recipientMapper.selectInboxPage(
-                page, userId, query.getReadStatus(), category);
+                page, userId, query.getReadStatus(), category, keyword);
         List<NotificationInboxResponse> records = assembleWithSenders(result.getRecords());
         return PageResponse.of(records, result.getTotal(), query);
     }
@@ -67,6 +69,43 @@ public class NotificationInboxService {
         return recipientService.count(new LambdaQueryWrapper<SysNotificationRecipient>()
                 .eq(SysNotificationRecipient::getUserId, userId)
                 .eq(SysNotificationRecipient::getReadStatus, NotificationReadStatus.UNREAD.getValue()));
+    }
+
+    /**
+     * 收件箱分类数量统计（角标 / Tab，不拉列表）。
+     *
+     * @param userId 当前用户
+     * @return 统计
+     */
+    public NotificationInboxStatsResponse stats(Long userId) {
+        long total = recipientService.count(new LambdaQueryWrapper<SysNotificationRecipient>()
+                .eq(SysNotificationRecipient::getUserId, userId));
+        long unread = countUnread(userId);
+        long notice = countByCategory(userId, "notice", null);
+        long todo = countByCategory(userId, "todo", null);
+        long unreadNotice = countByCategory(userId, "notice", NotificationReadStatus.UNREAD.getValue());
+        long unreadTodo = countByCategory(userId, "todo", NotificationReadStatus.UNREAD.getValue());
+        return new NotificationInboxStatsResponse(total, unread, notice, todo, unreadNotice, unreadTodo);
+    }
+
+    /**
+     * 按类别（及可选阅读状态）统计收件条数。
+     *
+     * @param userId     收件人
+     * @param category   消息类别
+     * @param readStatus 阅读状态，可空表示全部
+     * @return 条数
+     */
+    private long countByCategory(Long userId, String category, Integer readStatus) {
+        LambdaQueryWrapper<SysNotificationRecipient> wrapper = new LambdaQueryWrapper<SysNotificationRecipient>()
+                .eq(SysNotificationRecipient::getUserId, userId)
+                .apply(
+                        "EXISTS (SELECT 1 FROM sys_notification n WHERE n.id = notification_id AND n.category = {0})",
+                        category);
+        if (readStatus != null) {
+            wrapper.eq(SysNotificationRecipient::getReadStatus, readStatus);
+        }
+        return recipientMapper.selectCount(wrapper);
     }
 
     /**

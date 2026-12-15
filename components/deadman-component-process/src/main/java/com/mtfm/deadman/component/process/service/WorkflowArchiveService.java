@@ -30,9 +30,11 @@ import com.mtfm.deadman.extension.workflow.entity.FlowVar;
 import com.mtfm.deadman.extension.workflow.mapper.FlowInstanceMapper;
 import com.mtfm.deadman.extension.workflow.mapper.FlowTaskMapper;
 import com.mtfm.deadman.extension.workflow.mapper.FlowVarMapper;
+import com.mtfm.deadman.extension.workflow.models.response.FlowFormFieldView;
 import com.mtfm.deadman.extension.workflow.service.WorkflowDefinitionService;
 import com.mtfm.deadman.extension.workflow.spi.WorkflowDisplayEnricher;
 import com.mtfm.deadman.extension.workflow.support.WorkflowErrorCodes;
+import com.mtfm.deadman.extension.workflow.support.WorkflowFormDisplayAssembler;
 import com.mtfm.deadman.extension.workflow.support.WorkflowStatuses;
 import com.mtfm.deadman.component.process.models.response.FlowArchiveDetailResponse;
 import com.mtfm.deadman.component.process.models.response.FlowArchiveSummaryResponse;
@@ -54,6 +56,7 @@ public class WorkflowArchiveService {
     private final WorkflowArchiveSnapshotFactory snapshotFactory;
     private final ArchiveSnapshotRouter archiveSnapshotRouter;
     private final WorkflowDisplayEnricher displayEnricher;
+    private final WorkflowFormDisplayAssembler formDisplayAssembler;
 
     /**
      * 若实例已终态且尚未归档，则生成快照；已存在则返回现有记录。
@@ -252,6 +255,16 @@ public class WorkflowArchiveService {
         Map<Long, String> nicknames = displayEnricher.nicknamesByIds(
                 archive.getStarterUserId() == null ? List.of() : List.of(archive.getStarterUserId()));
         Object snapshot = archiveSnapshotRouter.parse(archive.getSchemaVersion(), archive.getSnapshotJson());
+        String formJson = extractFormJson(snapshot);
+        String formSchemaJson = null;
+        try {
+            formSchemaJson = definitionService
+                    .requireDefinitionPublic(archive.getDefinitionId())
+                    .getFormSchemaJson();
+        } catch (Exception ignored) {
+            // 定义已删时仍返回快照，表单仅按原始 JSON 兜底展示
+        }
+        List<FlowFormFieldView> formFields = formDisplayAssembler.assemble(formJson, formSchemaJson);
         return new FlowArchiveDetailResponse(
                 archive.getId(),
                 archive.getInstanceId(),
@@ -265,7 +278,18 @@ public class WorkflowArchiveService {
                 archive.getSchemaVersion(),
                 archive.getArchivedAt(),
                 snapshot,
-                archive.getSnapshotJson());
+                archive.getSnapshotJson(),
+                formFields);
+    }
+
+    private static String extractFormJson(Object snapshot) {
+        if (snapshot instanceof ArchiveSnapshotV1 v1 && v1.instance() != null) {
+            return v1.instance().formJson();
+        }
+        if (snapshot instanceof ArchiveSnapshotV2 v2 && v2.instance() != null) {
+            return v2.instance().formJson();
+        }
+        return null;
     }
 
     private static List<Long> collectUserIds(FlowInstance instance, List<FlowTask> tasks) {

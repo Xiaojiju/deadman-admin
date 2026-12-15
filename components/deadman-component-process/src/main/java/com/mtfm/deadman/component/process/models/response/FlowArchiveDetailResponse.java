@@ -1,6 +1,9 @@
 package com.mtfm.deadman.component.process.models.response;
 
 import java.time.LocalDateTime;
+import java.util.List;
+
+import com.mtfm.deadman.extension.workflow.models.response.FlowFormFieldView;
 
 /**
  * 流程归档详情（含冻结快照）。
@@ -18,6 +21,7 @@ import java.time.LocalDateTime;
  * @param archivedAt      归档时间
  * @param snapshot        按 schemaVersion 路由后的快照对象（当前为 v1）
  * @param snapshotJson    原始 JSON
+ * @param formFields      表单展示字段（按 ID 解析，便于前端直接展示）
  */
 public record FlowArchiveDetailResponse(
         Long id,
@@ -32,5 +36,6 @@ public record FlowArchiveDetailResponse(
         Integer schemaVersion,
         LocalDateTime archivedAt,
         Object snapshot,
-        String snapshotJson) {
+        String snapshotJson,
+        List<FlowFormFieldView> formFields) {
 }

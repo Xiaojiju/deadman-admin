@@ -7,6 +7,7 @@ import com.mtfm.deadman.common.result.Result;
 import com.mtfm.deadman.notification.models.params.NotificationInboxPageQuery;
 import com.mtfm.deadman.notification.service.NotificationInboxService;
 import com.mtfm.deadman.notification.models.response.NotificationInboxResponse;
+import com.mtfm.deadman.notification.models.response.NotificationInboxStatsResponse;
 import com.mtfm.deadman.security.LoginUser;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
@@ -58,6 +59,19 @@ public class NotificationInboxController {
     @RequireAuth(AuthRealm.ADMIN)
     public Result<Long> unreadCount(@AuthenticationPrincipal LoginUser loginUser) {
         return Result.ok(notificationInboxService.countUnread(loginUser.getUserId()));
+    }
+
+    /**
+     * 收件箱数量统计（角标 / Tab）。
+     *
+     * @param loginUser 当前用户
+     * @return 全部 / 未读 / 公告 / 待办数量
+     */
+    @GetMapping("/stats")
+    @PreAuthorize("hasAuthority('notification:inbox:read')")
+    @RequireAuth(AuthRealm.ADMIN)
+    public Result<NotificationInboxStatsResponse> stats(@AuthenticationPrincipal LoginUser loginUser) {
+        return Result.ok(notificationInboxService.stats(loginUser.getUserId()));
     }
 
     /**

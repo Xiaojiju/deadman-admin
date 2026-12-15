@@ -39,7 +39,7 @@ public class PermissionRegistry implements PermissionCatalog, SmartInitializingS
     @Override
     public void afterSingletonsInstantiated() {
         contributors.forEach(contributor -> registerGroups(contributor.contribute()));
-        groups.sort(Comparator.comparing(PermissionGroupDescriptor::code));
+        groups.sort(Comparator.comparing(group -> group.code()));
         log.info("权限注册完成，共 {} 个功能集、{} 个权限码", groups.size(), permissionByCode.size());
     }
 

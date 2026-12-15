@@ -21,11 +21,13 @@ public interface SysNotificationRecipientMapper extends BaseMapper<SysNotificati
      * @param userId     当前收件人
      * @param readStatus 阅读状态，可空
      * @param category   消息类别，可空
+     * @param keyword    标题/正文关键字，可空
      * @return 分页结果
      */
     IPage<NotificationInboxRow> selectInboxPage(
             Page<NotificationInboxRow> page,
             @Param("userId") Long userId,
             @Param("readStatus") Integer readStatus,
-            @Param("category") String category);
+            @Param("category") String category,
+            @Param("keyword") String keyword);
 }

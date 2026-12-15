@@ -4,7 +4,7 @@ import java.util.Collection;
 import java.util.Map;
 
 /**
- * 用户展示名补全 SPI；support 模块可基于 UserDisplayBridge 实现。
+ * 流程展示补全 SPI；support/process 可基于 UserDisplayBridge / DepartmentDisplayBridge 实现。
  */
 public interface WorkflowDisplayEnricher {
 
@@ -15,4 +15,12 @@ public interface WorkflowDisplayEnricher {
      * @return 用户 ID → 昵称
      */
     Map<Long, String> nicknamesByIds(Collection<Long> userIds);
+
+    /**
+     * 批量查询部门名称。
+     *
+     * @param departmentIds 部门 ID
+     * @return 部门 ID → 名称
+     */
+    Map<Long, String> departmentNamesByIds(Collection<Long> departmentIds);
 }

@@ -188,7 +188,8 @@ public class DepartmentAdminService {
     private List<DepartmentTreeResponse> buildTree(Map<Long, List<SysDepartment>> childrenMap, Long parentKey) {
         List<SysDepartment> children = childrenMap.getOrDefault(parentKey, List.of());
         return children.stream()
-                .sorted(Comparator.comparing(SysDepartment::getSortOrder).thenComparing(SysDepartment::getDeptCode))
+                .sorted(Comparator.comparing((SysDepartment dept) -> dept.getSortOrder())
+                        .thenComparing(dept -> dept.getDeptCode()))
                 .map(dept -> new DepartmentTreeResponse(
                         dept.getId(),
                         dept.getParentId(),

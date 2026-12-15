@@ -44,16 +44,13 @@ public final class DeadExcelMetadata {
      * @return 列定义
      */
     public List<DeadExcelColumnDefinition> toColumnDefinitions() {
-        return bindings.stream()
-                .map(
-                        binding ->
-                                DeadExcelColumnDefinition.builder()
-                                        .fieldName(binding.getFieldName())
-                                        .header(binding.getHeader())
-                                        .index(binding.getIndex())
-                                        .width(binding.getWidth())
-                                        .dateFormat(binding.getDateFormat())
-                                        .build())
+        return bindings.stream().map(binding -> DeadExcelColumnDefinition.builder()
+                .fieldName(binding.getFieldName())
+                .header(binding.getHeader())
+                .index(binding.getIndex())
+                .width(binding.getWidth())
+                .dateFormat(binding.getDateFormat())
+                .build())
                 .toList();
     }
 
@@ -84,8 +81,8 @@ public final class DeadExcelMetadata {
     /**
      * 根据单元格数据创建行对象实例。
      *
-     * @param cells       列序号 -> 单元格文本
-     * @param headerIndex 表头名称 -> 列序号
+     * @param cells         列序号 -> 单元格文本
+     * @param headerIndex   表头名称 -> 列序号
      * @param matchByHeader 是否按表头匹配
      * @return 行对象
      */
@@ -97,6 +94,13 @@ public final class DeadExcelMetadata {
         return createPojo(cells, headerIndex, matchByHeader);
     }
 
+    /**
+     * 解析类型元数据。
+     * 
+     * @param type 类型
+     * @return 元数据
+     * @throws DeadExcelException 解析失败
+     */
     private static DeadExcelMetadata resolve(Class<?> type) {
         List<DeadExcelColumnBinding> bindings = new ArrayList<>();
         boolean annotatedOnly = hasAnnotatedColumns(type);
@@ -108,10 +112,16 @@ public final class DeadExcelMetadata {
         if (bindings.isEmpty()) {
             throw new DeadExcelException("类型未定义可导入导出的列：" + type.getName());
         }
-        bindings.sort(Comparator.comparingInt(DeadExcelColumnBinding::getIndex));
+        bindings.sort(Comparator.comparingInt(binding -> binding.getIndex()));
         return new DeadExcelMetadata(type, bindings);
     }
 
+    /**
+     * 是否有注解列。
+     * 
+     * @param type 类型
+     * @return 是否有注解列
+     */
     private static boolean hasAnnotatedColumns(Class<?> type) {
         if (type.isRecord()) {
             for (RecordComponent component : type.getRecordComponents()) {
@@ -129,6 +139,13 @@ public final class DeadExcelMetadata {
         return false;
     }
 
+    /**
+     * 解析 Record 类型元数据。
+     * 
+     * @param type          类型
+     * @param bindings      绑定列表
+     * @param annotatedOnly 是否只解析注解列
+     */
     private static void resolveRecord(
             Class<?> type, List<DeadExcelColumnBinding> bindings, boolean annotatedOnly) {
         RecordComponent[] components = type.getRecordComponents();
@@ -145,6 +162,13 @@ public final class DeadExcelMetadata {
         }
     }
 
+    /**
+     * 解析 POJO 类型元数据。
+     * 
+     * @param type          类型
+     * @param bindings      绑定列表
+     * @param annotatedOnly 是否只解析注解列
+     */
     private static void resolvePojo(
             Class<?> type, List<DeadExcelColumnBinding> bindings, boolean annotatedOnly) {
         List<Field> fields = getAllFields(type);
@@ -164,6 +188,15 @@ public final class DeadExcelMetadata {
         }
     }
 
+    /**
+     * 转换为绑定。
+     * 
+     * @param fieldName    字段名
+     * @param fieldType    字段类型
+     * @param annotation   注解
+     * @param defaultIndex 默认索引
+     * @return 绑定
+     */
     private static DeadExcelColumnBinding toBinding(
             String fieldName, Class<?> fieldType, DeadExcelColumn annotation, int defaultIndex) {
         if (annotation == null) {
@@ -186,6 +219,12 @@ public final class DeadExcelMetadata {
                 .build();
     }
 
+    /**
+     * 获取所有字段。
+     * 
+     * @param type 类型
+     * @return 字段列表
+     */
     private static List<Field> getAllFields(Class<?> type) {
         List<Field> fields = new ArrayList<>();
         Class<?> current = type;
@@ -196,6 +235,14 @@ public final class DeadExcelMetadata {
         return fields;
     }
 
+    /**
+     * 创建 Record 实例。
+     * 
+     * @param cells         列序号 -> 单元格文本
+     * @param headerIndex   表头名称 -> 列序号
+     * @param matchByHeader 是否按表头匹配
+     * @return 实例
+     */
     private Object createRecord(
             Map<Integer, String> cells, Map<String, Integer> headerIndex, boolean matchByHeader) {
         RecordComponent[] components = type.getRecordComponents();
@@ -221,6 +268,14 @@ public final class DeadExcelMetadata {
         }
     }
 
+    /**
+     * 创建 POJO 实例。
+     * 
+     * @param cells         列序号 -> 单元格文本
+     * @param headerIndex   表头名称 -> 列序号
+     * @param matchByHeader 是否按表头匹配
+     * @return 实例
+     */
     private Object createPojo(
             Map<Integer, String> cells, Map<String, Integer> headerIndex, boolean matchByHeader) {
         try {
@@ -229,8 +284,8 @@ public final class DeadExcelMetadata {
             Object instance = constructor.newInstance();
             for (DeadExcelColumnBinding binding : bindings) {
                 String cellText = resolveCellText(binding, cells, headerIndex, matchByHeader);
-                Object value =
-                        DeadExcelCellConverter.convert(cellText, binding.getFieldType(), binding.getDateFormat());
+                Object value = DeadExcelCellConverter.convert(cellText, binding.getFieldType(),
+                        binding.getDateFormat());
                 writeValue(instance, binding.getFieldName(), value);
             }
             return instance;
@@ -239,6 +294,12 @@ public final class DeadExcelMetadata {
         }
     }
 
+    /**
+     * 查找绑定。
+     * 
+     * @param fieldName 字段名
+     * @return 绑定
+     */
     private DeadExcelColumnBinding findBinding(String fieldName) {
         return bindings.stream()
                 .filter(binding -> binding.getFieldName().equals(fieldName))
@@ -246,6 +307,15 @@ public final class DeadExcelMetadata {
                 .orElse(null);
     }
 
+    /**
+     * 解析单元格文本。
+     * 
+     * @param binding       绑定
+     * @param cells         列序号 -> 单元格文本
+     * @param headerIndex   表头名称 -> 列序号
+     * @param matchByHeader 是否按表头匹配
+     * @return 单元格文本
+     */
     private static String resolveCellText(
             DeadExcelColumnBinding binding,
             Map<Integer, String> cells,
@@ -261,6 +331,13 @@ public final class DeadExcelMetadata {
         return cells.get(columnIndex);
     }
 
+    /**
+     * 读取值。
+     * 
+     * @param row       行对象
+     * @param fieldName 字段名
+     * @return 值
+     */
     private static Object readValue(Object row, String fieldName) {
         if (row instanceof Map<?, ?> map) {
             return map.get(fieldName);
@@ -281,6 +358,14 @@ public final class DeadExcelMetadata {
         return readPojoField(row, rowType, fieldName);
     }
 
+    /**
+     * 读取 POJO 字段。
+     * 
+     * @param row       行对象
+     * @param type      类型
+     * @param fieldName 字段名
+     * @return 值
+     */
     private static Object readPojoField(Object row, Class<?> type, String fieldName) {
         Class<?> current = type;
         while (current != null && current != Object.class) {
@@ -297,6 +382,13 @@ public final class DeadExcelMetadata {
         return null;
     }
 
+    /**
+     * 写入值。
+     * 
+     * @param row       行对象
+     * @param fieldName 字段名
+     * @param value     值
+     */
     private static void writeValue(Object row, String fieldName, Object value) {
         Class<?> current = row.getClass();
         while (current != null && current != Object.class) {

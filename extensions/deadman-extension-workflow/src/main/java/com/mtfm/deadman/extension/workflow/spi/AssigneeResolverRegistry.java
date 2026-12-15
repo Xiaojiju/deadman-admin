@@ -7,6 +7,7 @@ import org.springframework.util.StringUtils;
 
 import com.mtfm.deadman.common.exception.BusinessException;
 import com.mtfm.deadman.extension.workflow.support.WorkflowErrorCodes;
+import com.mtfm.deadman.extension.workflow.support.WorkflowStatuses;
 
 import lombok.RequiredArgsConstructor;
 
@@ -39,6 +40,10 @@ public class AssigneeResolverRegistry {
             if (resolver.supports(assigneeType)) {
                 List<Long> userIds = resolver.resolve(assigneeType, assigneeRef, context);
                 if (userIds == null || userIds.isEmpty()) {
+                    // 部门主管未配置：允许空结果，由审批节点自动跳过
+                    if (WorkflowStatuses.ASSIGNEE_MANAGER.equalsIgnoreCase(assigneeType)) {
+                        return List.of();
+                    }
                     throw new BusinessException(
                             WorkflowErrorCodes.WORKFLOW_ASSIGNEE_RESOLVE_FAILED,
                             "result.WORKFLOW_ASSIGNEE_RESOLVE_FAILED",

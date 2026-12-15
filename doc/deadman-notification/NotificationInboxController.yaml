@@ -42,6 +42,19 @@ paths:
           schema:
             type: integer
             enum: [0, 1]
+        - name: category
+          in: query
+          required: false
+          description: 消息类别；notice / todo，不传表示全部
+          schema:
+            type: string
+            enum: [notice, todo]
+        - name: keyword
+          in: query
+          required: false
+          description: 标题或正文关键字
+          schema:
+            type: string
       responses:
         '200':
           description: 成功
@@ -49,6 +62,28 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ResultNotificationInboxPage'
+        '401':
+          $ref: '../_shared/components.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../_shared/components.yaml#/components/responses/Forbidden'
+
+  /api/notifications/inbox/stats:
+    get:
+      summary: 收件箱数量统计
+      description: |
+        需要权限码 `notification:inbox:read`。
+        返回全部 / 未读 / 公告 / 待办及分类未读，供角标与 Tab，避免拉全量列表。
+      operationId: notificationInboxStats
+      tags: [站内信]
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultNotificationInboxStats'
         '401':
           $ref: '../_shared/components.yaml#/components/responses/Unauthorized'
         '403':
@@ -172,6 +207,42 @@ components:
           properties:
             data:
               $ref: '#/components/schemas/PageNotificationInboxResponse'
+
+    NotificationInboxStatsResponse:
+      type: object
+      properties:
+        total:
+          type: integer
+          format: int64
+          description: 全部条数
+        unread:
+          type: integer
+          format: int64
+          description: 未读条数
+        notice:
+          type: integer
+          format: int64
+          description: 公告类条数
+        todo:
+          type: integer
+          format: int64
+          description: 待办类条数
+        unreadNotice:
+          type: integer
+          format: int64
+          description: 公告类未读条数
+        unreadTodo:
+          type: integer
+          format: int64
+          description: 待办类未读条数
+
+    ResultNotificationInboxStats:
+      allOf:
+        - $ref: '../_shared/components.yaml#/components/schemas/ResultBase'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/NotificationInboxStatsResponse'
 
     ResultLong:
       allOf:

@@ -66,12 +66,11 @@ public class DefaultDeadExcelService implements DeadExcelService {
     @Override
     public <T> void export(OutputStream output, Class<T> type, List<T> data, DeadExcelWriteOptions options) {
         List<DeadExcelColumnDefinition> columns = resolveColumns(type, options);
-        DeadExcelSheetDefinition sheet =
-                DeadExcelSheetDefinition.builder()
-                        .sheetName(options.getSheetName())
-                        .columns(columns)
-                        .rows(data)
-                        .build();
+        DeadExcelSheetDefinition sheet = DeadExcelSheetDefinition.builder()
+                .sheetName(options.getSheetName())
+                .columns(columns)
+                .rows(data)
+                .build();
         exportSheet(output, sheet, options.isIncludeHeader());
     }
 
@@ -96,11 +95,10 @@ public class DefaultDeadExcelService implements DeadExcelService {
                 DeadExcelSheetDefinition sheet = sheets.get(i);
                 validateSheet(sheet);
                 List<DeadExcelColumnDefinition> columns = sortedColumns(sheet.getColumns());
-                WriteSheet writeSheet =
-                        EasyExcel.writerSheet(i, sheet.getSheetName())
-                                .head(buildHead(columns))
-                                .registerWriteHandler(new DeadExcelColumnWidthStyleStrategy(columns))
-                                .build();
+                WriteSheet writeSheet = EasyExcel.writerSheet(i, sheet.getSheetName())
+                        .head(buildHead(columns))
+                        .registerWriteHandler(new DeadExcelColumnWidthStyleStrategy(columns))
+                        .build();
                 writer.write(buildRows(columns, sheet.getRows()), writeSheet);
             }
         } catch (DeadExcelException ex) {
@@ -135,6 +133,21 @@ public class DefaultDeadExcelService implements DeadExcelService {
         }
     }
 
+    /**
+     * 解析列定义。
+     * 
+     * @param type    类型
+     * @param options 选项
+     * @return 解析后的列定义
+     * @throws DeadExcelException        解析失败
+     * @throws NullPointerException      参数为 null
+     * @throws IllegalArgumentException  参数无效
+     * @throws IOException               输入输出异常
+     * @throws SecurityException         安全异常
+     * @throws NoSuchMethodException     方法不存在
+     * @throws InvocationTargetException 方法调用异常
+     * @throws IllegalAccessException    非法访问异常
+     */
     private static List<DeadExcelColumnDefinition> resolveColumns(Class<?> type, DeadExcelWriteOptions options) {
         if (options.getColumns() != null && !options.getColumns().isEmpty()) {
             return sortedColumns(options.getColumns());
@@ -142,28 +155,39 @@ public class DefaultDeadExcelService implements DeadExcelService {
         return sortedColumns(DeadExcelMetadata.of(type).toColumnDefinitions());
     }
 
+    /**
+     * 排序列定义。
+     * 
+     * @param columns 列定义列表
+     * @return 排序后的列定义
+     */
     private static List<DeadExcelColumnDefinition> sortedColumns(List<DeadExcelColumnDefinition> columns) {
         List<DeadExcelColumnDefinition> sorted = new ArrayList<>(columns);
-        sorted.sort(Comparator.comparingInt(DeadExcelColumnDefinition::getIndex));
+        sorted.sort(Comparator.comparingInt(column -> column.getIndex()));
         return List.copyOf(sorted);
     }
 
+    /**
+     * 构建表头。
+     * 
+     * @param columns 列定义列表
+     * @return 构建后的表头列表
+     */
     private static List<List<String>> buildHead(List<DeadExcelColumnDefinition> columns) {
         return columns.stream().map(column -> List.of(column.getHeader())).toList();
     }
 
+    /**
+     * 构建行数据。
+     * 
+     * @param columns 列定义列表
+     * @param rows    行数据列表
+     * @return 构建后的行数据列表
+     */
     private static List<List<Object>> buildRows(List<DeadExcelColumnDefinition> columns, List<?> rows) {
-        return rows.stream()
-                .map(
-                        row ->
-                                columns.stream()
-                                        .map(
-                                                column -> {
-                                                    Object raw = column.extractValue(row);
-                                                    return DeadExcelCellConverter.formatForWrite(
-                                                            raw, column.getDateFormat());
-                                                })
-                                        .toList())
-                .toList();
+        return rows.stream().map(row -> columns.stream().map(column -> {
+            Object raw = column.extractValue(row);
+            return DeadExcelCellConverter.formatForWrite(raw, column.getDateFormat());
+        }).toList()).toList();
     }
 }

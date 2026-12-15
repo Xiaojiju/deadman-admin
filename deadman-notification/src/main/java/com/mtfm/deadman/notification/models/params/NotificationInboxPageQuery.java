@@ -16,4 +16,7 @@ public class NotificationInboxPageQuery extends PageParam {
 
     /** 消息类别：notice-公告，todo-待办，null 表示全部 */
     private String category;
+
+    /** 标题/正文关键字（可选） */
+    private String keyword;
 }

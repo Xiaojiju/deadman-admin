@@ -5,7 +5,9 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mtfm.deadman.common.page.PageParam;
 import com.mtfm.deadman.common.page.PageResponse;
 import com.mtfm.deadman.system.entity.SysAdminChange;
+import com.mtfm.deadman.system.entity.UserBase;
 import com.mtfm.deadman.system.mapper.SysAdminChangeMapper;
+import com.mtfm.deadman.system.mapper.UserBaseMapper;
 import com.mtfm.deadman.system.models.params.audit.AdminChangePageQuery;
 import com.mtfm.deadman.system.models.response.audit.AdminChangeResponse;
 import lombok.RequiredArgsConstructor;
@@ -17,7 +19,11 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * 管理端变更审计写入与查询。
@@ -26,6 +32,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class AdminChangeLog {
     private final SysAdminChangeMapper mapper;
+    private final UserBaseMapper userBaseMapper;
     private final JsonMapper jsonMapper;
 
     /**
@@ -117,17 +124,55 @@ public class AdminChangeLog {
         wrapper.orderByDesc(SysAdminChange::getCreateTime).orderByDesc(SysAdminChange::getId);
         Page<SysAdminChange> page = mapper.selectPage(
                 new Page<>(safe.resolvedCurrent(), safe.resolvedSize()), wrapper);
-        List<AdminChangeResponse> records = page.getRecords().stream().map(this::toResponse).toList();
+        Map<String, UserBase> actors = loadActors(page.getRecords());
+        List<AdminChangeResponse> records = page.getRecords().stream()
+                .map(row -> toResponse(row, actors.get(row.getActor())))
+                .toList();
         return PageResponse.of(records, page.getTotal(), safe);
     }
 
-    private AdminChangeResponse toResponse(SysAdminChange row) {
+    /**
+     * 批量加载操作人资料，避免循环查库。
+     *
+     * @param rows 审计行
+     * @return userCode → 用户
+     */
+    private Map<String, UserBase> loadActors(List<SysAdminChange> rows) {
+        Set<String> codes = rows.stream()
+                .map(SysAdminChange::getActor)
+                .filter(StringUtils::hasText)
+                .filter(code -> !"system".equalsIgnoreCase(code))
+                .collect(Collectors.toSet());
+        if (codes.isEmpty()) {
+            return Map.of();
+        }
+        List<UserBase> users = userBaseMapper.selectList(
+                new LambdaQueryWrapper<UserBase>().in(UserBase::getUserCode, codes));
+        Map<String, UserBase> map = new HashMap<>();
+        for (UserBase user : users) {
+            if (user.getUserCode() != null) {
+                map.putIfAbsent(user.getUserCode(), user);
+            }
+        }
+        return map;
+    }
+
+    /**
+     * 实体转响应，附带操作人昵称与头像。
+     *
+     * @param row   审计行
+     * @param actor 操作人（可空）
+     * @return 响应
+     */
+    private AdminChangeResponse toResponse(SysAdminChange row, UserBase actor) {
         return new AdminChangeResponse(
                 row.getId(),
                 row.getResourceType(),
                 row.getResourceName(),
                 row.getResourceCode(),
                 row.getActor(),
+                actor == null ? null : actor.getNickname(),
+                actor == null ? null : actor.getAvatarFileId(),
                 row.getIp(),
                 row.getClient(),
                 row.getAction(),

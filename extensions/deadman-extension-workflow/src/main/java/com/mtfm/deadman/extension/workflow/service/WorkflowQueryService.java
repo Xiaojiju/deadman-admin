@@ -23,7 +23,9 @@ import com.mtfm.deadman.extension.workflow.mapper.FlowInstanceMapper;
 import com.mtfm.deadman.extension.workflow.mapper.FlowTaskMapper;
 import com.mtfm.deadman.extension.workflow.spi.WorkflowDisplayEnricher;
 import com.mtfm.deadman.extension.workflow.support.WorkflowErrorCodes;
+import com.mtfm.deadman.extension.workflow.support.WorkflowFormDisplayAssembler;
 import com.mtfm.deadman.extension.workflow.support.WorkflowStatuses;
+import com.mtfm.deadman.extension.workflow.models.response.FlowFormFieldView;
 import com.mtfm.deadman.extension.workflow.models.response.FlowInstanceDetailResponse;
 import com.mtfm.deadman.extension.workflow.models.response.FlowInstanceSummaryResponse;
 import com.mtfm.deadman.extension.workflow.models.response.FlowTaskResponse;
@@ -42,6 +44,7 @@ public class WorkflowQueryService {
     private final FlowInstanceMapper flowInstanceMapper;
     private final FlowTaskMapper flowTaskMapper;
     private final WorkflowDisplayEnricher displayEnricher;
+    private final WorkflowFormDisplayAssembler formDisplayAssembler;
 
     /**
      * 实例详情（含审批时间轴）。
@@ -68,6 +71,8 @@ public class WorkflowQueryService {
         List<FlowTaskResponse> timeline = tasks.stream()
                 .map(t -> toTaskResponse(t, instance, definition.getTitle(), nicknames))
                 .toList();
+        List<FlowFormFieldView> formFields = formDisplayAssembler.assemble(
+                instance.getFormJson(), definition.getFormSchemaJson());
         return new FlowInstanceDetailResponse(
                 instance.getId(),
                 instance.getDefinitionId(),
@@ -80,6 +85,7 @@ public class WorkflowQueryService {
                 nicknames.get(instance.getStarterUserId()),
                 instance.getCurrentNodeCode(),
                 instance.getFormJson(),
+                formFields,
                 instance.getStartedAt(),
                 instance.getEndedAt(),
                 timeline);

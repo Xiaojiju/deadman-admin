@@ -41,7 +41,8 @@ public class BranchActivationSupport {
             }
             String type = branch.getNodeType();
             if (WorkflowStatuses.NODE_APPROVE.equals(type)) {
-                approveTaskFactory.createApproveTasks(instance, branch, vars);
+                // 并行分支暂不支持空审批人自动跳过（避免汇合令牌悬挂）
+                approveTaskFactory.createApproveTasks(instance, branch, vars, false);
             } else if (WorkflowStatuses.NODE_SERVICE.equals(type)) {
                 workflowOutboxService.enqueue(instance, branch, new ExecutionScope(), vars);
             } else {
