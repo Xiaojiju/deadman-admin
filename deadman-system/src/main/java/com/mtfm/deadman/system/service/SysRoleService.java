@@ -1,16 +1,22 @@
 package com.mtfm.deadman.system.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mtfm.deadman.common.constants.SysRoleCodes;
 import com.mtfm.deadman.common.enums.UserStatus;
 import com.mtfm.deadman.system.entity.SysRole;
 import com.mtfm.deadman.system.mapper.SysRoleMapper;
+import com.mtfm.deadman.system.models.params.role.RolePageQuery;
 import com.mtfm.deadman.system.support.SystemErrorCodes;
 import com.mtfm.deadman.system.support.SystemMessages;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
+import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * 系统角色基础数据。只提供角色场景需要的读写，不暴露通用 CRUD。
@@ -28,6 +34,29 @@ public class SysRoleService {
      */
     public List<SysRole> listOrdered() {
         return sysRoleMapper.selectList(new LambdaQueryWrapper<SysRole>().orderByAsc(SysRole::getRoleCode));
+    }
+
+    /**
+     * 分页查询角色摘要源数据。
+     *
+     * @param query 分页与筛选
+     * @return 角色分页
+     */
+    public Page<SysRole> page(RolePageQuery query) {
+        RolePageQuery safe = query == null ? new RolePageQuery() : query;
+        LambdaQueryWrapper<SysRole> wrapper = new LambdaQueryWrapper<SysRole>()
+                .orderByAsc(SysRole::getRoleCode);
+        if (StringUtils.hasText(safe.getKeyword())) {
+            String keyword = safe.getKeyword().trim();
+            wrapper.and(w -> w.like(SysRole::getRoleCode, keyword)
+                    .or()
+                    .like(SysRole::getRoleName, keyword));
+        }
+        if (safe.getStatus() != null) {
+            wrapper.eq(SysRole::getStatus, safe.getStatus());
+        }
+        return sysRoleMapper.selectPage(
+                new Page<>(safe.resolvedCurrent(), safe.resolvedSize()), wrapper);
     }
 
     /**
@@ -98,6 +127,28 @@ public class SysRoleService {
      */
     public SysRole findByCode(String roleCode) {
         return sysRoleMapper.selectOne(new LambdaQueryWrapper<SysRole>().eq(SysRole::getRoleCode, roleCode));
+    }
+
+    /**
+     * 按角色编码批量查询（保序不保证）。
+     *
+     * @param roleCodes 角色编码集合
+     * @return 命中的角色列表
+     */
+    public List<SysRole> listByCodes(Collection<String> roleCodes) {
+        if (roleCodes == null || roleCodes.isEmpty()) {
+            return Collections.emptyList();
+        }
+        List<String> codes = roleCodes.stream()
+                .filter(Objects::nonNull)
+                .map(String::trim)
+                .filter(StringUtils::hasText)
+                .distinct()
+                .toList();
+        if (codes.isEmpty()) {
+            return Collections.emptyList();
+        }
+        return sysRoleMapper.selectList(new LambdaQueryWrapper<SysRole>().in(SysRole::getRoleCode, codes));
     }
 
     /**

@@ -198,6 +198,7 @@ public class ClientFileController {
                 sensitiveFilePolicy.clientContentUrl(meta.id()),
                 meta.bizType(),
                 meta.uploaderUserId(),
+                meta.uploaderNickname(),
                 meta.accessLevel(),
                 meta.watermarkEnabled(),
                 meta.lockCopy(),

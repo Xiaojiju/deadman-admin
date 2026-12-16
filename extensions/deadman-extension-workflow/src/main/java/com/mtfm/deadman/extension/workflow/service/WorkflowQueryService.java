@@ -172,26 +172,22 @@ public class WorkflowQueryService {
      * @param query  分页
      * @return 任务分页
      */
+    /**
+     * 统计当前用户任务数量（不拉明细）。
+     *
+     * @param userId 用户 ID
+     * @param status 状态筛选（可空）
+     * @param kind   任务种类（可空）
+     * @return 数量
+     */
+    public long countMyTasks(Long userId, String status, String kind) {
+        return nullToZero(flowTaskMapper.selectCount(buildMyTasksWrapper(userId, status, kind)));
+    }
+
     public PageResponse<FlowTaskResponse> pageMyTasks(Long userId, String status, String kind, PageParam query) {
-        String taskKind = StringUtils.hasText(kind)
-                ? kind.trim().toUpperCase()
-                : WorkflowStatuses.TASK_KIND_APPROVE;
-        LambdaQueryWrapper<FlowTask> wrapper = new LambdaQueryWrapper<FlowTask>()
-                .eq(FlowTask::getAssigneeUserId, userId)
+        LambdaQueryWrapper<FlowTask> wrapper = buildMyTasksWrapper(userId, status, kind)
                 .orderByDesc(FlowTask::getCreateTime)
                 .orderByDesc(FlowTask::getId);
-        if (WorkflowStatuses.TASK_KIND_CC.equals(taskKind)) {
-            wrapper.eq(FlowTask::getTaskKind, WorkflowStatuses.TASK_KIND_CC);
-        } else {
-            wrapper.and(w -> w.eq(FlowTask::getTaskKind, WorkflowStatuses.TASK_KIND_APPROVE)
-                    .or()
-                    .isNull(FlowTask::getTaskKind)
-                    .or()
-                    .eq(FlowTask::getTaskKind, ""));
-        }
-        if (StringUtils.hasText(status)) {
-            wrapper.eq(FlowTask::getStatus, status.trim().toUpperCase());
-        }
         Page<FlowTask> page = flowTaskMapper.selectPage(
                 new Page<>(query.resolvedCurrent(), query.resolvedSize()), wrapper);
         if (page.getRecords().isEmpty()) {
@@ -265,6 +261,31 @@ public class WorkflowQueryService {
 
     private static String normalizeTaskKind(String taskKind) {
         return StringUtils.hasText(taskKind) ? taskKind.trim().toUpperCase() : WorkflowStatuses.TASK_KIND_APPROVE;
+    }
+
+    private LambdaQueryWrapper<FlowTask> buildMyTasksWrapper(Long userId, String status, String kind) {
+        String taskKind = StringUtils.hasText(kind)
+                ? kind.trim().toUpperCase()
+                : WorkflowStatuses.TASK_KIND_APPROVE;
+        LambdaQueryWrapper<FlowTask> wrapper = new LambdaQueryWrapper<FlowTask>()
+                .eq(FlowTask::getAssigneeUserId, userId);
+        if (WorkflowStatuses.TASK_KIND_CC.equals(taskKind)) {
+            wrapper.eq(FlowTask::getTaskKind, WorkflowStatuses.TASK_KIND_CC);
+        } else {
+            wrapper.and(w -> w.eq(FlowTask::getTaskKind, WorkflowStatuses.TASK_KIND_APPROVE)
+                    .or()
+                    .isNull(FlowTask::getTaskKind)
+                    .or()
+                    .eq(FlowTask::getTaskKind, ""));
+        }
+        if (StringUtils.hasText(status)) {
+            wrapper.eq(FlowTask::getStatus, status.trim().toUpperCase());
+        }
+        return wrapper;
+    }
+
+    private static long nullToZero(Long value) {
+        return value == null ? 0L : value;
     }
 
     private static List<Long> collectUserIds(FlowInstance instance, List<FlowTask> tasks) {

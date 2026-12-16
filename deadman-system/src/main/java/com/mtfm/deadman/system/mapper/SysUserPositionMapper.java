@@ -35,4 +35,32 @@ public interface SysUserPositionMapper extends BaseMapper<SysUserPosition> {
             WHERE up.position_id = #{positionId}
             """)
     long countUsersByPositionId(@Param("positionId") Long positionId);
+
+    /**
+     * 批量统计多个职位的在岗人数，避免列表页逐行 count。
+     *
+     * @param positionIds 职位 ID 列表
+     * @return 职位人数行
+     */
+    @Select("""
+            <script>
+            SELECT up.position_id AS positionId, COUNT(DISTINCT up.user_id) AS userCount
+            FROM sys_user_position up
+            WHERE up.position_id IN
+            <foreach collection='positionIds' item='positionId' open='(' separator=',' close=')'>
+              #{positionId}
+            </foreach>
+            GROUP BY up.position_id
+            </script>
+            """)
+    List<PositionUserCountRow> countUsersByPositionIds(@Param("positionIds") List<Long> positionIds);
+
+    /**
+     * 职位在岗人数。
+     *
+     * @param positionId 职位 ID
+     * @param userCount  去重用户数
+     */
+    record PositionUserCountRow(Long positionId, long userCount) {
+    }
 }

@@ -15,6 +15,7 @@ import java.util.List;
  * @param accessUrl            可直接访问的 URL（按存储 Provider 动态生成，签名链每次刷新）
  * @param bizType              业务分类
  * @param uploaderUserId       上传人用户 ID
+ * @param uploaderNickname     上传人展示名（昵称优先，服务端批量补全）
  * @param accessLevel          访问密级 L1–L4
  * @param watermarkEnabled     是否启用动态水印
  * @param lockCopy             历史字段；禁复制策略已下线，固定为 false
@@ -33,6 +34,7 @@ public record FileMetadataResponse(
         String accessUrl,
         String bizType,
         Long uploaderUserId,
+        String uploaderNickname,
         String accessLevel,
         boolean watermarkEnabled,
         boolean lockCopy,

@@ -3,6 +3,7 @@ package com.mtfm.deadman.system.controller;
 import com.mtfm.deadman.common.page.PageResponse;
 import com.mtfm.deadman.common.result.Result;
 import com.mtfm.deadman.system.models.params.audit.AdminChangePageQuery;
+import com.mtfm.deadman.system.models.params.org.PositionPageQuery;
 import com.mtfm.deadman.system.models.request.org.BatchPositionStatusRequest;
 import com.mtfm.deadman.system.models.request.org.CreatePositionRequest;
 import com.mtfm.deadman.system.models.request.org.ReplacePositionUsersRequest;
@@ -77,6 +78,18 @@ public class PositionController {
         return Result.ok();
     }
 
+
+    /**
+     * 职位分页列表（含部门名称、在岗人数服务端拼接）。
+     *
+     * @param query 分页与筛选
+     * @return 职位分页
+     */
+    @GetMapping("/page")
+    @PreAuthorize("hasAuthority(T(com.mtfm.deadman.system.permission.SystemPermissions.Org).POSITION_LIST_READ)")
+    public Result<PageResponse<PositionResponse>> page(@Valid PositionPageQuery query) {
+        return Result.ok(positionAdminService.pagePositions(query));
+    }
 
     /**
      * 职位列表

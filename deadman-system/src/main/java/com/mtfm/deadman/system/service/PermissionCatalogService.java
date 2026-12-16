@@ -42,7 +42,8 @@ public class PermissionCatalogService {
      */
     public List<PermissionGroupResponse> listAllGroups() {
         Map<String, SysPermissionGroupMeta> metas = permissionGroupMetaService.list().stream()
-                .collect(Collectors.toMap(SysPermissionGroupMeta::getGroupCode, Function.identity(), (left, right) -> left));
+                .collect(Collectors.toMap(SysPermissionGroupMeta::getGroupCode, Function.identity(),
+                        (left, right) -> left));
         List<PermissionGroupDescriptor> registered = permissionCatalog.listPermissionGroups();
         List<PermissionGroupResponse> groups = new ArrayList<>(registered.size());
         List<Integer> sortOrders = new ArrayList<>(registered.size());
@@ -53,7 +54,8 @@ public class PermissionCatalogService {
         }
         return IntStream.range(0, groups.size())
                 .boxed()
-                .sorted(Comparator.comparingInt((Integer index) -> sortOrders.get(index)).thenComparingInt(index -> index))
+                .sorted(Comparator.comparingInt((Integer index) -> sortOrders.get(index))
+                        .thenComparingInt(index -> index))
                 .map(groups::get)
                 .toList();
     }

@@ -40,7 +40,9 @@ public class UserDataScopeProfileService extends ServiceImpl<UserDataScopeMapper
         if (userId == null) {
             return DataScopeProfile.defaultProfile();
         }
-        UserDataScope scope = getOne(new LambdaQueryWrapper<UserDataScope>().eq(s -> s.getUserId(), userId));
+        // 必须用方法引用；闭包 lambda 会导致 MyBatis-Plus 解析成 lambda$xxx 从而炸 sqlSegment
+        UserDataScope scope = getOne(new LambdaQueryWrapper<UserDataScope>()
+                .eq(UserDataScope::getUserId, userId));
         if (scope == null || !StringUtils.hasText(scope.getScopeType())) {
             return DataScopeProfile.defaultProfile();
         }
@@ -80,7 +82,8 @@ public class UserDataScopeProfileService extends ServiceImpl<UserDataScopeMapper
         if (scopeType == DataScopeType.CUSTOM) {
             validateCustomDeptIds(customDeptIds);
         }
-        UserDataScope existing = getOne(new LambdaQueryWrapper<UserDataScope>().eq(s -> s.getUserId(), userId));
+        UserDataScope existing = getOne(new LambdaQueryWrapper<UserDataScope>()
+                .eq(UserDataScope::getUserId, userId));
         if (existing == null) {
             save(UserDataScope.builder().userId(userId).scopeType(scopeType.name()).build());
         } else {
@@ -97,22 +100,22 @@ public class UserDataScopeProfileService extends ServiceImpl<UserDataScopeMapper
      */
     @Transactional(rollbackFor = Exception.class)
     public void removeByUserId(Long userId) {
-        remove(new LambdaQueryWrapper<UserDataScope>().eq(s -> s.getUserId(), userId));
+        remove(new LambdaQueryWrapper<UserDataScope>().eq(UserDataScope::getUserId, userId));
         userDataScopeDeptMapper.delete(
-                new LambdaQueryWrapper<UserDataScopeDept>().eq(d -> d.getUserId(), userId));
+                new LambdaQueryWrapper<UserDataScopeDept>().eq(UserDataScopeDept::getUserId, userId));
     }
 
     private Set<Long> loadCustomDeptIds(Long userId) {
         return userDataScopeDeptMapper.selectList(new LambdaQueryWrapper<UserDataScopeDept>()
-                .eq(d -> d.getUserId(), userId))
+                        .eq(UserDataScopeDept::getUserId, userId))
                 .stream()
-                .map(scopeDataScopeDept -> scopeDataScopeDept.getDeptId())
+                .map(UserDataScopeDept::getDeptId)
                 .collect(Collectors.toCollection(LinkedHashSet::new));
     }
 
     private void replaceCustomDeptIds(Long userId, DataScopeType scopeType, List<Long> customDeptIds) {
         userDataScopeDeptMapper.delete(
-                new LambdaQueryWrapper<UserDataScopeDept>().eq(d -> d.getUserId(), userId));
+                new LambdaQueryWrapper<UserDataScopeDept>().eq(UserDataScopeDept::getUserId, userId));
         if (scopeType != DataScopeType.CUSTOM || customDeptIds == null || customDeptIds.isEmpty()) {
             return;
         }

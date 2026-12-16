@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.mtfm.deadman.common.page.PageParam;
 import com.mtfm.deadman.common.page.PageResponse;
 import com.mtfm.deadman.common.result.Result;
+import com.mtfm.deadman.component.process.models.response.ProcessTaskMineStatsResponse;
 import com.mtfm.deadman.extension.workflow.models.request.AddSignTaskRequest;
 import com.mtfm.deadman.extension.workflow.models.request.CcTaskRequest;
 import com.mtfm.deadman.extension.workflow.models.request.CompleteTaskRequest;
@@ -52,6 +53,19 @@ public class ProcessTaskController {
             @Valid PageParam query,
             @AuthenticationPrincipal LoginUser loginUser) {
         return Result.ok(workflowRuntimeService.pageMyTasks(loginUser.getUserId(), status, kind, query));
+    }
+
+    /**
+     * 我的待办统计（仅计数，不拉任务明细）。
+     *
+     * @param loginUser 当前用户
+     * @return 待办统计
+     */
+    @GetMapping("/mine/stats")
+    @PreAuthorize("hasAuthority(T(com.mtfm.deadman.component.process.permission.ProcessPermissions).TASK_HANDLE)")
+    public Result<ProcessTaskMineStatsResponse> mineStats(@AuthenticationPrincipal LoginUser loginUser) {
+        long pending = workflowRuntimeService.countMyTasks(loginUser.getUserId(), "PENDING", null);
+        return Result.ok(new ProcessTaskMineStatsResponse(pending, 0L));
     }
 
     /**

@@ -1,7 +1,7 @@
 package com.mtfm.deadman.system.models.response.org;
 
 /**
- * 部门或职位简要引用。
+ * 组织或角色等实体的简要引用（部门、职位、角色等）。
  *
  * @param id   主键
  * @param code 编码

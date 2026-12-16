@@ -37,7 +37,12 @@ public class UserAdminReadService {
             accountMatchedIds = userAccountService.findUserIdsByIdentifierLike(keyword);
         }
         return userBaseService.pageForAdmin(
-                query.resolvedCurrent(), query.resolvedSize(), query.getStatus(), keyword, accountMatchedIds);
+                query.resolvedCurrent(),
+                query.resolvedSize(),
+                query.getStatus(),
+                keyword,
+                accountMatchedIds,
+                query.getDepartmentIds());
     }
 
     /**

@@ -244,6 +244,18 @@ public class WorkflowRuntimeService {
     }
 
     /**
+     * 统计当前用户任务数量。
+     *
+     * @param userId 用户 ID
+     * @param status 状态
+     * @param kind   种类
+     * @return 数量
+     */
+    public long countMyTasks(Long userId, String status, String kind) {
+        return workflowQueryService.countMyTasks(userId, status, kind);
+    }
+
+    /**
      * 出站分页（运维）。
      *
      * @param status     状态

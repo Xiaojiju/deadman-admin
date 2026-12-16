@@ -5,11 +5,13 @@ import com.mtfm.deadman.common.exception.BusinessException;
 import com.mtfm.deadman.common.result.ResultCode;
 import com.mtfm.deadman.system.domain.department.DepartmentOperations;
 import com.mtfm.deadman.system.domain.department.DepartmentValidator;
+import com.mtfm.deadman.system.domain.position.UserPositionOperations;
 import com.mtfm.deadman.system.models.request.org.CreateDepartmentRequest;
 import com.mtfm.deadman.system.models.request.org.DepartmentDetails;
 import com.mtfm.deadman.system.models.request.org.UpdateDepartmentRequest;
 import com.mtfm.deadman.system.entity.SysDepartment;
 import com.mtfm.deadman.system.entity.UserBase;
+import com.mtfm.deadman.system.mapper.SysPositionMapper;
 import com.mtfm.deadman.system.support.SystemErrorCodes;
 import com.mtfm.deadman.system.support.SystemMessages;
 import com.mtfm.deadman.system.models.response.org.DepartmentTreeResponse;
@@ -21,8 +23,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -38,6 +43,8 @@ public class DepartmentAdminService {
     private final AdminChangeLog changeLog;
     private final DepartmentValidator departmentValidator;
     private final UserBaseService userBaseService;
+    private final SysPositionMapper sysPositionMapper;
+    private final UserPositionOperations userPositionOperations;
 
     /**
      * 查询全部部门（扁平列表）。
@@ -47,11 +54,15 @@ public class DepartmentAdminService {
     public List<DepartmentResponse> listDepartments() {
         List<SysDepartment> departments = sysDepartmentService.listOrdered();
         Map<Long, UserBase> managers = loadManagers(departments);
+        Map<Long, String> managerJobTitles = loadManagerJobTitles(managers.keySet().stream().toList());
+        Map<Long, Integer> positionCounts = loadPositionCounts();
         return departments.stream()
                 .map(item -> {
                     Long managerId = item.getManagerUserId();
                     UserBase manager = managerId == null ? null : managers.get(managerId);
-                    return toResponse(item, manager);
+                    String jobTitle = managerId == null ? null : managerJobTitles.get(managerId);
+                    return toResponse(
+                            item, manager, jobTitle, positionCounts.getOrDefault(item.getId(), 0));
                 })
                 .toList();
     }
@@ -298,20 +309,53 @@ public class DepartmentAdminService {
                 .toList();
         if (managerIds.isEmpty()) {
             // 不可返回 Map.of()：对 null key 的 get 会 NPE（部门未设主管时 managerUserId 为 null）
-            return java.util.Collections.emptyMap();
+            return Collections.emptyMap();
         }
         return userBaseService.listByIds(managerIds).stream()
                 .collect(Collectors.toMap(UserBase::getId, Function.identity(), (a, b) -> a));
+    }
+
+    /**
+     * 批量查询主管主职位名称。
+     *
+     * @param managerIds 主管用户 ID
+     * @return 用户 ID → 主职位名称
+     */
+    private Map<Long, String> loadManagerJobTitles(List<Long> managerIds) {
+        if (managerIds == null || managerIds.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        List<Long> ids = managerIds.stream().filter(Objects::nonNull).distinct().toList();
+        if (ids.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        return userPositionOperations.loadPrimaryPositionNamesByUserIds(ids);
+    }
+
+    private Map<Long, Integer> loadPositionCounts() {
+        Map<Long, Integer> result = new HashMap<>();
+        for (SysPositionMapper.DepartmentPositionCountRow row : sysPositionMapper.countByDepartment()) {
+            if (row.departmentId() != null) {
+                result.put(row.departmentId(), (int) row.positionCount());
+            }
+        }
+        return result;
     }
 
     private DepartmentResponse toResponse(SysDepartment department) {
         UserBase manager = department.getManagerUserId() == null
                 ? null
                 : userBaseService.findById(department.getManagerUserId());
-        return toResponse(department, manager);
+        String jobTitle = null;
+        if (manager != null) {
+            jobTitle = loadManagerJobTitles(List.of(manager.getId())).get(manager.getId());
+        }
+        int positionCount = (int) sysPositionMapper.countByDepartmentId(department.getId());
+        return toResponse(department, manager, jobTitle, positionCount);
     }
 
-    private DepartmentResponse toResponse(SysDepartment department, UserBase manager) {
+    private DepartmentResponse toResponse(
+            SysDepartment department, UserBase manager, String managerJobTitle, int positionCount) {
         OrgRefResponse managerRef = null;
         if (manager != null) {
             String displayName = manager.getNickname() != null && !manager.getNickname().isBlank()
@@ -329,6 +373,7 @@ public class DepartmentAdminService {
                 department.getCreateTime(),
                 department.getUpdateTime(),
                 departmentOperations.findUserIdsByDepartment(department.getId()).size(),
+                positionCount,
                 department.getKind(),
                 department.getCategory(),
                 department.getAlias(),
@@ -337,6 +382,7 @@ public class DepartmentAdminService {
                 department.getCapacity(),
                 department.getManagerUserId(),
                 managerRef,
+                managerJobTitle,
                 department.getPhone());
     }
 }

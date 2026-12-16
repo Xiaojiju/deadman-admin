@@ -2,12 +2,15 @@ package com.mtfm.deadman.system.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mtfm.deadman.system.entity.SysPosition;
 import com.mtfm.deadman.system.mapper.SysPositionMapper;
+import com.mtfm.deadman.system.models.params.org.PositionPageQuery;
 import com.mtfm.deadman.system.support.SystemErrorCodes;
 import com.mtfm.deadman.system.support.SystemMessages;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 import java.util.List;
 
@@ -73,6 +76,49 @@ public class SysPositionService {
                     .isNull(SysPosition::getDepartmentId));
         }
         return sysPositionMapper.selectList(wrapper);
+    }
+
+    /**
+     * 分页查询职位。
+     *
+     * @param query 分页与筛选
+     * @return 职位分页
+     */
+    public Page<SysPosition> page(PositionPageQuery query) {
+        PositionPageQuery safe = query == null ? new PositionPageQuery() : query;
+        LambdaQueryWrapper<SysPosition> wrapper = new LambdaQueryWrapper<SysPosition>()
+                .orderByAsc(SysPosition::getSortOrder)
+                .orderByAsc(SysPosition::getPositionCode);
+        if (StringUtils.hasText(safe.getKeyword())) {
+            String keyword = safe.getKeyword().trim();
+            wrapper.and(w -> w.like(SysPosition::getPositionCode, keyword)
+                    .or()
+                    .like(SysPosition::getPositionName, keyword));
+        }
+        if (safe.getStatus() != null) {
+            wrapper.eq(SysPosition::getStatus, safe.getStatus());
+        }
+        applyScopeFilter(wrapper, safe);
+        return sysPositionMapper.selectPage(
+                new Page<>(safe.resolvedCurrent(), safe.resolvedSize()), wrapper);
+    }
+
+    private void applyScopeFilter(LambdaQueryWrapper<SysPosition> wrapper, PositionPageQuery query) {
+        String scope = StringUtils.hasText(query.getScope()) ? query.getScope().trim().toLowerCase() : "all";
+        if ("global".equals(scope) || Boolean.TRUE.equals(query.getGlobalOnly())) {
+            wrapper.isNull(SysPosition::getDepartmentId);
+            return;
+        }
+        if ("department".equals(scope)) {
+            wrapper.isNotNull(SysPosition::getDepartmentId);
+            if (query.getDepartmentId() != null) {
+                wrapper.eq(SysPosition::getDepartmentId, query.getDepartmentId());
+            }
+            return;
+        }
+        if (query.getDepartmentId() != null) {
+            wrapper.eq(SysPosition::getDepartmentId, query.getDepartmentId());
+        }
     }
 
     /**

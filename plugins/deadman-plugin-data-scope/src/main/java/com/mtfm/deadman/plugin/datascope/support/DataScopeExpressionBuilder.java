@@ -7,6 +7,7 @@ import net.sf.jsqlparser.expression.Expression;
 import net.sf.jsqlparser.expression.LongValue;
 import net.sf.jsqlparser.expression.operators.conditional.AndExpression;
 import net.sf.jsqlparser.expression.operators.relational.EqualsTo;
+import net.sf.jsqlparser.expression.operators.relational.ExistsExpression;
 import net.sf.jsqlparser.expression.operators.relational.InExpression;
 import net.sf.jsqlparser.expression.operators.relational.ParenthesedExpressionList;
 import net.sf.jsqlparser.schema.Column;
@@ -78,7 +79,9 @@ public class DataScopeExpressionBuilder {
 
         Table joinTable = new Table(spec.deptJoinTable());
         PlainSelect subSelect = new PlainSelect();
-        subSelect.addSelectItems(new Column(spec.deptJoinUserColumn()));
+        // EXISTS (SELECT 1 FROM ...)；勿用 new ParenthesedSelect(plainSelect)，
+        // JSqlParser 5 会匹配 FromItem 构造器，拼出非法 SQL：SELECT * FROM SELECT ...
+        subSelect.addSelectItems(new LongValue(1));
         subSelect.setFromItem(joinTable);
 
         EqualsTo userMatch = new EqualsTo(
@@ -94,12 +97,10 @@ public class DataScopeExpressionBuilder {
         }
         subSelect.setWhere(combineWithAnd(conditions));
 
-        ParenthesedSelect parenthesedSelect = new ParenthesedSelect(subSelect);
-
-        InExpression inExpression = new InExpression();
-        inExpression.setLeftExpression(qualifiedColumn(table, spec.userColumn()));
-        inExpression.setRightExpression(parenthesedSelect);
-        return inExpression;
+        ParenthesedSelect parenthesedSelect = new ParenthesedSelect().withSelect(subSelect);
+        ExistsExpression exists = new ExistsExpression();
+        exists.setRightExpression(parenthesedSelect);
+        return exists;
     }
 
     private Expression inExpression(Column column, Set<Long> deptIds) {

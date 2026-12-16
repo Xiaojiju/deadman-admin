@@ -58,6 +58,7 @@ public class AdminSensitiveFileUrlAdvice implements ResponseBodyAdvice<Object> {
                 policy.signIfSensitive(meta.accessUrl()),
                 meta.bizType(),
                 meta.uploaderUserId(),
+                meta.uploaderNickname(),
                 meta.accessLevel(),
                 meta.watermarkEnabled(),
                 meta.lockCopy(),

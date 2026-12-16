@@ -14,6 +14,7 @@ import java.time.LocalDateTime;
  * @param createTime       创建时间
  * @param updateTime       更新时间
  * @param memberCount      当前关联人数
+ * @param positionCount    部门专属职位数（不含全局职位）
  * @param kind             部门形态
  * @param category         部门分类，可空
  * @param alias            简称
@@ -22,6 +23,7 @@ import java.time.LocalDateTime;
  * @param capacity         编制人数，由管理员录入，可空；不是自动统计
  * @param managerUserId    主管/负责人用户 ID
  * @param manager          主管展示信息，未指定时为 null
+ * @param managerJobTitle  主管主职位名称，未绑定时为 null
  * @param phone            部门电话
  */
 public record DepartmentResponse(
@@ -34,6 +36,7 @@ public record DepartmentResponse(
     LocalDateTime createTime,
     LocalDateTime updateTime,
     int memberCount,
+    int positionCount,
     String kind,
     String category,
     String alias,
@@ -42,5 +45,6 @@ public record DepartmentResponse(
     Integer capacity,
     Long managerUserId,
     OrgRefResponse manager,
+    String managerJobTitle,
     String phone) {
 }

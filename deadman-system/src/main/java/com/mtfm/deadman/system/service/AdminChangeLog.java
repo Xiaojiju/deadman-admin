@@ -31,6 +31,7 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 public class AdminChangeLog {
+
     private final SysAdminChangeMapper mapper;
     private final UserBaseMapper userBaseMapper;
     private final JsonMapper jsonMapper;

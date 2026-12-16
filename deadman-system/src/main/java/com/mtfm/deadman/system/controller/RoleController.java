@@ -5,6 +5,7 @@ import com.mtfm.deadman.common.page.PageParam;
 import com.mtfm.deadman.common.page.PageResponse;
 import com.mtfm.deadman.system.entity.SysAdminChange;
 import com.mtfm.deadman.system.service.AdminChangeLog;
+import com.mtfm.deadman.system.models.params.role.RolePageQuery;
 import com.mtfm.deadman.system.models.request.role.AssignRolePermissionsRequest;
 import com.mtfm.deadman.system.models.request.role.BatchRoleUsersRequest;
 import com.mtfm.deadman.system.models.request.role.CreateRoleRequest;
@@ -48,7 +49,19 @@ public class RoleController {
     }
 
     /**
-     * 角色列表
+     * 角色分页列表（仅摘要，不含权限码；详情请调用 {@code GET /{roleId}}）。
+     *
+     * @param query 分页与筛选
+     * @return 角色分页
+     */
+    @GetMapping("/page")
+    @PreAuthorize("hasAuthority('role:list:read')")
+    public Result<PageResponse<RoleSummaryResponse>> page(@Valid RolePageQuery query) {
+        return Result.ok(roleConfigureService.pageRoles(query));
+    }
+
+    /**
+     * 角色列表（全量摘要，供选择器；不含权限码明细）。
      *
      * @return 角色列表
      */

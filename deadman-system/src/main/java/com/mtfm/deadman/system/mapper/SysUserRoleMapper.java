@@ -29,14 +29,14 @@ public interface SysUserRoleMapper extends BaseMapper<SysUserRole> {
     List<String> selectRoleCodesByUserId(@Param("userId") Long userId);
 
     /**
-     * 批量查询多个用户的角色编码。
+     * 批量查询多个用户的角色（含 id/编码/名称，供列表 VO 服务端拼接）。
      *
      * @param userIds 用户 ID 列表
-     * @return 用户 ID 与角色编码行
+     * @return 用户角色行
      */
     @Select("""
             <script>
-            SELECT ur.user_id AS userId, r.role_code AS roleCode
+            SELECT ur.user_id AS userId, r.id AS roleId, r.role_code AS roleCode, r.role_name AS roleName
             FROM sys_user_role ur
             INNER JOIN sys_role r ON ur.role_id = r.id AND r.is_deleted = 0 AND r.status = 1
             WHERE ur.user_id IN
@@ -46,7 +46,7 @@ public interface SysUserRoleMapper extends BaseMapper<SysUserRole> {
             ORDER BY ur.user_id ASC, r.role_code ASC
             </script>
             """)
-    List<UserRoleCodeRow> selectRoleCodesByUserIds(@Param("userIds") List<Long> userIds);
+    List<UserRoleRow> selectRolesByUserIds(@Param("userIds") List<Long> userIds);
 
     /**
      * 统计拥有指定角色编码的用户数（去重 user_id）。
@@ -83,11 +83,13 @@ public interface SysUserRoleMapper extends BaseMapper<SysUserRole> {
     }
 
     /**
-     * 用户角色编码查询行。
+     * 用户角色查询行（含展示所需名称）。
      *
      * @param userId   用户 ID
+     * @param roleId   角色 ID
      * @param roleCode 角色编码
+     * @param roleName 角色名称
      */
-    record UserRoleCodeRow(Long userId, String roleCode) {
+    record UserRoleRow(Long userId, Long roleId, String roleCode, String roleName) {
     }
 }

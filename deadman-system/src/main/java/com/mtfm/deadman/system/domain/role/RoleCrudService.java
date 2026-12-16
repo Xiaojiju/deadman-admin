@@ -1,8 +1,10 @@
 package com.mtfm.deadman.system.domain.role;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mtfm.deadman.common.constants.SysRoleCodes;
 import com.mtfm.deadman.common.enums.UserStatus;
 import com.mtfm.deadman.common.exception.BusinessException;
+import com.mtfm.deadman.system.models.params.role.RolePageQuery;
 import com.mtfm.deadman.system.models.request.role.CreateRoleRequest;
 import com.mtfm.deadman.system.models.request.role.UpdateRoleRequest;
 import com.mtfm.deadman.system.entity.SysRole;
@@ -32,6 +34,16 @@ public class RoleCrudService {
      */
     public List<SysRole> listOrdered() {
         return sysRoleService.listOrdered();
+    }
+
+    /**
+     * 分页查询角色。
+     *
+     * @param query 分页与筛选
+     * @return 角色分页
+     */
+    public Page<SysRole> page(RolePageQuery query) {
+        return sysRoleService.page(query);
     }
 
     /**

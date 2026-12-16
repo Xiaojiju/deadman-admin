@@ -1,11 +1,15 @@
 package com.mtfm.deadman.system.service;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mtfm.deadman.common.exception.BusinessException;
 import com.mtfm.deadman.common.page.PageResponse;
 import com.mtfm.deadman.common.result.ResultCode;
 import com.mtfm.deadman.common.enums.UserStatus;
 import com.mtfm.deadman.system.domain.position.UserPositionOperations;
+import com.mtfm.deadman.system.entity.SysDepartment;
+import com.mtfm.deadman.system.mapper.SysUserPositionMapper;
 import com.mtfm.deadman.system.models.params.audit.AdminChangePageQuery;
+import com.mtfm.deadman.system.models.params.org.PositionPageQuery;
 import com.mtfm.deadman.system.models.request.org.CreatePositionRequest;
 import com.mtfm.deadman.system.models.request.org.UpdatePositionRequest;
 import com.mtfm.deadman.system.entity.SysPosition;
@@ -18,8 +22,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.stream.Collectors;
 import com.mtfm.deadman.system.support.SystemErrorCodes;
 import com.mtfm.deadman.system.support.SystemMessages;
 
@@ -33,6 +40,7 @@ public class PositionAdminService {
     private final SysPositionService sysPositionService;
     private final SysDepartmentService sysDepartmentService;
     private final UserPositionOperations userPositionOperations;
+    private final SysUserPositionMapper sysUserPositionMapper;
     private final AdminChangeLog adminChangeLog;
 
     /**
@@ -42,7 +50,21 @@ public class PositionAdminService {
      * @return 职位列表
      */
     public List<PositionResponse> listPositions(Long departmentId) {
-        return sysPositionService.listOrdered(departmentId).stream().map(this::toResponse).toList();
+        List<SysPosition> positions = sysPositionService.listOrdered(departmentId);
+        return toResponses(positions);
+    }
+
+    /**
+     * 分页查询职位（含部门名称、在岗人数服务端拼接）。
+     *
+     * @param query 分页与筛选
+     * @return 职位分页
+     */
+    public PageResponse<PositionResponse> pagePositions(PositionPageQuery query) {
+        PositionPageQuery safe = query == null ? new PositionPageQuery() : query;
+        Page<SysPosition> page = sysPositionService.page(safe);
+        List<PositionResponse> records = toResponses(page.getRecords());
+        return PageResponse.of(records, page.getTotal(), safe);
     }
 
     /**
@@ -235,17 +257,56 @@ public class PositionAdminService {
         }
     }
 
+    private List<PositionResponse> toResponses(List<SysPosition> positions) {
+        if (positions == null || positions.isEmpty()) {
+            return List.of();
+        }
+        List<Long> positionIds = positions.stream().map(SysPosition::getId).toList();
+        Map<Long, Long> memberCounts = sysUserPositionMapper.countUsersByPositionIds(positionIds).stream()
+                .collect(Collectors.toMap(
+                        SysUserPositionMapper.PositionUserCountRow::positionId,
+                        SysUserPositionMapper.PositionUserCountRow::userCount,
+                        (a, b) -> a));
+        List<Long> deptIds = positions.stream()
+                .map(SysPosition::getDepartmentId)
+                .filter(Objects::nonNull)
+                .distinct()
+                .toList();
+        Map<Long, String> deptNames = new HashMap<>();
+        if (!deptIds.isEmpty()) {
+            for (SysDepartment department : sysDepartmentService.listByIds(deptIds)) {
+                deptNames.put(department.getId(), department.getDeptName());
+            }
+        }
+        return positions.stream()
+                .map(position -> toResponse(
+                        position,
+                        deptNames.get(position.getDepartmentId()),
+                        memberCounts.getOrDefault(position.getId(), 0L)))
+                .toList();
+    }
+
     private PositionResponse toResponse(SysPosition position) {
+        String departmentName = null;
+        if (position.getDepartmentId() != null) {
+            SysDepartment department = sysDepartmentService.findById(position.getDepartmentId());
+            departmentName = department == null ? null : department.getDeptName();
+        }
+        return toResponse(position, departmentName, userPositionOperations.countUsers(position.getId()));
+    }
+
+    private PositionResponse toResponse(SysPosition position, String departmentName, long memberCount) {
         return new PositionResponse(
                 position.getId(),
                 position.getDepartmentId(),
+                departmentName,
                 position.getPositionCode(),
                 position.getPositionName(),
                 position.getSortOrder(),
                 position.getStatus(),
                 position.getCreateTime(),
                 position.getUpdateTime(),
-                userPositionOperations.countUsers(position.getId()),
+                memberCount,
                 position.getGrade(),
                 position.getCapacity(),
                 position.getDescription());

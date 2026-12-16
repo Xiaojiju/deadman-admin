@@ -13,6 +13,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -42,7 +43,7 @@ public class UserAdminViewAssembler {
         List<Long> userIds = users.stream().map(UserBase::getId).toList();
         Map<Long, String> usernames = loadPrimaryUsernames(userIds);
         Map<Long, String> phones = userAccountService.loadPhonesByUserIds(userIds);
-        Map<Long, List<String>> roleCodesMap = loadRoleCodesByUserIds(userIds);
+        Map<Long, List<OrgRefResponse>> rolesMap = loadRolesByUserIds(userIds);
         Map<Long, OrgRefResponse> primaryDepartments = departmentOperations.loadPrimaryDepartmentRefsByUserIds(userIds);
         Map<Long, List<OrgRefResponse>> departmentsMap = departmentOperations.loadDepartmentRefsByUserIds(userIds);
         Map<Long, List<UserPositionBindingResponse>> positionBindingsMap =
@@ -56,7 +57,7 @@ public class UserAdminViewAssembler {
                         primaryDepartments.get(user.getId()),
                         departmentsMap.getOrDefault(user.getId(), List.of()),
                         positionBindingsMap.getOrDefault(user.getId(), List.of()),
-                        roleCodesMap.getOrDefault(user.getId(), List.of())))
+                        rolesMap.getOrDefault(user.getId(), List.of())))
                 .toList();
     }
 
@@ -74,25 +75,50 @@ public class UserAdminViewAssembler {
     }
 
     /**
+     * 批量加载用户角色引用（id/编码/名称），一次查询完成服务端拼接。
+     *
+     * @param userIds 用户 ID 列表
+     * @return 用户 ID 到角色引用列表的映射
+     */
+    public Map<Long, List<OrgRefResponse>> loadRolesByUserIds(List<Long> userIds) {
+        if (userIds.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        Map<Long, List<OrgRefResponse>> result = new HashMap<>();
+        for (SysUserRoleMapper.UserRoleRow row : sysUserRoleMapper.selectRolesByUserIds(userIds)) {
+            result.computeIfAbsent(row.userId(), ignored -> new ArrayList<>())
+                    .add(new OrgRefResponse(row.roleId(), row.roleCode(), row.roleName()));
+        }
+        result.replaceAll((userId, roles) -> roles.stream()
+                .sorted(Comparator.comparing(OrgRefResponse::code, Comparator.nullsLast(String::compareTo)))
+                .toList());
+        return result;
+    }
+
+    /**
      * 批量加载用户角色编码。
      *
      * @param userIds 用户 ID 列表
      * @return 用户 ID 到角色编码列表的映射
      */
     public Map<Long, List<String>> loadRoleCodesByUserIds(List<Long> userIds) {
-        if (userIds.isEmpty()) {
-            return Collections.emptyMap();
-        }
         Map<Long, List<String>> result = new HashMap<>();
-        for (SysUserRoleMapper.UserRoleCodeRow row : sysUserRoleMapper.selectRoleCodesByUserIds(userIds)) {
-            result.computeIfAbsent(row.userId(), ignored -> new ArrayList<>()).add(row.roleCode());
-        }
-        result.replaceAll((userId, codes) -> codes.stream().sorted().toList());
+        loadRolesByUserIds(userIds).forEach((userId, roles) ->
+                result.put(userId, roles.stream().map(OrgRefResponse::code).toList()));
         return result;
     }
 
     /**
      * 组装用户列表摘要 VO。
+     *
+     * @param user              用户基础信息
+     * @param username          主登录用户名
+     * @param phone             手机号
+     * @param primaryDepartment 主部门
+     * @param departments       所属部门
+     * @param positionBindings  职位绑定
+     * @param roles             角色引用
+     * @return 列表摘要
      */
     public UserAdminSummaryResponse toSummary(
             UserBase user,
@@ -101,7 +127,8 @@ public class UserAdminViewAssembler {
             OrgRefResponse primaryDepartment,
             List<OrgRefResponse> departments,
             List<UserPositionBindingResponse> positionBindings,
-            List<String> roleCodes) {
+            List<OrgRefResponse> roles) {
+        List<OrgRefResponse> roleRefs = roles == null ? List.of() : roles;
         return new UserAdminSummaryResponse(
                 user.getId(),
                 user.getUserCode(),
@@ -113,7 +140,8 @@ public class UserAdminViewAssembler {
                 departments,
                 positionBindings,
                 user.getStatus(),
-                roleCodes,
+                roleRefs,
+                roleRefs.stream().map(OrgRefResponse::code).toList(),
                 user.getCreateTime(),
                 user.getLastLoginTime(),
                 user.getLastLoginIp());
@@ -129,7 +157,7 @@ public class UserAdminViewAssembler {
         List<Long> userIds = List.of(user.getId());
         String username = loadPrimaryUsernames(userIds).get(user.getId());
         String phone = userAccountService.findPhoneByUserId(user.getId());
-        List<String> roleCodes = loadRoleCodesByUserIds(userIds).getOrDefault(user.getId(), List.of());
+        List<OrgRefResponse> roles = loadRolesByUserIds(userIds).getOrDefault(user.getId(), List.of());
         return new UserAdminDetailResponse(
                 user.getId(),
                 user.getUserCode(),
@@ -141,7 +169,8 @@ public class UserAdminViewAssembler {
                 departmentOperations.loadDepartmentRefsByUserId(user.getId()),
                 userPositionOperations.loadPositionBindingsByUserId(user.getId()),
                 user.getStatus(),
-                roleCodes,
+                roles,
+                roles.stream().map(OrgRefResponse::code).toList(),
                 user.getCreateTime(),
                 user.getUpdateTime(),
                 user.getLastLoginTime(),

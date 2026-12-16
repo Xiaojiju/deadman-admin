@@ -1,6 +1,9 @@
 package com.mtfm.deadman.system.domain.role;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mtfm.deadman.common.constants.SysRoleCodes;
+import com.mtfm.deadman.common.page.PageResponse;
+import com.mtfm.deadman.system.models.params.role.RolePageQuery;
 import com.mtfm.deadman.system.models.request.role.AssignRolePermissionsRequest;
 import com.mtfm.deadman.system.models.request.role.CreateRoleRequest;
 import com.mtfm.deadman.system.models.request.role.SaveRoleConfigurationRequest;
@@ -30,7 +33,7 @@ public class RoleConfigureService {
     private final RoleMembershipComponent roleMembershipComponent;
 
     /**
-     * 获取全部角色，附带人数和权限点数量。
+     * 获取全部角色，附带人数和权限点数量（不含权限码明细）。
      *
      * @return 全部角色
      */
@@ -43,6 +46,26 @@ public class RoleConfigureService {
                         SysRoleCodes.SUPER_ADMIN.equals(role.getRoleCode())
                                 ? catalogCount : permissionCounts.getOrDefault(role.getId(), 0L)))
                 .toList();
+    }
+
+    /**
+     * 分页查询角色摘要（不含权限码明细，详情请走 getRoleDetail）。
+     *
+     * @param query 分页与筛选
+     * @return 角色分页
+     */
+    public PageResponse<RoleSummaryResponse> pageRoles(RolePageQuery query) {
+        RolePageQuery safe = query == null ? new RolePageQuery() : query;
+        Page<SysRole> page = roleCrudService.page(safe);
+        Map<Long, Long> userCounts = roleMembershipComponent.countUsersByRole();
+        Map<Long, Long> permissionCounts = rolePermissionComponent.countByRole();
+        long catalogCount = rolePermissionComponent.catalogSize();
+        List<RoleSummaryResponse> records = page.getRecords().stream()
+                .map(role -> toSummary(role, userCounts.getOrDefault(role.getId(), 0L),
+                        SysRoleCodes.SUPER_ADMIN.equals(role.getRoleCode())
+                                ? catalogCount : permissionCounts.getOrDefault(role.getId(), 0L)))
+                .toList();
+        return PageResponse.of(records, page.getTotal(), safe);
     }
 
     /**

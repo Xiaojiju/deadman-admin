@@ -19,7 +19,8 @@ import java.util.List;
  * @param departments       所属部门列表
  * @param positionBindings  职位绑定列表
  * @param status            用户状态：0-禁用，1-正常
- * @param roleCodes         角色编码列表
+ * @param roles             角色引用列表（含 id/编码/名称，服务端已拼接）
+ * @param roleCodes         角色编码列表（与 roles.code 一致，便于兼容）
  * @param createTime        创建时间
  * @param lastLoginTime     最后登录时间，从未登录时为 null
  * @param lastLoginIp       最后登录节点 IP，从未登录时为 null
@@ -35,6 +36,7 @@ public record UserAdminSummaryResponse(
     List<OrgRefResponse> departments,
     List<UserPositionBindingResponse> positionBindings,
     Integer status,
+    List<OrgRefResponse> roles,
     List<String> roleCodes,
     LocalDateTime createTime,
     LocalDateTime lastLoginTime,

@@ -2,9 +2,13 @@ package com.mtfm.deadman.component.process.service;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
@@ -18,9 +22,16 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mtfm.deadman.common.exception.BusinessException;
 import com.mtfm.deadman.common.page.PageParam;
 import com.mtfm.deadman.common.page.PageResponse;
+import com.mtfm.deadman.common.spi.RoleDisplayBridge;
+import com.mtfm.deadman.common.spi.RoleDisplaySummary;
+import com.mtfm.deadman.common.spi.UserDisplayBridge;
+import com.mtfm.deadman.common.spi.UserDisplaySummary;
 import com.mtfm.deadman.component.process.models.response.DeprecateDefinitionResponse;
 import com.mtfm.deadman.component.process.models.response.DeprecationPreviewResponse;
+import com.mtfm.deadman.component.process.models.response.FlowAssigneeRoleResponse;
+import com.mtfm.deadman.component.process.models.response.FlowAssigneeUserResponse;
 import com.mtfm.deadman.component.process.models.response.FlowDefPublishLogResponse;
+import com.mtfm.deadman.component.process.models.response.FlowDefinitionAssigneeCatalogResponse;
 import com.mtfm.deadman.component.process.models.response.ProcessDefinitionStatsResponse;
 import com.mtfm.deadman.extension.workflow.dsl.WorkflowDsl;
 import com.mtfm.deadman.extension.workflow.dsl.WorkflowDslConverter;
@@ -58,6 +69,8 @@ public class ProcessDefinitionService {
     private final WorkflowDslConverter dslConverter;
     private final WorkflowPublishAuditService publishAuditService;
     private final WorkflowDefinitionService workflowDefinitionService;
+    private final UserDisplayBridge userDisplayBridge;
+    private final RoleDisplayBridge roleDisplayBridge;
 
     /**
      * 创建草稿。
@@ -375,6 +388,92 @@ public class ProcessDefinitionService {
      */
     public PageResponse<FlowDefinitionSummaryResponse> page(
             PageParam query, String status, String keyword, String defKey) {
+        LambdaQueryWrapper<FlowDefinition> wrapper = buildListWrapper(status, keyword, defKey);
+        Page<FlowDefinition> page = flowDefinitionMapper.selectPage(
+                new Page<>(query.resolvedCurrent(), query.resolvedSize()), wrapper);
+        List<FlowDefinitionSummaryResponse> records = page.getRecords().stream().map(this::toSummary).toList();
+        return PageResponse.of(records, page.getTotal(), query);
+    }
+
+    /**
+     * 按状态全量列表（无分页；发起页等需要一次取齐已发布定义）。
+     *
+     * @param status 状态，支持逗号分隔（如 {@code PUBLISHED}）；调用方须保证非空
+     * @return 摘要列表，按更新时间倒序
+     */
+    public List<FlowDefinitionSummaryResponse> listByStatus(String status) {
+        List<FlowDefinition> rows = flowDefinitionMapper.selectList(buildListWrapper(status, null, null));
+        return rows.stream().map(this::toSummary).toList();
+    }
+
+    /**
+     * 扫描定义 DSL 中的 USER / ROLE 审批人引用，批量补全展示信息（供发起预览，避免前端全量拉用户/角色）。
+     *
+     * @param id 定义 ID
+     * @return 审批人目录
+     */
+    public FlowDefinitionAssigneeCatalogResponse assigneeCatalog(Long id) {
+        FlowDefinition entity = requireDefinition(id);
+        WorkflowDsl dsl = loadDsl(entity);
+        Set<Long> userIds = new LinkedHashSet<>();
+        Set<String> roleCodes = new LinkedHashSet<>();
+        if (dsl.nodes() != null) {
+            for (WorkflowDsl.WorkflowDslNode node : dsl.nodes()) {
+                if (node == null || !StringUtils.hasText(node.assigneeType())) {
+                    continue;
+                }
+                String type = node.assigneeType().trim().toUpperCase(Locale.ROOT);
+                if (!StringUtils.hasText(node.assigneeRef())) {
+                    continue;
+                }
+                if ("USER".equals(type)) {
+                    for (String part : node.assigneeRef().trim().split("[,，\\s]+")) {
+                        if (!StringUtils.hasText(part)) {
+                            continue;
+                        }
+                        try {
+                            userIds.add(Long.parseLong(part.trim()));
+                        } catch (NumberFormatException ignored) {
+                            // 非数字引用忽略，前端仍可展示原始 ref
+                        }
+                    }
+                } else if ("ROLE".equals(type)) {
+                    roleCodes.add(node.assigneeRef().trim());
+                }
+            }
+        }
+
+        List<FlowAssigneeUserResponse> users = Collections.emptyList();
+        if (!userIds.isEmpty()) {
+            Map<Long, UserDisplaySummary> summaries = userDisplayBridge.findSummariesByIds(userIds);
+            users = userIds.stream()
+                    .map(summaries::get)
+                    .filter(Objects::nonNull)
+                    .map(summary -> new FlowAssigneeUserResponse(
+                            summary.userId(),
+                            summary.userCode(),
+                            summary.nickname(),
+                            summary.username(),
+                            summary.avatarFileId(),
+                            summary.primaryDepartmentName(),
+                            summary.primaryPositionName()))
+                    .toList();
+        }
+
+        List<FlowAssigneeRoleResponse> roles = Collections.emptyList();
+        if (!roleCodes.isEmpty()) {
+            Map<String, RoleDisplaySummary> summaries = roleDisplayBridge.findSummariesByCodes(roleCodes);
+            roles = roleCodes.stream()
+                    .map(summaries::get)
+                    .filter(Objects::nonNull)
+                    .map(summary -> new FlowAssigneeRoleResponse(
+                            summary.roleId(), summary.roleCode(), summary.roleName()))
+                    .toList();
+        }
+        return new FlowDefinitionAssigneeCatalogResponse(users, roles);
+    }
+
+    private LambdaQueryWrapper<FlowDefinition> buildListWrapper(String status, String keyword, String defKey) {
         LambdaQueryWrapper<FlowDefinition> wrapper = new LambdaQueryWrapper<FlowDefinition>()
                 .orderByDesc(FlowDefinition::getUpdateTime)
                 .orderByDesc(FlowDefinition::getId);
@@ -400,10 +499,7 @@ public class ProcessDefinitionService {
                     .or()
                     .like(FlowDefinition::getCategory, kw));
         }
-        Page<FlowDefinition> page = flowDefinitionMapper.selectPage(
-                new Page<>(query.resolvedCurrent(), query.resolvedSize()), wrapper);
-        List<FlowDefinitionSummaryResponse> records = page.getRecords().stream().map(this::toSummary).toList();
-        return PageResponse.of(records, page.getTotal(), query);
+        return wrapper;
     }
 
     private void replaceStructuredGraph(Long definitionId, WorkflowDslConverter.ConvertedGraph graph) {
@@ -630,15 +726,7 @@ public class ProcessDefinitionService {
     }
 
     private FlowDefinitionDetailResponse toDetail(FlowDefinition entity) {
-        WorkflowDsl dsl;
-        if (StringUtils.hasText(entity.getDslJson())) {
-            dsl = dslConverter.fromJson(entity.getDslJson());
-        } else {
-            dsl = dslConverter.toDsl(
-                    entity,
-                    workflowDefinitionService.listNodes(entity.getId()),
-                    workflowDefinitionService.listEdges(entity.getId()));
-        }
+        WorkflowDsl dsl = loadDsl(entity);
         return new FlowDefinitionDetailResponse(
                 entity.getId(),
                 entity.getDefKey(),
@@ -652,6 +740,16 @@ public class ProcessDefinitionService {
                 entity.getPublishedAt(),
                 entity.getCreateTime(),
                 entity.getUpdateTime());
+    }
+
+    private WorkflowDsl loadDsl(FlowDefinition entity) {
+        if (StringUtils.hasText(entity.getDslJson())) {
+            return dslConverter.fromJson(entity.getDslJson());
+        }
+        return dslConverter.toDsl(
+                entity,
+                workflowDefinitionService.listNodes(entity.getId()),
+                workflowDefinitionService.listEdges(entity.getId()));
     }
 
     private FlowDefinitionSummaryResponse toSummary(FlowDefinition entity) {

@@ -91,15 +91,16 @@ public class UserBaseService {
     /**
      * 管理端用户分页。关键字同时匹配昵称、用户编码，以及调用方给出的账号命中用户。
      *
-     * @param current              页码，从 1 开始
-     * @param size                 每页条数
-     * @param status               状态，null 表示不限
-     * @param keyword              关键字，空白表示不按关键字过滤
+     * @param current               页码，从 1 开始
+     * @param size                  每页条数
+     * @param status                状态，null 表示不限
+     * @param keyword               关键字，空白表示不按关键字过滤
      * @param accountMatchedUserIds 登录名或手机号命中的用户 ID
+     * @param departmentIds         部门 ID 列表，非空时仅返回关联到其中任一部门的用户
      * @return 用户分页
      */
     public Page<UserBase> pageForAdmin(long current, long size, Integer status, String keyword,
-            List<Long> accountMatchedUserIds) {
+            List<Long> accountMatchedUserIds, List<Long> departmentIds) {
         LambdaQueryWrapper<UserBase> wrapper = new LambdaQueryWrapper<UserBase>()
                 .orderByDesc(UserBase::getCreateTime);
         if (status != null) {
@@ -112,6 +113,19 @@ public class UserBaseService {
                     w.or().in(UserBase::getId, accountMatchedUserIds);
                 }
             });
+        }
+        if (departmentIds != null && !departmentIds.isEmpty()) {
+            String joined = departmentIds.stream()
+                    .filter(java.util.Objects::nonNull)
+                    .distinct()
+                    .map(String::valueOf)
+                    .reduce((a, b) -> a + "," + b)
+                    .orElse("");
+            if (!joined.isEmpty()) {
+                wrapper.inSql(UserBase::getId,
+                        "SELECT DISTINCT ud.user_id FROM sys_user_department ud WHERE ud.dept_id IN ("
+                                + joined + ")");
+            }
         }
         return userBaseMapper.selectPage(new Page<>(current, size), wrapper);
     }

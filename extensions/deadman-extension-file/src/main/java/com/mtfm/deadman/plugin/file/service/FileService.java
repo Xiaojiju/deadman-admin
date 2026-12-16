@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -22,6 +23,8 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mtfm.deadman.common.exception.BusinessException;
 import com.mtfm.deadman.common.page.PageResponse;
 import com.mtfm.deadman.common.result.ResultCode;
+import com.mtfm.deadman.common.spi.UserDisplayBridge;
+import com.mtfm.deadman.common.spi.UserDisplaySummary;
 import com.mtfm.deadman.plugin.file.biztype.FileBizTypeRegistry;
 import com.mtfm.deadman.plugin.file.config.FilePluginProperties;
 import com.mtfm.deadman.plugin.file.entity.FileDirectory;
@@ -61,6 +64,7 @@ public class FileService {
     private final FileStorageProviderManager providerManager;
     private final FilePluginProperties filePluginProperties;
     private final FileBizTypeRegistry fileBizTypeRegistry;
+    private final UserDisplayBridge userDisplayBridge;
 
     /**
      * 上传文件。
@@ -400,7 +404,10 @@ public class FileService {
             return Map.of();
         }
         List<FileMetadata> rows = fileMetadataMapper.selectByIds(distinctIds);
-        return rows.stream().collect(Collectors.toMap(FileMetadata::getId, this::toVo, (a, b) -> a));
+        Map<Long, String> nicknames = loadUploaderNicknames(rows);
+        return rows.stream()
+                .collect(Collectors.toMap(
+                        FileMetadata::getId, item -> toVo(item, nicknames), (a, b) -> a));
     }
 
     /**
@@ -484,7 +491,10 @@ public class FileService {
         wrapper.orderByDesc(FileMetadata::getCreateTime).orderByDesc(FileMetadata::getId);
         Page<FileMetadata> page = fileMetadataMapper.selectPage(
                 new Page<>(safe.resolvedCurrent(), safe.resolvedSize()), wrapper);
-        List<FileMetadataResponse> records = page.getRecords().stream().map(this::toVo).toList();
+        Map<Long, String> nicknames = loadUploaderNicknames(page.getRecords());
+        List<FileMetadataResponse> records = page.getRecords().stream()
+                .map(item -> toVo(item, nicknames))
+                .toList();
         return PageResponse.of(records, page.getTotal(), safe);
     }
 
@@ -647,6 +657,13 @@ public class FileService {
     }
 
     private FileMetadataResponse toVo(FileMetadata metadata) {
+        Map<Long, String> nicknames = loadUploaderNicknames(List.of(metadata));
+        return toVo(metadata, nicknames);
+    }
+
+    private FileMetadataResponse toVo(FileMetadata metadata, Map<Long, String> nicknames) {
+        Long uploaderId = metadata.getUploaderUserId();
+        String nickname = uploaderId == null || nicknames == null ? null : nicknames.get(uploaderId);
         return new FileMetadataResponse(
                 metadata.getId(),
                 metadata.getFileCode(),
@@ -656,7 +673,8 @@ public class FileService {
                 metadata.getProviderId(),
                 resolveFreshAccessUrl(metadata),
                 metadata.getBizType(),
-                metadata.getUploaderUserId(),
+                uploaderId,
+                nickname,
                 StringUtils.hasText(metadata.getAccessLevel()) ? metadata.getAccessLevel() : DEFAULT_ACCESS_LEVEL,
                 Objects.equals(metadata.getWatermarkEnabled(), 1),
                 Objects.equals(metadata.getLockCopy(), 1),
@@ -664,6 +682,44 @@ public class FileService {
                 parseIds(metadata.getAllowedDepartmentIds()),
                 parseIds(metadata.getAllowedRoleIds()),
                 metadata.getCreateTime());
+    }
+
+    /**
+     * 批量补全上传人展示名（昵称 → 用户编码）。
+     *
+     * @param rows 文件元数据
+     * @return 用户 ID → 展示名
+     */
+    private Map<Long, String> loadUploaderNicknames(Collection<FileMetadata> rows) {
+        if (rows == null || rows.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        List<Long> userIds = rows.stream()
+                .map(FileMetadata::getUploaderUserId)
+                .filter(Objects::nonNull)
+                .distinct()
+                .toList();
+        if (userIds.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        Map<Long, UserDisplaySummary> summaries = userDisplayBridge.findSummariesByIds(userIds);
+        if (summaries == null || summaries.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        Map<Long, String> result = new LinkedHashMap<>();
+        for (Map.Entry<Long, UserDisplaySummary> entry : summaries.entrySet()) {
+            UserDisplaySummary summary = entry.getValue();
+            if (summary == null) {
+                continue;
+            }
+            String label = StringUtils.hasText(summary.nickname())
+                    ? summary.nickname()
+                    : summary.userCode();
+            if (StringUtils.hasText(label)) {
+                result.put(entry.getKey(), label);
+            }
+        }
+        return result;
     }
 
     private static List<Long> normalizeIdList(List<Long> raw) {

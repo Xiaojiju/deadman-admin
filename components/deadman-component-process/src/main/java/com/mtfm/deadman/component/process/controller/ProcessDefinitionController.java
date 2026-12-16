@@ -21,6 +21,7 @@ import com.mtfm.deadman.component.process.models.request.DeprecateDefinitionRequ
 import com.mtfm.deadman.component.process.models.request.SaveFormSchemaRequest;
 import com.mtfm.deadman.component.process.models.response.DeprecateDefinitionResponse;
 import com.mtfm.deadman.component.process.models.response.DeprecationPreviewResponse;
+import com.mtfm.deadman.component.process.models.response.FlowDefinitionAssigneeCatalogResponse;
 import com.mtfm.deadman.component.process.models.response.ProcessDefinitionStatsResponse;
 import com.mtfm.deadman.component.process.service.ProcessDefinitionService;
 import com.mtfm.deadman.component.process.models.response.FlowDefPublishLogResponse;
@@ -99,6 +100,18 @@ public class ProcessDefinitionController {
     }
 
     /**
+     * 按状态全量列表（无分页）。
+     *
+     * @param status 状态，支持逗号分隔（如 {@code PUBLISHED}）
+     * @return 摘要列表
+     */
+    @GetMapping("/list")
+    @PreAuthorize("hasAuthority(T(com.mtfm.deadman.component.process.permission.ProcessPermissions).DEFINITION_READ)")
+    public Result<List<FlowDefinitionSummaryResponse>> listByStatus(@RequestParam String status) {
+        return Result.ok(processDefinitionService.listByStatus(status));
+    }
+
+    /**
      * 列表页顶部统计（定义状态计数 + 在途实例汇总）。
      *
      * @return 统计结果
@@ -107,6 +120,18 @@ public class ProcessDefinitionController {
     @PreAuthorize("hasAuthority(T(com.mtfm.deadman.component.process.permission.ProcessPermissions).DEFINITION_READ)")
     public Result<ProcessDefinitionStatsResponse> stats() {
         return Result.ok(processDefinitionService.stats());
+    }
+
+    /**
+     * 定义审批人目录：扫描 DSL 中 USER / ROLE 引用并补全展示信息。
+     *
+     * @param id 定义 ID
+     * @return 审批人用户与角色摘要
+     */
+    @GetMapping("/{id}/assignee-catalog")
+    @PreAuthorize("hasAuthority(T(com.mtfm.deadman.component.process.permission.ProcessPermissions).DEFINITION_READ)")
+    public Result<FlowDefinitionAssigneeCatalogResponse> assigneeCatalog(@PathVariable Long id) {
+        return Result.ok(processDefinitionService.assigneeCatalog(id));
     }
 
     /**

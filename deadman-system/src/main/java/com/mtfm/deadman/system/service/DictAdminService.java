@@ -96,8 +96,7 @@ public class DictAdminService {
     public DictGroupResponse createGroup(CreateDictGroupRequest request) {
         DictDepth.requireGroupMaxLevel(request.maxLevel());
         if (sysDictGroupService.count(
-                        new LambdaQueryWrapper<SysDictGroup>().eq(SysDictGroup::getGroupCode, request.groupCode()))
-                > 0) {
+                new LambdaQueryWrapper<SysDictGroup>().eq(SysDictGroup::getGroupCode, request.groupCode())) > 0) {
             throw SystemMessages.of(SystemErrorCodes.DICT_GROUP_CODE_EXISTS);
         }
         SysDictGroup group = SysDictGroup.builder()
@@ -185,7 +184,7 @@ public class DictAdminService {
     /**
      * 组内字典树。
      *
-     * @param groupId 字典组 ID
+     * @param groupId     字典组 ID
      * @param enabledOnly 为 true 时只保留启用项，禁用项的下级也不出现
      * @return 第 1 级节点及其下级
      */
@@ -197,7 +196,7 @@ public class DictAdminService {
     /**
      * 按编码读取字典树。
      *
-     * @param groupCode 字典组编码
+     * @param groupCode   字典组编码
      * @param enabledOnly 为 true 时只保留启用项
      * @return 字典树
      */
@@ -252,9 +251,8 @@ public class DictAdminService {
     public DictItemResponse createItem(Long groupId, CreateDictItemRequest request) {
         SysDictGroup group = sysDictGroupService.requireById(groupId);
         if (sysDictItemService.count(new LambdaQueryWrapper<SysDictItem>()
-                        .eq(SysDictItem::getGroupId, groupId)
-                        .eq(SysDictItem::getItemCode, request.itemCode()))
-                > 0) {
+                .eq(SysDictItem::getGroupId, groupId)
+                .eq(SysDictItem::getItemCode, request.itemCode())) > 0) {
             throw SystemMessages.of(SystemErrorCodes.DICT_ITEM_CODE_EXISTS);
         }
         Integer parentLevel = null;
@@ -281,7 +279,7 @@ public class DictAdminService {
      * 更新字典项。调整上级时整棵子树一起改层级。
      *
      * @param groupId 字典组 ID
-     * @param itemId 字典项 ID
+     * @param itemId  字典项 ID
      * @param request 更新请求
      * @return 更新后的字典项
      */
@@ -317,7 +315,7 @@ public class DictAdminService {
      * 字典项不再支持物理删除，统一转为停用（status=0）。
      *
      * @param groupId 字典组 ID
-     * @param itemId 字典项 ID
+     * @param itemId  字典项 ID
      */
     @CacheEvict(cacheNames = CacheNames.DICT_CATALOG, allEntries = true)
     @Transactional(rollbackFor = Exception.class)
@@ -415,7 +413,7 @@ public class DictAdminService {
     private List<DictItemTreeResponse> toTree(Map<Long, List<SysDictItem>> children, Long parentKey) {
         return children.getOrDefault(parentKey, List.of()).stream()
                 .sorted(Comparator.comparing((SysDictItem item) -> item.getSortOrder(),
-                                Comparator.nullsLast(Integer::compareTo))
+                        Comparator.nullsLast(Integer::compareTo))
                         .thenComparing(item -> item.getItemCode()))
                 .map(item -> new DictItemTreeResponse(
                         item.getId(),
@@ -460,8 +458,7 @@ public class DictAdminService {
             }
             // 缓存淘汰本身是全量键清理；单组编码仅作审计标记。库中暂无该组时不阻断刷新。
             boolean exists = sysDictGroupService.count(new LambdaQueryWrapper<SysDictGroup>()
-                            .eq(SysDictGroup::getGroupCode, groupCode.trim()))
-                    > 0;
+                    .eq(SysDictGroup::getGroupCode, groupCode.trim())) > 0;
             if (!exists) {
                 log.warn("字典-单组刷新编码不存在，仍执行全量缓存清理: groupCode={}", groupCode.trim());
             }
